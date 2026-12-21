@@ -259,21 +259,22 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
  #printArea table{border-collapse:collapse;width:100%}#printArea th,#printArea td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}
  #printArea th{background:#eef3f6}#printArea td.r{text-align:right;white-space:nowrap}#printArea tr.c td{background:#e3edf3;font-weight:800}
  #printArea .box{font-size:17px;text-align:center;width:28px}
- #printArea .head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;margin-bottom:8px;padding-bottom:4px}
  #printArea .bons{display:grid;grid-template-columns:1fr 1fr}
  #printArea .bons.solo{grid-template-columns:120mm;font-size:14px}#printArea li small{font-size:.88em;color:#333;white-space:nowrap}#printArea li span:last-child{white-space:nowrap}
- #printArea .bon{border:1px dashed #666;padding:9px 11px;break-inside:avoid;page-break-inside:avoid;min-height:88mm;display:flex;flex-direction:column;gap:3px}
- #printArea .bh{display:flex;justify-content:space-between;align-items:flex-start}
- #printArea .bh .n{font-size:30px;font-weight:800;line-height:1}
- #printArea .bh .w{text-align:right;font-size:12px}#printArea .bh .w b{font-size:18px;display:block}
+ #printArea .bon{border:1px dashed #8a97a3;padding:4mm;break-inside:avoid;page-break-inside:avoid;min-height:91mm;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printArea .bh{display:flex;justify-content:space-between;align-items:center;background:var(--n);color:#fff;border-radius:7px;padding:6px 11px}
+ #printArea .bh .n{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.02em}#printArea .bh .n small{font-size:15px;font-weight:600;letter-spacing:0}
+ #printArea .bh .w{text-align:right;font-size:12px}#printArea .bh .w b{font-size:19px;line-height:1.1;display:block}#printArea .bh .md{border-color:#fff;margin-top:2px}
+ #printArea .nm small{font-size:12px;font-weight:500;color:#444;margin-left:8px;white-space:nowrap}
+ #printArea .mai{text-align:center;font-size:10px;color:#666;padding-top:3px}
  #printArea .md{display:inline-block;border:1.5px solid #000;border-radius:4px;padding:0 6px;font-weight:800;font-size:11px;letter-spacing:.04em}
- #printArea .nm{font-size:17px;font-weight:800;margin-top:2px}
- #printArea ul{list-style:none;padding:0;margin:4px 0;border-top:1px solid #bbb}
- #printArea li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dotted #bbb}
- #printArea .pay{margin-top:auto;display:grid;gap:1px}#printArea .pay div{display:flex;justify-content:space-between}
- #printArea .pay .big{font-size:14px;font-weight:800;border-top:1.5px solid #000;padding-top:2px}
- #printArea .rq{font-style:italic;border-left:3px solid #000;padding-left:6px;margin:3px 0}
- #printArea .inv{--n:#12395e;font-size:13px;line-height:1.3;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printArea .nm{font-size:17px;font-weight:800;margin:5px 2px 0;overflow-wrap:anywhere}
+ #printArea ul{list-style:none;padding:0;margin:4px 0;border-top:1px solid #c9d8e5}
+ #printArea li{display:flex;justify-content:space-between;gap:8px;padding:2.5px 2px;border-bottom:1px solid #dfe6ec}
+ #printArea .pay{margin-top:auto;display:grid;gap:1px;background:#eef4f9;border-radius:7px;padding:6px 10px}#printArea .pay div{display:flex;justify-content:space-between}
+ #printArea .pay .big{font-size:14px;font-weight:800;color:var(--n)}#printArea .pay div+.big{border-top:1px solid #b9cbda;margin-top:2px;padding-top:3px}
+ #printArea .rq{font-style:italic;border-left:3px solid var(--n);padding-left:6px;margin:3px 0}
+ #printArea .inv{font-size:13px;line-height:1.3;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #printArea .inv header{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:3px solid var(--n)}
  #printArea .inv header img{width:46px;height:46px;border-radius:11px}
  #printArea .inv h1{font-size:24px;line-height:1.1;letter-spacing:-.02em;margin:0;color:var(--n)}#printArea .inv header p{margin:2px 0 0;color:#555;font-size:13px}
@@ -290,6 +291,14 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
  #printArea .inv li i{width:12px;height:12px;border:1.4px solid #6b7c8c;border-radius:3px}
  #printArea .inv li b{font-weight:600}#printArea .inv li small{display:block;font-size:11px;color:#555;white-space:normal}
  #printArea .inv li strong{font-size:14.5px;font-weight:800;text-align:right;white-space:nowrap}
+ #printArea .tb{font-size:12.5px}#printArea .tb th{background:none;border:0;border-bottom:1.5px solid var(--n);color:#555;font-size:11px;font-weight:600;padding:3px 7px}#printArea .tb th.r{text-align:right}
+ #printArea .tb td{border:0;border-bottom:1px solid #d5dde4;padding:5px 7px;vertical-align:middle}#printArea .tb tr{break-inside:avoid;page-break-inside:avoid}
+ #printArea .tb small{display:block;font-size:11px;color:#555;font-weight:500}#printArea .tb .ck{width:14px;padding-right:2px}#printArea .tb .ck i{display:block;width:13px;height:13px;border:1.4px solid #6b7c8c;border-radius:3px}
+ #printArea .tb .hh{font-weight:700;white-space:nowrap}#printArea .tb .nn{font-size:18px;font-weight:800;color:var(--n);white-space:nowrap}#printArea .tb .nt{max-width:52mm;font-size:11.5px;overflow-wrap:anywhere}
+ #printArea .tb .eu{font-size:14px;font-weight:800}#printArea .tb .gr{color:#666;font-size:11.5px}
+ #printArea .tb .bande{break-after:avoid;page-break-after:avoid}#printArea .tb .bande td{padding:9px 0 2px;border:0}#printArea .tb .bande div{display:flex;justify-content:space-between;align-items:baseline;background:var(--n);color:#fff;border-radius:6px;padding:4px 9px;font-size:13.5px}#printArea .tb .bande em{font-style:normal;font-size:11px;opacity:.85}
+ #printArea .tag{display:inline-block;border:1.4px solid var(--n);color:var(--n);border-radius:5px;padding:0 6px;font-size:11px;font-weight:800;letter-spacing:.03em;white-space:nowrap}#printArea .tag.ok{background:var(--n);color:#fff}
+ #printArea .ecl td{vertical-align:top;padding-top:7px;padding-bottom:7px}#printArea .ecl .nn{line-height:1}#printArea .ecl .ct{min-width:62mm}#printArea .ecl td:nth-child(5){white-space:nowrap}#printArea .ecl .ct.c2{columns:2;column-gap:5mm}#printArea .ecl .ct div{break-inside:avoid;padding-bottom:1px}
  @page{size:A4;margin:8mm}
 }
 /* ---------- thème pro ---------- */
@@ -467,7 +476,6 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 .kpi.f span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--fro)}
 .kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:700px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.k6 .kpi:nth-child(n){display:block}.kpis.k6 .kpi:nth-child(n+4){border-top:1px solid var(--line)}.segw{flex-wrap:wrap}.segw button{flex:1 1 28%}#drawer .segw button{flex:1 1 40%}}
-@media print{#printArea .ecl tr{break-inside:avoid;page-break-inside:avoid}#printArea .ecl .en1{font-size:17px}}
 .adder .chips{flex-wrap:wrap;overflow:visible}.poi{display:grid;gap:8px}.poi .lbl{margin:4px 0 0}.pchips button.sel{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .poiadd{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap;align-items:center}.poiadd input{flex:1 1 180px;max-width:300px}.poiadd select{width:auto}
 .pill.oub{background:var(--lob);color:#fff}
@@ -509,22 +517,23 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 @media(max-width:999px) and (min-width:600px){.orow{grid-template-columns:60px minmax(0,1fr) auto}}
 @media(min-width:1000px) and (max-width:1360px){#syncTxt{display:none}}
 /* étiquettes A6 : hors de @media print pour pouvoir mesurer et ajuster --k avant d'imprimer */
+#printArea{--n:#12395e}
 #printArea.mesure{display:block;position:absolute;left:-9999px;top:0;visibility:hidden}
 #printArea .epage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));width:194mm;height:280mm;color:#000;font:11.5px/1.35 Inter,Arial,sans-serif;break-after:page;page-break-after:always}
 #printArea .epage:last-child{break-after:auto;page-break-after:auto}
 #printArea .etq{--k:1;border:1px dashed #888;padding:7mm 7mm 6mm;display:flex;flex-direction:column;overflow:hidden;break-inside:avoid}
 #printArea .etq>*{flex:none}
-#printArea .en{font-size:calc(64pt*var(--k));font-weight:800;line-height:.95;letter-spacing:-.03em}
-#printArea .esac{float:right;font-size:.42em;line-height:1.2;letter-spacing:0;border:2.5px solid #000;border-radius:2mm;padding:0 3mm}
+#printArea .en{font-size:calc(64pt*var(--k));font-weight:800;line-height:.95;letter-spacing:-.03em;color:var(--n)}
+#printArea .esac{float:right;font-size:.42em;line-height:1.2;letter-spacing:0;border:2.5px solid var(--n);border-radius:2mm;padding:0 3mm}
 #printArea .enm{font-size:calc(24pt*var(--k));font-weight:800;line-height:1.1;margin:calc(2mm*var(--k)) 0 calc(3mm*var(--k));overflow-wrap:anywhere}
 #printArea .eh{font-size:14pt}#printArea .eh b{font-size:18pt}
 #printArea .et{font-size:12pt;margin-bottom:calc(3mm*var(--k))}
-#printArea .etq ul{list-style:none;padding:2mm 0 0;margin:0;border-top:1.5px solid #000;font-size:calc(13pt*var(--k));line-height:1.4}
+#printArea .etq ul{list-style:none;padding:2mm 0 0;margin:0;border-top:2px solid var(--n);font-size:calc(13pt*var(--k));line-height:1.4}
 #printArea .etq.c2 ul{columns:2;column-gap:4mm}
 #printArea .etq li{border:0;padding:0;display:block;break-inside:avoid;overflow-wrap:anywhere}
-#printArea .erq{font-size:calc(10.5pt*var(--k));font-style:italic;border-left:3px solid #000;padding-left:2mm;margin-top:2mm;overflow-wrap:anywhere}
-#printArea .epay{margin-top:auto;border-top:1.5px solid #000;padding-top:2mm;display:flex;justify-content:space-between;align-items:baseline;font-size:10.5pt}
-#printArea .epay b{font-size:15pt;white-space:nowrap;margin-left:2mm;flex:none}
+#printArea .erq{font-size:calc(10.5pt*var(--k));font-style:italic;border-left:3px solid var(--n);padding-left:2mm;margin-top:2mm;overflow-wrap:anywhere}
+#printArea .epay{margin-top:auto;background:#eef4f9;border-radius:2mm;padding:2mm 3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;justify-content:space-between;align-items:baseline;font-size:10.5pt}
+#printArea .epay b{color:var(--n);font-size:15pt;white-space:nowrap;margin-left:2mm;flex:none}
 </style>
 </head>
 <body>
@@ -824,34 +833,42 @@ const aFaire=os=>os.filter(o=>!isSac(o)&&!auCamion(o));
 const printOrders=()=>sortO(orders.filter(o=>(printDay==='all'||o.jour===printDay)));
 // détail au kilo sur le ticket : 0,485 kg × 40,00 €/kg
 const kgDetail=l=>{const g=+l.poids,p=+prods[l.pid]?.prix;return auKg(l)&&g&&p?` <small>${kg3(g)} × ${eur(p)}/kg</small>`:''};
-function bonHTML(o){const t=totals(o);return `<div class="bon"><div class="bh"><span class="n">N° ${esc(o.num)}</span><span class="w"><b>${esc(o.heure||'--:--')}</b>${esc(J(o.jour).d+' '+J(o.jour).n)}${isSac(o)?'<br><span class="md">SAC</span>':''}</span></div>
- <div class="nm">${esc(o.nom)}</div><div>${esc(o.tel||'')}</div>
+function bonHTML(o){const t=totals(o);return `<div class="bon"><div class="bh"><span class="n"><small>N°</small> ${esc(o.num)}</span><span class="w"><b>${esc(o.heure||'--:--')}</b>${esc(J(o.jour).d+' '+J(o.jour).n)}${isSac(o)?'<br><span class="md">SAC</span>':''}</span></div>
+ <div class="nm">${esc(o.nom)}${o.tel?`<small>${esc(o.tel)}</small>`:''}</div>
  <ul>${(o.lignes||[]).map(l=>`<li><span><b>${esc(fmtQ(l.qte,l.unite))}</b> ${esc(pname(l))}${t.fin?'':kgDetail(l)}</span><span>${t.fin||linePrice(l)==null||estLine(l)?'':eur(linePrice(l))}</span></li>`).join('')}</ul>
  ${o.notes?`<div class="rq">${esc(o.notes)}</div>`:''}
- <div class="pay">${t.pok?`<div><span>Total</span><span>${eur(t.t)}</span></div>`:''}${t.plat?`<div><span>${platTxt(o)}</span><span>${eur(t.plat)}</span></div>`:''}${t.cons?`<div><span>Consigne plateau</span><span>${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte versé</span><span>− ${eur(t.ac)}</span></div>`:''}<div class="big"><span>${t.paid?'DÉJÀ PAYÉ':'Reste à payer'}</span><span>${t.paid?'':resteTxt(t)}</span></div></div></div>`}
+ <div class="pay">${t.pok?`<div><span>Total</span><span>${eur(t.t)}</span></div>`:''}${t.plat?`<div><span>${platTxt(o)}</span><span>${eur(t.plat)}</span></div>`:''}${t.cons?`<div><span>Consigne plateau</span><span>${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte versé</span><span>− ${eur(t.ac)}</span></div>`:''}<div class="big"><span>${t.paid?'DÉJÀ PAYÉ':'Reste à payer'}</span><span>${t.paid?'':resteTxt(t)}</span></div></div><div class="mai">Le Pêcheur de l'Océan</div></div>`}
 const resteTxt=t=>t.ok?eur(t.reste):t.ps?'après pesée':'plateau ?';
-function printHTML(kind){const os=printOrders(),when=jl(printDay);let body='',title='';
- if(kind==='bons'){title='Bons · '+when;body=`<div class="bons">${os.map(bonHTML).join('')}</div>`}
- if(kind==='etiq'){title='Étiquettes · '+when;const pages=[];for(let i=0;i<os.length;i+=4)pages.push(os.slice(i,i+4));
+// présentation commune des documents : logo, titre, jour, puis bandeau de chiffres
+const docTete=(titre,sous,ap='')=>`<header><img src="icon-192.png" alt=""><div><h1>${titre}</h1><p>Le Pêcheur de l'Océan${sous}</p></div><div class="jr"><b>${esc(printDay==='all'?'Toutes les fêtes':jl(printDay))}</b><span>imprimé le ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div></header>`;
+const platCourt=o=>platTxt(o).replace(/ plateaux?/g,'')||'Sans plateau';
+const docTot=l=>`<div class="tot">${l.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
+function printHTML(kind){const os=printOrders();let body='';
+ if(kind==='bons')return `<div class="bons">${os.map(bonHTML).join('')}</div>`;
+ if(kind==='etiq'){const pages=[];for(let i=0;i<os.length;i+=4)pages.push(os.slice(i,i+4));
   body=pages.map(pg=>`<div class="epage">${pg.map(o=>{const t=totals(o);return `<div class="etq"><div class="en">${esc(o.num)}${isSac(o)?'<span class="esac">SAC</span>':''}</div><div class="enm">${esc(o.nom)}</div>
   <div class="eh"><b>${esc(o.heure||'--:--')}</b> · ${esc(J(o.jour).d+' '+J(o.jour).n)}</div><div class="et">${esc([o.tel,platTxt(o)].filter(Boolean).join(' · '))}</div>
   <ul>${(o.lignes||[]).map(l=>`<li><b>${esc(fmtQ(l.qte,l.unite))}</b> ${esc(pname(l))}</li>`).join('')}</ul>${o.notes?`<div class="erq">${esc(o.notes)}</div>`:''}
   <div class="epay">${t.paid?`<span>${consOn(o)?'Consigne'+(t.cons?' '+eur(t.cons):''):''}</span><b>DÉJÀ PAYÉ</b>`:`<span>${consOn(o)?'Consigne'+(t.cons?' '+eur(t.cons):'')+' · ':''}${t.ac?'Acompte '+eur(t.ac)+' · ':''}Reste</span><b>${resteTxt(t)}</b>`}</div></div>`}).join('')}</div>`).join('')}
  if(kind==='prep'){const {inv}=inventory(printDay),ids=Object.keys(inv),som=f=>os.reduce((n,o)=>n+f(o),0),nP=som(o=>isSac(o)?0:+o.platP||0),nG=som(o=>isSac(o)?0:+o.platG||0);
-  const nH=ids.filter(id=>prods[id]?.cat==='Huîtres').reduce((n,id)=>n+(inv[id].pc||0)+(inv[id].dz||0)*12,0),st=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  const nH=ids.filter(id=>prods[id]?.cat==='Huîtres').reduce((n,id)=>n+(inv[id].pc||0)+(inv[id].dz||0)*12,0);
   const lig=id=>{const r=inv[id],q=invMain(r,id),d=invSub(r,id);return `<li><i></i><span><b>${esc(prods[id]?.nom||r.nom||'?')}</b>${d?`<small>${esc(d)}</small>`:''}</span><strong>${esc(q)}</strong></li>`};
   const bloc=(c,l)=>l.length?`<section><h2>${esc(c)}<em>${l.length} produit${l.length>1?'s':''}</em></h2><ul>${l.map(lig).join('')}</ul></section>`:'';
-  return `<div class="inv"><header><img src="icon-192.png" alt=""><div><h1>Marchandise à prévoir</h1><p>Le Pêcheur de l'Océan${ids.some(id=>invKg(inv[id],id))?' · ≈ poids estimé, prévoir un peu de marge':''}</p></div><div class="jr"><b>${esc(printDay==='all'?'Toutes les fêtes':jl(printDay))}</b><span>imprimé le ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div></header>
-  <div class="tot">${st(os.length,'commandes')}${st(nf(nH,0),'huîtres')}${st(nP,'plateaux petits / moyens')}${st(nG,'grands plateaux')}</div>
+  return `<div class="inv">${docTete('Marchandise à prévoir',ids.some(id=>invKg(inv[id],id))?' · ≈ poids estimé, prévoir un peu de marge':'')}
+  ${docTot([[os.length,'commandes'],[nf(nH,0),'huîtres'],[nP,'plateaux petits / moyens'],[nG,'grands plateaux']])}
   <div class="cols">${CATS.map(c=>bloc(c,plist().filter(p=>p.cat===c&&inv[p.id]).map(p=>p.id))).join('')}${bloc('Autres',ids.filter(id=>!CATS.includes(prods[id]?.cat)))}</div></div>`}
- if(kind==='retraits'){title='Retraits · '+when;body=`<h1>Retraits</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>✓</th><th>Heure</th><th>N°</th><th>Nom</th><th>Téléphone</th><th>Reste</th><th>Note</th></tr>${os.map(o=>{const t=totals(o);return `<tr><td class="box">☐</td><td><b>${esc(o.heure||'')}</b>${printDay==='all'?'<br>'+esc(J(o.jour).n):''}</td><td>${esc(o.num)}</td><td>${esc(o.nom)}</td><td>${esc(o.tel||'')}</td><td class="r">${t.paid?'Payé':resteTxt(t)}</td><td>${isSac(o)?'<b>SAC.</b> ':''}${consOn(o)?'Consigne. ':''}${esc(o.notes||'')}</td></tr>`}).join('')}</table>`}
- if(kind==='ecailler'){const l=aFaire(os).sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')),nb=k=>l.reduce((n,o)=>n+(+o[k]||0),0);title='Écailler · '+when;
-  body=`<h1>Plateaux à faire</h1><p class="meta">${esc(when)} · ${l.length} commande${l.length>1?'s':''} · ${nb('platP')} petits/moyens, ${nb('platG')} grands</p><table class="ecl"><thead><tr><th>✓</th><th>Heure</th><th>N°</th><th>Nom</th><th>Plateau</th><th>Contenu</th></tr></thead><tbody>${l.map(o=>`<tr><td class="box">☐</td><td><b>${esc(o.heure||'?')}</b>${printDay==='all'?'<br>'+esc(J(o.jour).n):''}</td><td><b class="en1">${esc(o.num)}</b></td><td>${esc(o.nom)}</td><td>${platSet(o)?esc(platTxt(o)||'Sans plateau'):'<b>À DEMANDER</b>'}${consOn(o)?'<br><b>Consigné</b>':''}</td><td>${(o.lignes||[]).map(x=>`<b>${esc(fmtQ(x.qte,x.unite))}</b> ${esc(pname(x))}`).join('<br>')}${o.notes?`<div class="rq">${esc(o.notes)}</div>`:''}</td></tr>`).join('')}</tbody></table>`}
- return kind==='etiq'?(os.length?body:'<p>Aucune commande.</p>'):`<div class="head"><b>Le Pêcheur de l'Océan</b><span>${esc(title)}</span></div>${body}`}
+ if(kind==='retraits'){const g=[];os.slice().sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')||(+a.num||0)-(+b.num||0)).forEach(o=>{const h=(o.heure||'').slice(0,2),k=o.jour+h;if(g.at(-1)?.k!==k)g.push({k,h,j:o.jour,o:[]});g.at(-1).o.push(o)});
+  const np=os.filter(o=>!o.paye).length;
+  return `<div class="inv">${docTete('Liste des retraits','')}${docTot([[os.length,'commandes'],[os.length-np,'déjà payées'],[np,'à encaisser'],[os.filter(consOn).length,'avec consigne']])}
+  <table class="tb"><thead><tr><th></th><th>Heure</th><th>N°</th><th>Client</th><th>À remettre</th><th>Remarque</th><th class="r">Reste</th></tr></thead>${g.map(G=>`<tbody><tr class="bande"><td colspan="7"><div><b>${printDay==='all'?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}</b><em>${G.o.length} commande${G.o.length>1?'s':''}</em></div></td></tr>${G.o.map(o=>{const t=totals(o);return `<tr><td class="ck"><i></i></td><td class="hh">${esc(o.heure||'—')}</td><td class="nn">${esc(o.num)}</td><td><b>${esc(o.nom)}</b><small>${esc(o.tel||'pas de téléphone')}</small></td><td>${isSac(o)?'<span class="tag">SAC</span>':platSet(o)?esc(platCourt(o)):'<span class="tag">PLATEAU ?</span>'}</td><td class="nt">${consOn(o)?`<b>Consigne${t.cons?' '+eur(t.cons):''}</b>${o.notes?'<br>':''}`:''}${esc(o.notes||'')}</td><td class="r">${t.paid?'<span class="tag ok">PAYÉ</span>':t.ok?`<b class="eu">${eur(t.reste)}</b>`:`<span class="gr">${resteTxt(t)}</span>`}</td></tr>`}).join('')}</tbody>`).join('')}</table></div>`}
+ if(kind==='ecailler'){const l=aFaire(os).sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')),nb=k=>l.reduce((n,o)=>n+(+o[k]||0),0);
+  return `<div class="inv">${docTete('Plateaux à faire',' · dans l\'ordre des retraits')}${docTot([[l.length,'commandes'],[nb('platP'),'petits / moyens'],[nb('platG'),'grands'],[l.filter(o=>!platSet(o)).length,'taille à demander']])}
+  <table class="tb ecl"><thead><tr><th></th><th>Heure</th><th>N°</th><th>Client</th><th>Plateau</th><th>Contenu</th></tr></thead><tbody>${l.map(o=>`<tr><td class="ck"><i></i></td><td class="hh">${esc(o.heure||'—')}${printDay==='all'?`<small>${esc(J(o.jour).n)}</small>`:''}</td><td class="nn">${esc(o.num)}</td><td><b>${esc(o.nom)}</b></td><td>${platSet(o)?`<b>${esc(platCourt(o)).replace(' + ','<br>')}</b>`:'<span class="tag">À DEMANDER</span>'}${consOn(o)?'<br><span class="tag">CONSIGNÉ</span>':''}</td><td><div class="ct${(o.lignes||[]).length>3?' c2':''}">${(o.lignes||[]).map(x=>`<div><b>${esc(fmtQ(x.qte,x.unite))}</b> ${esc(pname(x))}</div>`).join('')}</div>${o.notes?`<div class="rq">${esc(o.notes)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+ return os.length?body:'<p>Aucune commande.</p>'}
 
 /* ticket d'une seule commande, depuis sa fiche : enregistre d'abord si besoin */
 function printOne(){const o=clean(edit);if(dirty){save();if(edit)return}
- $('#printArea').innerHTML=`<div class="head"><b>Le Pêcheur de l'Océan</b><span>Commande n° ${esc(o.num)}</span></div><div class="bons solo">${bonHTML(o)}</div>`;setTimeout(()=>window.print(),60)}
+ $('#printArea').innerHTML=`<div class="bons solo">${bonHTML(o)}</div>`;setTimeout(()=>window.print(),60)}
 /* réduit le texte des étiquettes trop remplies (puis passe la liste sur 2 colonnes) pour que tout tienne en A6 */
 function fitLabels(){const pa=$('#printArea');pa.classList.add('mesure');
  $$('#printArea .etq').forEach(e=>{const over=()=>e.scrollHeight>e.clientHeight;
