@@ -300,8 +300,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
  #printArea .tb .bande{break-after:avoid;page-break-after:avoid}#printArea .tb .bande td{padding:9px 0 2px;border:0}#printArea .tb .bande div{display:flex;justify-content:space-between;align-items:baseline;background:var(--n);color:#fff;border-radius:6px;padding:4px 9px;font-size:13.5px}#printArea .tb .bande em{font-style:normal;font-size:11px;opacity:.85}
  #printArea .tag{display:inline-block;border:1.4px solid var(--n);color:var(--n);border-radius:5px;padding:0 6px;font-size:11px;font-weight:800;letter-spacing:.03em;white-space:nowrap}#printArea .tag.ok{background:var(--n);color:#fff}
  #printArea .ecl td{vertical-align:top;padding-top:7px;padding-bottom:7px}#printArea .ecl .nn{line-height:1}#printArea .ecl .ct{min-width:62mm}#printArea .ecl td:nth-child(5){white-space:nowrap}#printArea .ecl .ct.c2{columns:2;column-gap:5mm}#printArea .ecl .ct div{break-inside:avoid;padding-bottom:1px}
- #printArea .plu .tot{grid-template-columns:repeat(3,1fr)}#printArea .plu li{grid-template-columns:19mm minmax(0,1fr) auto}
- #printArea .plu li strong{font-size:17px;text-align:center;color:var(--n);min-height:22px;line-height:22px}#printArea .plu li strong:empty{border:1px solid #9fb0bf;border-radius:4px}#printArea .plu li small{white-space:nowrap}
+ #printArea .plu .tot{grid-template-columns:repeat(3,1fr)}#printArea .plu section{break-inside:avoid;page-break-inside:avoid}#printArea .plu li{grid-template-columns:19mm minmax(0,1fr) auto}
+ #printArea .plu li strong{font-size:17px;text-align:center;color:var(--n);background:color-mix(in srgb,var(--n) 11%,#fff);border-radius:4px;min-height:22px;line-height:22px}#printArea .plu li strong:empty{background:#fff;border:1.3px solid var(--n)}#printArea .plu li small{white-space:nowrap}
  @page{size:A4;margin:8mm}
 }
 /* ---------- thème pro ---------- */
@@ -883,7 +883,7 @@ function vPrint(){const os=printOrders();
  <div class="panel pcard"><div class="ic">${ic('list')}</div><b>Plateaux pour l'écailler</b><p>Les plateaux qui restent à faire, dans l'ordre des heures de retrait : taille, contenu et remarque, avec une case à cocher. Sans prix ni téléphone, et sans les commandes en sac.</p><button class="btn blue" data-print="ecailler" ${aFaire(os).length?'':'disabled'}>${ic('print')}Imprimer ${aFaire(os).length} commande${aFaire(os).length>1?'s':''}</button></div>
  <div class="panel pcard"><div class="ic">${ic('box')}</div><b>Marchandise à prévoir</b><p>Toutes les commandes, tous les jours réunis : quantités par catégorie, en douzaines, pièces et kilos. Pour ton père.</p><button class="btn blue" data-print="prep" ${orders.length?'':'disabled'}>${ic('print')}Imprimer la liste</button></div>
  <div class="panel pcard"><div class="ic">${ic('clock')}</div><b>Liste des retraits</b><p>Tableau trié par heure avec une case à cocher, le téléphone, le reste à payer et les consignes. À garder au comptoir.</p><button class="btn blue" data-print="retraits" ${os.length?'':'disabled'}>${ic('print')}Imprimer le tableau</button></div>
- <div class="panel pcard"><div class="ic">${ic('tag')}</div><b>Codes PLU de la balance</b><p>Tous les articles avec leur code et leur prix, par catégorie. Les codes se notent dans Produits ; s'il en manque, une case vide permet de l'écrire à la main.</p><button class="btn blue" data-print="plu" ${plist().length?'':'disabled'}>${ic('print')}Imprimer les codes</button></div></div>`}
+ <div class="panel pcard"><div class="ic">${ic('tag')}</div><b>Codes PLU de la balance</b><p>Les articles présents dans au moins une commande, avec leur code et leur prix, une couleur par catégorie. Les codes se notent dans Produits ; s'il en manque, une case vide permet de l'écrire à la main.</p><button class="btn blue" data-print="plu" ${orders.length?'':'disabled'}>${ic('print')}Imprimer les codes</button></div></div>`}
 const aFaire=os=>os.filter(o=>!isSac(o)&&!auCamion(o));
 const printOrders=()=>sortO(orders.filter(o=>(printDay==='all'||o.jour===printDay)));
 // détail au kilo sur le ticket : 0,485 kg × 40,00 €/kg
@@ -899,9 +899,11 @@ const docTete=(titre,sous,ap='')=>`<header><img src="icon-192.png" alt=""><div><
 const platCourt=o=>platTxt(o).replace(/ plateaux?/g,'')||'Sans plateau';
 const docTot=l=>`<div class="tot">${l.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 function printHTML(kind){const os=printOrders();let body='';
- if(kind==='plu'){const pl=plist(),n=pl.filter(p=>p.plu).length;
-  const bloc=(c,l)=>l.length?`<section><h2>${esc(c)}<em>${l.length} article${l.length>1?'s':''}</em></h2><ul>${l.map(p=>`<li><strong>${esc(p.plu||'')}</strong><span><b>${esc(p.nom)}</b></span><small>${+p.prix?`${eur(+p.prix)} /${p.prixPar||'kg'}`:''}</small></li>`).join('')}</ul></section>`:'';
-  return `<div class="inv plu">${docTete('Codes PLU de la balance','','Tous les articles')}${docTot([[pl.length,'articles'],[n,'avec un code'],[pl.length-n,'à compléter']])}
+ if(kind==='plu'){const cmd=new Set(orders.flatMap(o=>(o.lignes||[]).map(l=>l.pid))),pl=plist().filter(p=>cmd.has(p.id)), // seulement les articles commandés
+  coul={'Huîtres':'#5b4aa8','Crevettes':'#c2500a','Crustacés':'#b0183f','Coquillages':'#0f766e','Poissons':'#1d62b5'},
+  n=pl.filter(p=>p.plu).length;
+  const bloc=(c,l)=>l.length?`<section style="--n:${coul[c]||'#55606e'}"><h2>${esc(c)}<em>${l.length} article${l.length>1?'s':''}</em></h2><ul>${l.map(p=>`<li><strong>${esc(p.plu||'')}</strong><span><b>${esc(p.nom)}</b></span><small>${+p.prix?`${eur(+p.prix)} /${p.prixPar||'kg'}`:''}</small></li>`).join('')}</ul></section>`:'';
+  return `<div class="inv plu">${docTete('Codes PLU de la balance',' · articles présents dans au moins une commande','Toutes les commandes')}${docTot([[pl.length,'articles commandés'],[n,'avec un code'],[pl.length-n,'à compléter']])}
   <div class="cols">${CATS.map(c=>bloc(c,pl.filter(p=>p.cat===c))).join('')}${bloc('Autres',pl.filter(p=>!CATS.includes(p.cat)))}</div></div>`}
  if(kind==='bons')return `<div class="bons">${os.map(bonHTML).join('')}</div>`;
  if(kind==='etiq'){const pages=[];for(let i=0;i<os.length;i+=4)pages.push(os.slice(i,i+4));
