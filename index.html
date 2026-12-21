@@ -700,8 +700,11 @@ function vPlanning(){
 /* vue marchandise */
 function inventory(dv){const os=orders.filter(o=>dv==='all'||o.jour===dv),inv={};
  os.forEach(o=>(o.lignes||[]).forEach(l=>{const r=inv[l.pid]=inv[l.pid]||{dz:0,pc:0,g:0,ids:new Set(),nom:l.nom};r[l.unite]=(r[l.unite]||0)+(+l.qte||0);r.ids.add(o.id)}));return{os,inv}}
-function invMain(r,pid){const p=[];const oy=r.dz||(pid&&prods[pid]?.cat==='Huîtres');if(oy&&(r.dz||r.pc)){const n=Math.round((r.dz||0)*12+(r.pc||0)),w=Math.floor(n/12),m=n%12;p.push(w?w+' douz.'+(m?' + '+m+' pc':''):m+' pc')}else{if(r.pc)p.push(nf(r.pc,1)+' pc')}if(r.g)p.push(kgs(r.g));return p.join(' + ')||'—'}
-function invSub(r,pid){const w=+(prods[pid]?.poidsPc)||0,s=[];const oy=r.dz||prods[pid]?.cat==='Huîtres';if(oy&&(r.dz||r.pc))s.push(nf((r.dz||0)*12+(r.pc||0),0)+' huîtres au total');
+// vendu au kilo, commandé à la pièce, poids d'une pièce connu : tout en kilos (les huîtres restent en douzaines)
+const invKg=(r,pid)=>{const p=prods[pid],w=+p?.poidsPc||0,n=(r.pc||0)+(r.dz||0)*12;return p&&p.cat!=='Huîtres'&&p.prixPar==='kg'&&w&&n?{n,w,g:(r.g||0)+n*w}:null};
+function invMain(r,pid){const k=invKg(r,pid);if(k)return '≈ '+kgs(k.g);const p=[];const oy=r.dz||(pid&&prods[pid]?.cat==='Huîtres');if(oy&&(r.dz||r.pc)){const n=Math.round((r.dz||0)*12+(r.pc||0)),w=Math.floor(n/12),m=n%12;p.push(w?w+' douz.'+(m?' + '+m+' pc':''):m+' pc')}else{if(r.pc)p.push(nf(r.pc,1)+' pc')}if(r.g)p.push(kgs(r.g));return p.join(' + ')||'—'}
+function invSub(r,pid){const k=invKg(r,pid);if(k)return `${nf(k.n,1)} pc × ${g1(k.w)}${r.g?' + '+kgs(r.g)+' commandés au poids':''}`;
+ const w=+(prods[pid]?.poidsPc)||0,s=[];const oy=r.dz||prods[pid]?.cat==='Huîtres';if(oy&&(r.dz||r.pc))s.push(nf((r.dz||0)*12+(r.pc||0),0)+' huîtres au total');
  if(w&&(r.pc||r.dz))s.push('≈ '+kgs(r.g+(r.pc+r.dz*12)*w)+' au total');return s.join(' · ')}
 function vPrep(){
  const {os,inv}=inventory(prepDay);
@@ -715,7 +718,7 @@ function vPrep(){
  ${rows?`<div class="panel" style="overflow:hidden"><table class="tbl"><thead><tr><th>Produit</th><th class="n hide">Cmd</th><th class="n">À prévoir</th></tr></thead><tbody>${rows}</tbody></table></div>
  <div class="row" style="margin-top:14px"><button class="btn out" data-copyinv>${ic('copy')}Copier la liste pour l'envoyer</button></div>`
  :'<div class="empty"><b>Rien à prévoir pour l\'instant</b>Les quantités se calculent toutes seules à partir des commandes.</div>'}
- <p class="sub" style="margin-top:14px">Renseigne le poids moyen d'une pièce dans Produits pour obtenir le total en kilos.</p>`}
+ ${(n=>n?`<p class="sub" style="margin-top:14px">${n} produit${n>1?'s sont encore comptés':' est encore compté'} à la pièce : il manque le poids d'une pièce. <a href="#produits">Noter les poids</a></p>`:'')(aPeser(prepDay).filter(p=>!+p.poidsPc).length)}`}
 function invText(dv){const {os,inv}=inventory(dv);let t=`Le Pêcheur de l'Océan · à prévoir pour ${jl(dv)} (${os.length} commandes)\n`;
  CATS.forEach(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]);if(!l.length)return;t+=`\n${c.toUpperCase()}\n`;l.forEach(p=>{const r=inv[p.id],s=invSub(r,p.id);t+=`• ${p.nom} : ${invMain(r,p.id)}${s?` (${s})`:''}\n`})});return t}
 
