@@ -517,6 +517,7 @@ const CATS=['Huîtres','Crevettes','Crustacés','Coquillages','Divers'];
 const UL={dz:'douz.',pc:'pc',g:'g'},ULONG={dz:'douzaine',pc:'pièce',g:'gramme'};
 const STEP={dz:.25,pc:1,g:50},DEF={dz:1,pc:1,g:250};
 const ST={attente:'À préparer',prepare:'Prêt',retire:'Retiré'};
+const PLAT={P:3,G:5}; // prix facturé du plateau : petit, grand
 const MODES={PLATEAU:'Plateau',EMBALLAGE:'Emballage'};
 const OLD_IDS=['fdc3','fdc2','spe3','plates','crevr','bouquet','crevg','lang','tourteau','araignee','homard','bulots','bigor','palou','amandes','oursins','saumon','mayo','citron','pain'];
 const IC={
@@ -558,8 +559,11 @@ function pieces(l){const q=+l.qte||0;if(l.unite==='pc')return q;if(l.unite==='dz
 function linePrice(l){const p=prods[l.pid];const pr=p&&+p.prix;if(!pr)return null;
  if(p.prixPar==='kg'){const g=grams(l);return g==null?null:g/1000*pr}
  const pc=pieces(l);return pc==null?null:p.prixPar==='dz'?pc/12*pr:pc*pr}
+const platSet=o=>o.platP!=null||o.platG!=null; // false : taille pas encore choisie
+const platEur=o=>(+o.platP||0)*PLAT.P+(+o.platG||0)*PLAT.G;
+const platTxt=o=>[[+o.platP||0,'petit'],[+o.platG||0,'grand']].filter(x=>x[0]).map(([n,t])=>n>1?`${n} ${t}s plateaux`:`1 ${t} plateau`).join(' + ');
 function totals(o){let t=0,miss=0;const ls=o.lignes||[];ls.forEach(l=>{const v=linePrice(l);v==null?miss++:t+=v});
- const cons=o.consigne?(+o.consigneMontant||0):0,ac=+o.acompte||0;return{t,miss,n:ls.length,cons,ac,paid:!!o.paye,reste:o.paye?0:t+cons-ac}}
+ const cons=o.consigne?(+o.consigneMontant||0):0,ac=+o.acompte||0,plat=platEur(o);return{t,miss,plat,n:ls.length,cons,ac,paid:!!o.paye,reste:o.paye?0:t+plat+cons-ac}}
 const contentTxt=o=>(o.lignes||[]).map(l=>`${fmtQ(l.qte,l.unite)} ${pname(l)}`).join(' · ');
 const sortO=a=>a.slice().sort((x,y)=>(x.heure||'99').localeCompare(y.heure||'99')||(+x.num||0)-(+y.num||0));
 const plist=()=>Object.entries(prods).map(([id,p])=>({id,...p})).sort((a,b)=>(CATS.indexOf(a.cat)+1||99)-(CATS.indexOf(b.cat)+1||99)||(a.ordre??999)-(b.ordre??999)||String(a.nom).localeCompare(b.nom));
@@ -606,7 +610,7 @@ function row(o){const t=totals(o),known=t.n&&!t.miss;
  const nxt={attente:'Prêt',prepare:'Retiré',retire:'Annuler'}[o.statut];
  return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no">N° ${esc(o.num||'?')}</span><span class="c-h">${esc(o.heure||'--:--')}</span>
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
- <span class="c-ct">${o.consigne||o.notes?`<span class="cnote">${o.consigne?'Consigne':'Remarque'} · </span>`:''}${esc(contentTxt(o))||'<i>Contenu vide</i>'}</span>
+ <span class="c-ct">${platSet(o)?'':'<span class="cnote">Plateau ? · </span>'}${o.consigne||o.notes?`<span class="cnote">${o.consigne?'Consigne':'Remarque'} · </span>`:''}${esc(contentTxt(o))||'<i>Contenu vide</i>'}</span>
  <span class="c-ac n">${t.ac?eur(t.ac):'—'}</span><span class="c-re n">${re}</span>
  <span class="c-st"><span class="pill st ${o.statut}">${ST[o.statut]}</span></span>
  <span class="c-act">${canWrite?`<button class="btn sm ${o.statut==='attente'?'blue':'out'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':'→ '+nxt}</button>`:''}</span></div>`}
@@ -671,10 +675,10 @@ function printHTML(kind){const os=printOrders(),when=jl(printDay);let body='',ti
  <div class="nm">${esc(o.nom)}</div><div>${esc(o.tel||'')}</div>
  <ul>${(o.lignes||[]).map(l=>`<li><span><b>${esc(fmtQ(l.qte,l.unite))}</b> ${esc(pname(l))}</span><span>${linePrice(l)==null?'':eur(linePrice(l))}</span></li>`).join('')}</ul>
  ${o.notes?`<div class="rq">${esc(o.notes)}</div>`:''}
- <div class="pay">${t.n&&!t.miss?`<div><span>Total</span><span>${eur(t.t)}</span></div>`:''}${t.cons?`<div><span>Consigne plateau</span><span>${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte versé</span><span>− ${eur(t.ac)}</span></div>`:''}<div class="big"><span>${t.paid?'DÉJÀ PAYÉ':'Reste à payer'}</span><span>${t.paid?'':t.miss?'à calculer':eur(t.reste)}</span></div></div></div>`}).join('')}</div>`}
+ <div class="pay">${t.n&&!t.miss?`<div><span>Total</span><span>${eur(t.t)}</span></div>`:''}${t.plat?`<div><span>${platTxt(o)}</span><span>${eur(t.plat)}</span></div>`:''}${t.cons?`<div><span>Consigne plateau</span><span>${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte versé</span><span>− ${eur(t.ac)}</span></div>`:''}<div class="big"><span>${t.paid?'DÉJÀ PAYÉ':'Reste à payer'}</span><span>${t.paid?'':t.miss?'à calculer':eur(t.reste)}</span></div></div></div>`}).join('')}</div>`}
  if(kind==='etiq'){title='Étiquettes · '+when;const pages=[];for(let i=0;i<os.length;i+=4)pages.push(os.slice(i,i+4));
   body=pages.map(pg=>`<div class="epage">${pg.map(o=>{const t=totals(o);return `<div class="etq"><div class="en">${esc(o.num)}</div><div class="enm">${esc(o.nom)}</div>
-  <div class="eh"><b>${esc(o.heure||'--:--')}</b> · ${esc(J(o.jour).d+' '+J(o.jour).n)}</div><div class="et">${esc(o.tel||'')}</div>
+  <div class="eh"><b>${esc(o.heure||'--:--')}</b> · ${esc(J(o.jour).d+' '+J(o.jour).n)}</div><div class="et">${esc([o.tel,platTxt(o)].filter(Boolean).join(' · '))}</div>
   <ul>${(o.lignes||[]).map(l=>`<li><b>${esc(fmtQ(l.qte,l.unite))}</b> ${esc(pname(l))}</li>`).join('')}</ul>${o.notes?`<div class="erq">${esc(o.notes)}</div>`:''}
   <div class="epay">${t.paid?`<span>${o.consigne?'Consigne'+(t.cons?' '+eur(t.cons):''):''}</span><b>DÉJÀ PAYÉ</b>`:`<span>${o.consigne?'Consigne'+(t.cons?' '+eur(t.cons):'')+' · ':''}${t.ac?'Acompte '+eur(t.ac)+' · ':''}Reste</span><b>${t.miss?'à calculer':eur(t.reste)}</b>`}</div></div>`}).join('')}</div>`).join('')}
  if(kind==='prep'){title='Marchandise · '+when;const {inv}=(()=>{const os2=os,inv={};os2.forEach(o=>(o.lignes||[]).forEach(l=>{const r=inv[l.pid]=inv[l.pid]||{dz:0,pc:0,g:0,ids:new Set(),nom:l.nom};r[l.unite]+=+l.qte||0;r.ids.add(o.id)}));return{inv}})();
@@ -720,6 +724,8 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  ${o.lignes.length?`<div class="lines">${o.lignes.map((l,i)=>lineHTML(l,i,ro)).join('')}</div>`:'<div class="empty" style="padding:16px">Ajoute les produits ci-dessous.</div>'}
  ${canWrite?`<div class="adder"><div class="chips">${CATS.map(c=>`<button type="button" class="chip light ${formCat===c?'on':''}" data-fcat="${c}">${c}</button>`).join('')}</div>
  <div class="pchips">${plist().filter(p=>p.cat===formCat).map(p=>`<button type="button" data-addl="${p.id}" class="${inForm.has(p.id)?'has':''}">+ ${esc(p.nom)}</button>`).join('')||'<span class="sub" style="margin:0">Aucun produit dans cette catégorie.</span>'}</div></div>`:''}</div>
+ <div class="sec"><span class="lbl">Plateau facturé</span><div class="g2">${[['P','Petit'],['G','Grand']].map(([k,t])=>{const n=+o['plat'+k]||0;return `<div class="tog" style="cursor:default;padding:6px 8px 6px 12px"><span>${t}<small style="display:block;color:var(--mute);font-weight:500;font-size:12px">${eur(PLAT[k]).replace(',00','')}</small></span><div class="step"><button type="button" data-plat="${k}-" ${ro} aria-label="${t} plateau : moins">−</button><b class="num" style="min-width:20px;text-align:center">${n}</b><button type="button" data-plat="${k}+" ${ro} aria-label="${t} plateau : plus">+</button></div></div>`}).join('')}</div>
+ <div class="row"><button type="button" class="chip light ${platSet(o)&&!platTxt(o)?'on':''}" data-plat="0" ${ro}>Sans plateau</button>${platSet(o)?'':'<span class="warn">À choisir : petit, grand ou sans.</span>'}</div></div>
  <div class="sec"><span class="lbl">Paiement</span><div class="g2"><div><label for="f_ac">Acompte versé (€)</label><input id="f_ac" data-k="acompte" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(o.acompte)}" ${ro}></div>
  <div><span class="lbl">&nbsp;</span><label class="tog">Déjà tout payé<input type="checkbox" data-k="paye" ${o.paye?'checked':''} ${ro}></label></div></div>
  <label class="tog">Consigne sur le plateau<input type="checkbox" data-k="consigne" ${o.consigne?'checked':''} ${ro}></label>
@@ -737,7 +743,7 @@ function lineHTML(l,i,ro){const us=unitsOf(l.pid);if(!us.includes(l.unite))us.pu
  ${canWrite?`<button type="button" class="x" data-rml="${i}" aria-label="Retirer">${ic('trash')}</button>`:'<span></span>'}</div>`}
 function lineSub(l){const s=[prods[l.pid]?.cat||''];const g=grams(l);if(l.unite==='dz')s.push(nf(l.qte*12,0)+' huîtres');else if(l.unite==='pc'&&prods[l.pid]?.cat==='Huîtres')s.push('= '+nf(l.qte/12,2)+' douz.');else if(l.unite!=='g'&&g!=null)s.push('≈ '+kgs(g));const pr=linePrice(l);if(pr!=null)s.push(eur(pr));return s.filter(Boolean).join(' · ')}
 function refreshSums(){if(!edit)return;const t=totals(edit),sb=$('#sumbox');
- if(sb)sb.innerHTML=`<div><span>Total produits</span><b class="num">${!t.n?'—':t.miss?'prix à compléter':eur(t.t)}</b></div>${t.cons?`<div><span>Consigne</span><span class="num">${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte</span><span class="num">− ${eur(t.ac)}</span></div>`:''}<div class="tt"><span>Reste à payer</span><span class="num">${t.paid?'Payé':!t.n||t.miss?'—':eur(t.reste)}</span></div>${t.miss&&t.n?`<div class="warn">${t.miss} produit(s) sans prix ou sans poids dans le catalogue.</div>`:''}`;
+ if(sb)sb.innerHTML=`<div><span>Total produits</span><b class="num">${!t.n?'—':t.miss?'prix à compléter':eur(t.t)}</b></div>${t.plat?`<div><span>${platTxt(edit)}</span><span class="num">${eur(t.plat)}</span></div>`:''}${t.cons?`<div><span>Consigne</span><span class="num">${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte</span><span class="num">− ${eur(t.ac)}</span></div>`:''}<div class="tt"><span>Reste à payer</span><span class="num">${t.paid?'Payé':!t.n||t.miss?'—':eur(t.reste)}</span></div>${t.miss&&t.n?`<div class="warn">${t.miss} produit(s) sans prix ou sans poids dans le catalogue.</div>`:''}`;
  const known=t.n&&!t.miss;$('#dTotL').textContent=t.paid?'Paiement':known?'Reste à payer':t.ac?'Acompte versé':'Total';$('#dTot').textContent=t.paid?'Déjà payé':known?eur(t.reste):t.ac?eur(t.ac):t.n?'Prix à compléter':'—';
  edit.lignes.forEach((l,i)=>{const e=$('#ls'+i);if(e)e.textContent=lineSub(l)})}
 function bump(i,dir){const l=edit.lignes[i];const s=STEP[l.unite]||1;l.qte=Math.max(0,Math.round(((+l.qte||0)+dir*s)*100)/100);const inp=$(`[data-qi="${i}"]`);if(inp)inp.value=String(l.qte).replace('.',',');dirty=true;refreshSums()}
@@ -747,8 +753,8 @@ function csvText(){const c=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="
  const telc=t=>t?'"=""'+String(t).replace(/["\r\n]/g,'')+'"""':'""'; // ="06…" : Excel garde le 0 du début
  const js=o=>(o.jour||'').split('-').reverse().join('/');
  const rows=orders.slice().sort((a,b)=>(a.jour||'').localeCompare(b.jour||'')||(a.heure||'99').localeCompare(b.heure||'99')||(+a.num||0)-(+b.num||0)).map(o=>{const t=totals(o);
-  return [c(o.num),c(js(o)),c(o.heure),c(o.nom),telc(o.tel),c((o.lignes||[]).map(l=>`${fmtQ(l.qte,l.unite)} ${pname(l)}`).join(' + ')),n(t.ac),c(o.consigne?'Oui':'Non'),n(t.cons),c(t.paid?'Oui':'Non'),t.paid?n(0):t.n&&!t.miss?n(t.reste):c('à calculer'),c(ST[o.statut]),c(o.notes)].join(';')});
- return '\ufeff'+[['N°','Jour','Heure','Client','Téléphone','Contenu','Acompte','Consigne','Montant consigne','Payé','Reste à payer','Statut','Remarque'].map(c).join(';'),...rows].join('\r\n')}
+  return [c(o.num),c(js(o)),c(o.heure),c(o.nom),telc(o.tel),c((o.lignes||[]).map(l=>`${fmtQ(l.qte,l.unite)} ${pname(l)}`).join(' + ')),c(platSet(o)?platTxt(o)||'Sans':'à préciser'),n(t.plat),n(t.ac),c(o.consigne?'Oui':'Non'),n(t.cons),c(t.paid?'Oui':'Non'),t.paid?n(0):t.n&&!t.miss?n(t.reste):c('à calculer'),c(ST[o.statut]),c(o.notes)].join(';')});
+ return '\ufeff'+[['N°','Jour','Heure','Client','Téléphone','Contenu','Plateau','Prix plateau','Acompte','Consigne','Montant consigne','Payé','Reste à payer','Statut','Remarque'].map(c).join(';'),...rows].join('\r\n')}
 async function exportOrders(){const d=new Date(),p=x=>String(x).padStart(2,'0'),name=`commandes-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}h${p(d.getMinutes())}.csv`;
  const file=new File([csvText()],name,{type:'text/csv'});
  // téléphone : menu Partager (« Enregistrer dans Fichiers »), le téléchargement direct marche mal dans l'app installée
@@ -759,10 +765,10 @@ async function exportOrders(){const d=new Date(),p=x=>String(x).padStart(2,'0'),
 const col=c=>({doc:id=>doc(fs,c,id)});
 function clean(o){const d={...o};delete d.id;d.num=String(d.num).trim();d.nom=(d.nom||'').trim();d.tel=(d.tel||'').trim();
  d.lignes=(d.lignes||[]).filter(l=>l.pid&&+l.qte>0).map(l=>({pid:l.pid,nom:pname(l),qte:+l.qte,unite:l.unite}));
- d.acompte=+String(d.acompte).replace(',','.')||0;d.consigneMontant=+String(d.consigneMontant).replace(',','.')||0;d.paye=!!d.paye;d.consigne=!!d.consigne;d.maj=new Date().toISOString();return d}
+ d.acompte=+String(d.acompte).replace(',','.')||0;d.consigneMontant=+String(d.consigneMontant).replace(',','.')||0;d.paye=!!d.paye;d.consigne=!!d.consigne;if(platSet(d)){d.platP=+d.platP||0;d.platG=+d.platG||0}d.maj=new Date().toISOString();return d}
 function issues(o){const s=[],ls=o.lignes||[],z=ls.filter(l=>!(+l.qte>0)).length;
  if(!o.heure)s.push("l'heure de retrait");if(!String(o.tel||'').trim())s.push('le téléphone');
- if(!ls.length)s.push('les produits');else if(z)s.push(z>1?`la quantité de ${z} produits (ils seront retirés)`:"la quantité d'un produit (il sera retiré)");return s}
+ if(!platSet(o))s.push('la taille du plateau');if(!ls.length)s.push('les produits');else if(z)s.push(z>1?`la quantité de ${z} produits (ils seront retirés)`:"la quantité d'un produit (il sera retiré)");return s}
 function save(ok){const o=edit;if(!fs||!o)return;
  if(!String(o.num).trim()||!String(o.nom).trim()){toast('Il faut au moins le n° du ticket et le nom');return}
  // commande déjà enregistrée : ne signaler que ce qui manque depuis cette modification
@@ -803,6 +809,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  else if(d.addl&&edit){const i=edit.lignes.findIndex(l=>l.pid===d.addl);if(i>=0){bump(i,1);toast(`${prods[d.addl]?.nom} : ${fmtQ(edit.lignes[i].qte,edit.lignes[i].unite)}`)}else{const u=unitsOf(d.addl)[0];edit.lignes.push({pid:d.addl,qte:DEF[u],unite:u});dirty=true;drawForm()}}
  else if(d.inc!=null&&edit){bump(+d.inc,1)}else if(d.dec!=null&&edit){bump(+d.dec,-1)}
  else if(d.rml!=null&&edit){edit.lignes.splice(+d.rml,1);dirty=true;drawForm()}
+ else if(d.plat&&edit){const k=d.plat[0];edit.platP=+edit.platP||0;edit.platG=+edit.platG||0;if(k==='0')edit.platP=edit.platG=0;else edit['plat'+k]=Math.max(0,edit['plat'+k]+(d.plat[1]==='+'?1:-1));dirty=true;drawForm()}
  else if('delo' in d&&edit){const o=edit;confirmDlg(`Supprimer la commande n° ${o.num} (${o.nom}) ?`,'Supprimer',()=>{deleteDoc(doc(fs,'commandes',o.id)).catch(fail);closeForm(true);toast('Commande supprimée')})}
  else if(d.tu){b.classList.toggle('on');saveProd(b.closest('.prow'))}
  else if(d.addp){const id='p'+Date.now().toString(36);setDoc(doc(fs,'produits',id),{nom:'Nouveau produit',cat:d.addp,prix:0,prixPar:'kg',poidsPc:0,unites:['pc','g'],ordre:999}).catch(fail)}
