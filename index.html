@@ -445,6 +445,11 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 @media(min-width:1000px) and (max-width:1360px){.tabs a{padding-left:8px!important;padding-right:8px!important}}
 .platg .step{flex:none}
 @media(max-width:700px){.platg{grid-template-columns:minmax(0,1fr)}}
+.wbox{margin-bottom:18px}.wbox h3 span{color:var(--mute);font-size:13px;font-weight:600}.wbox h3 span.wok{color:var(--ink)}.wbox>.sub{padding:12px 16px;margin:0}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 140px 190px;gap:14px;align-items:end;padding:10px 16px;border-top:1px solid var(--line)}
+.wn b{display:block;font-weight:600}.wn small{color:var(--mute);font-size:12.5px}.wn{align-self:center}.wrow label{font-size:12px;color:var(--mute);display:grid;gap:4px;margin:0}.wrow input{width:100%}
+.wr{font-size:14px;color:var(--mute);min-height:42px;display:flex;align-items:center;gap:4px}.wr b{color:var(--ink)}
+@media(max-width:760px){.wrow{grid-template-columns:1fr 1fr;gap:8px 12px}.wn,.wr{grid-column:1/-1}.wr{min-height:0}}
 .pill.oub{background:var(--lob);color:#fff}
 .oubn{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--lobbg);color:var(--lob);border-color:color-mix(in srgb,var(--lob) 30%,transparent)}
 .pz{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0;padding:6px 0 0;border-top:1px dashed var(--line);color:var(--mute);font-weight:500}
@@ -735,14 +740,15 @@ function vData(){
  const enc=sum(os,o=>{const t=T.get(o);return t.paid&&V(o)!=null?V(o)+t.cons:t.ac});
  const nonP=os.filter(o=>!o.paye),duOk=nonP.filter(o=>V(o)!=null),du=sum(duOk,o=>Math.max(0,T.get(o).reste)),duAp=duOk.some(o=>!T.get(o).ok)?'≈ ':'';
  const kpi=(v,l,x)=>`<div class="kpi"><b class="num">${v}</b><span>${l}</span><small>${x}</small></div>`;
- const manqueTxt=sans?`${pl(sans,'commande')} sans prix`:'toutes les commandes';
+ const manqueTxt=sans?`${pl(sans,'commande')} sans montant`:'toutes les commandes';
  // à compléter
  const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Prêtes ou retirées, mais pas pesées',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
   ['Plateau pas choisi',o=>o.statut!=='retire'&&!platSet(o)],['Sans heure de retrait',o=>o.statut!=='retire'&&!o.heure],['Sans téléphone',o=>o.statut!=='retire'&&!String(o.tel||'').trim()],['Sans aucun produit',o=>!(o.lignes||[]).length]]
   .map(([l,f])=>[l,sortO(os.filter(f))]).filter(x=>x[1].length);
- const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix);
+ const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix),sw=aPeser(dataDay).filter(p=>!+p.poidsPc);
  const todoH=F.map(([l,a])=>`<div class="dtodo"><div><b>${l}</b><span class="no">${a.length}</span></div><div class="mini">${a.slice(0,8).map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i>N°${esc(o.num)} ${esc(o.nom)}</button>`).join('')}${a.length>8?`<span class="sub" style="margin:0;align-self:center">et ${a.length-8} de plus</span>`:''}</div></div>`).join('')
-  +(sp.length?`<div class="dtodo"><div><b>Produits commandés sans prix</b><span class="no">${sp.length}</span></div><p class="sub" style="margin:0">${esc(sp.slice(0,8).map(id=>prods[id].nom).join(', '))}${sp.length>8?` et ${sp.length-8} de plus`:''}. <a href="#produits">Mettre les prix</a></p></div>`:'');
+  +(sp.length?`<div class="dtodo"><div><b>Produits commandés sans prix</b><span class="no">${sp.length}</span></div><p class="sub" style="margin:0">${esc(sp.slice(0,8).map(id=>prods[id].nom).join(', '))}${sp.length>8?` et ${sp.length-8} de plus`:''}. <a href="#produits">Mettre les prix</a></p></div>`:'')
+  +(sw.length?`<div class="dtodo"><div><b>Poids d'une pièce manquant</b><span class="no">${sw.length}</span></div><p class="sub" style="margin:0">${esc(sw.slice(0,8).map(p=>p.nom).join(', '))}${sw.length>8?` et ${sw.length-8} de plus`:''}. <a href="#produits">Noter les poids</a></p></div>`:'');
  // plateaux et sacs à prévoir
  const nP=sum(os,o=>isSac(o)?0:+o.platP||0),nG=sum(os,o=>isSac(o)?0:+o.platG||0),nS=os.filter(isSac).length,nQ=os.filter(o=>!platSet(o)).length;
  // produits
@@ -759,7 +765,7 @@ function vData(){
  const gros=ch.slice().sort((a,b)=>V(b)-V(a)).slice(0,5),P=pesees();
  const card=(t,sub,h,c='')=>`<section class="panel dcard ${c}"><h3>${t}</h3>${sub?`<p>${sub}</p>`:''}${h}</section>`;
  return `${chips}
- <div class="kpis kd">${kpi(ch.length?ap+e0(ca):'—','de ventes prévues',ch.length?(ap?`dont ${e0(caSur)} sûrs · `:'')+manqueTxt:'mets les prix dans Produits')}${kpi(ch.length?ap+e0(ca/ch.length):'—','par commande en moyenne',pl(os.length,'commande')+' en tout')}${kpi(e0(enc),'déjà encaissés','acomptes et commandes payées')}${kpi(duOk.length?duAp+e0(du):nonP.length?'—':'0 €','à encaisser',nonP.length>duOk.length?`${pl(nonP.length-duOk.length,'commande')} sans prix en plus`:pl(nonP.length,'commande')+' à payer')}</div>
+ <div class="kpis kd">${kpi(ch.length?ap+e0(ca):'—','de ventes prévues',ch.length?(ap?`dont ${e0(caSur)} sûrs · `:'')+manqueTxt:'mets les prix dans Produits')}${kpi(ch.length?ap+e0(ca/ch.length):'—','par commande en moyenne',pl(os.length,'commande')+' en tout')}${kpi(e0(enc),'déjà encaissés','acomptes et commandes payées')}${kpi(duOk.length?duAp+e0(du):nonP.length?'—':'0 €','à encaisser',nonP.length>duOk.length?`${pl(nonP.length-duOk.length,'commande')} sans montant en plus`:pl(nonP.length,'commande')+' à payer')}</div>
  <div class="dgrid">
  ${card('À compléter',todoH?'Touche une commande pour l\'ouvrir.':'',todoH?`<div class="dtl">${todoH}</div>`:'<p class="dok">Rien à compléter, tout est rempli.</p>','wide')}
  ${rows.length?card(top==='ca'?'Ce qui rapporte le plus':'Ce qui est le plus demandé',top==='ca'?'Ventes par produit, avec la quantité commandée. Estimation tant que ce n\'est pas pesé.':'Part des commandes qui contiennent ce produit.',`${totP?`<div class="seg dseg"><button data-dtop="ca" class="${top==='ca'?'on':''}">En euros</button><button data-dtop="nb" class="${top==='nb'?'on':''}">Le plus demandé</button></div>`:''}${dataBars(rows)}`):''}
@@ -813,17 +819,39 @@ function fitLabels(){const pa=$('#printArea');pa.classList.add('mesure');
    for(let k=from;k>=to-1e-9;k-=.05){e.style.setProperty('--k',k.toFixed(2));if(!over())return}}});
  pa.classList.remove('mesure')}
 
+/* poids moyen d'une pièce : produits vendus au kilo mais commandés à la pièce */
+const wDraft={}; // nombre de pièces modifié avant d'avoir noté le poids
+const combien=p=>/homard|langouste(?!in)|tourteau|king/i.test(p.nom)?3:/langoustine|pince|gambas|oursin|saumon/i.test(p.nom)?10:p.cat==='Divers'?5:20;
+const aPeser=dv=>{const {inv}=inventory(dv);return plist().filter(p=>p.prixPar==='kg'&&inv[p.id]&&inv[p.id].pc+inv[p.id].dz*12>0).map(p=>{const i=inv[p.id];return{...p,q:i.pc+i.dz*12,nc:orders.filter(o=>(dv==='all'||o.jour===dv)&&(o.lignes||[]).some(l=>l.pid===p.id&&l.unite!=='g')).length}}).sort((a,b)=>b.nc-a.nc||b.q-a.q)};
+const g1=n=>nf(n,n<20?1:0)+' g';
+const wRes=(w,manuel)=>w?`<b>${g1(w)}</b> la pièce${manuel?' (déjà noté)':''}`:'à peser';
+// moins de 20 : forcément des kilos (0,485) ; sinon des grammes (485)
+const enG=t=>{const v=+String(t).trim().replace(/\s/g,'').replace(',','.')||0;return v>0?Math.round(v<20?v*1000:v):0};
+const wCalc=row=>{const n=+row.querySelector('[data-wn]').value.replace(',','.')||0,g=enG(row.querySelector('[data-wg]').value);return{n,g,w:n>0&&g?Math.round(g/n*10)/10:0}};
+function vPeser(){const a=aPeser('all');if(!a.length)return '';const ok=a.filter(p=>+p.poidsPc).length;
+ return `<div class="panel pgroup wbox"><h3>À peser pour les estimations <span class="${ok===a.length?'wok':''}">${ok} sur ${a.length}</span></h3>
+ <p class="sub">Ces produits sont au prix au kilo, mais tes clients les ont commandés à la pièce. Pèse-en plusieurs d'un coup et note le poids total : le site calcule le poids d'une pièce et estime les commandes. Les plus commandés sont en haut.</p>
+ ${a.map(p=>{const w=+p.poidsPc||0,mes=w&&p.pesG&&p.pesN&&Math.abs(p.pesG/p.pesN-w)<.06;
+  return `<div class="wrow${w?' fait':''}" data-wid="${p.id}"><div class="wn"><b>${esc(p.nom)}</b><small>${nf(p.q,0)} pc dans ${p.nc} commande${p.nc>1?'s':''}${+p.prix?'':' · prix à mettre'}</small></div>
+  <label>Pièces pesées<input data-wn inputmode="numeric" value="${wDraft[p.id]??(mes?p.pesN:combien(p))}" ${canWrite?'':'disabled'}></label>
+  <label>Poids total (g)<input data-wg inputmode="decimal" value="${mes?p.pesG:''}" placeholder="—" ${canWrite?'':'disabled'}></label>
+  <div class="wr">${wRes(w,w&&!mes)}</div></div>`}).join('')}</div>`}
+function savePoids(row){const id=row.dataset.wid,p=prods[id];if(!p)return;const {n,g,w}=wCalc(row);
+ if(g?!w:!p.pesG)return; // rien d'exploitable, ou rien à effacer
+ const d={poidsPc:w,pesN:w?n:0,pesG:w?g:0};if(d.poidsPc===+p.poidsPc&&d.pesN===p.pesN&&d.pesG===p.pesG)return;
+ delete wDraft[id];updateDoc(doc(fs,'produits',id),d).catch(fail);toast(w?`${p.nom} : ${g1(w)} la pièce`:`${p.nom} : poids effacé`)}
+
 /* vue produits */
 function vProduits(){
  const pl=plist().filter(p=>p.cat!=='Poissons'),fish=plist().filter(p=>p.cat==='Poissons'),hasOld=pl.some(p=>OLD_IDS.includes(p.id)),noPrice=pl.filter(p=>!(+p.prix)).length;
  if(!pl.length)return `<div class="empty"><b>Le catalogue est vide</b>J'ai repris les ${SEED.length} produits de ton ancienne application.<br><br>${canWrite?`<button class="btn pri" data-import>Importer le catalogue de la poissonnerie</button>`:''}</div>`;
  return `${fish.length&&canWrite?`<div class="note">Il reste ${fish.length} produit(s) dans l'ancienne catégorie Poissons. <button class="btn sm blue" data-delfish style="margin-left:6px">Les supprimer</button></div>`:''}${hasOld&&canWrite?`<div class="note">Le catalogue contient encore les produits d'exemple. <button class="btn sm blue" data-import="replace" style="margin-left:6px">Les remplacer par le vrai catalogue (${SEED.length} produits)</button></div>`:''}
- <p class="sub">${noPrice?`${noPrice} produit(s) sans prix : les totaux des commandes ne seront calculés qu'une fois les prix renseignés. `:''}Le poids d'une pièce sert à convertir les pièces et douzaines en kilos. Chaque modification est enregistrée dès que tu quittes le champ.</p>
+ ${vPeser()}<p class="sub">${noPrice?`${noPrice} produit(s) sans prix : les totaux des commandes ne seront calculés qu'une fois les prix renseignés. `:''}Le poids d'une pièce sert à convertir les pièces et douzaines en kilos. Chaque modification est enregistrée dès que tu quittes le champ.</p>
  ${[...CATS,...new Set(pl.map(p=>p.cat).filter(c=>!CATS.includes(c)))].map(c=>{const ps=pl.filter(p=>p.cat===c);return `<div class="panel pgroup"><h3>${esc(c)} <span style="color:var(--mute);font-size:13px;font-weight:600">${ps.length}</span></h3>
  ${ps.map(p=>`<div class="prow" data-pid="${p.id}"><div class="pn"><label>Nom</label><input data-f="nom" value="${esc(p.nom)}" ${canWrite?'':'disabled'}></div>
  <div class="pu"><label>Vendu en</label><div class="ugrp">${['dz','pc','g'].map(u=>`<button type="button" data-tu="${u}" class="${(p.unites||[]).includes(u)?'on':''}" ${canWrite?'':'disabled'} title="${ULONG[u]}">${UL[u]}</button>`).join('')}</div></div>
  <div class="pr"><label>Prix (€)</label><div class="pp"><input data-f="prix" type="number" step="0.01" min="0" inputmode="decimal" value="${+p.prix||''}" placeholder="—" ${canWrite?'':'disabled'}><select data-f="prixPar" ${canWrite?'':'disabled'}>${['kg','pc','dz'].map(u=>`<option value="${u}" ${(p.prixPar||'kg')===u?'selected':''}>/${u}</option>`).join('')}</select></div></div>
- <div class="pw"><label>1 pièce (g)</label><input data-f="poidsPc" type="number" min="0" inputmode="numeric" value="${+p.poidsPc||''}" placeholder="—" ${canWrite?'':'disabled'}></div>
+ <div class="pw"><label>1 pièce (g)</label><input data-f="poidsPc" type="number" step="any" min="0" inputmode="decimal" value="${+p.poidsPc||''}" placeholder="—" ${canWrite?'':'disabled'}></div>
  ${canWrite?`<button type="button" class="x" data-delp="${p.id}" aria-label="Supprimer ${esc(p.nom)}">${ic('trash')}</button>`:'<span></span>'}</div>`).join('')}
  ${canWrite?`<div style="padding:10px 16px"><button class="btn sm out" data-addp="${esc(c)}">+ Ajouter dans ${esc(c)}</button></div>`:''}</div>`}).join('')}`}
 
@@ -949,6 +977,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
 $('#scrim').addEventListener('click',()=>closeForm());
 $('#drawer').addEventListener('submit',e=>{e.preventDefault();if(canWrite)save()});
 document.addEventListener('input',e=>{const t=e.target;
+ const wr=t.closest('.wrow');if(wr){if(t.dataset.wn!=null)wDraft[wr.dataset.wid]=t.value;const {w}=wCalc(wr);wr.querySelector('.wr').innerHTML=wRes(w);return}
  if(t.id==='q'){q=t.value;const p=t.selectionStart;render();const n=$('#q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}return}
  if(!edit||!t.closest('#drawer'))return;dirty=true;
  if(t.dataset.qi!=null){edit.lignes[+t.dataset.qi].qte=+t.value.replace(',','.')||0;refreshSums();return}
@@ -960,12 +989,14 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='tris'){tri=t.value;sens=1;render();return}
  if(edit&&t.dataset.ui!=null){edit.lignes[+t.dataset.ui].unite=t.value;dirty=true;drawForm();return}
  if(edit&&t.dataset.k==='num'){refreshNum();return}
+ const wr=t.closest('.wrow');if(wr){savePoids(wr);return}
  const row=t.closest('.prow');if(row&&t.dataset.f)saveProd(row)});
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.closest?.('.wrow')){e.preventDefault();const a=$$('[data-wg]'),i=a.indexOf(e.target),n=i<0?e.target.closest('.wrow').querySelector('[data-wg]'):a[i+1];n?n.focus():e.target.blur();return}
  if(e.key==='Enter'&&e.target.dataset?.pz!=null){e.preventDefault();const a=$$('[data-pz]'),n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}
  if(e.key==='Escape'){if($('#dlgw').classList.contains('open'))$('#dlgw').classList.remove('open');else if(edit)closeForm()}});
-let pend=false;function soft(){const a=document.activeElement;if(a?.closest?.('#main .prow, #q')){pend=true;return}render()}
-document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.('#main .prow, #q')){pend=false;render()}},0));
+let pend=false;function soft(){const a=document.activeElement;if(a?.closest?.('#main .prow, #main .wrow, #q')){pend=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.('#main .prow, #main .wrow, #q')){pend=false;render()}},0));
 function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v.id===h)?h:'commandes';render();window.scrollTo(0,0);const a=$('#tabs .on'),n=$('#tabs');if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
 window.addEventListener('hashchange',route);buildNav();
 
