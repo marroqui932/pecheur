@@ -423,6 +423,11 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
  .toast{bottom:28px!important}
 }
 @media(min-width:701px){.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.th{border:0;background:none;padding:6px 0;margin:0;font:inherit;color:inherit;white-space:nowrap;border-radius:6px}
+.th:hover,.th.on{color:var(--ink)}.th i{font-style:normal;font-size:9px;margin-left:4px;color:var(--acc)}
+.c-h small{display:block;font-size:11.5px;font-weight:500;color:var(--mute);white-space:nowrap}
+.trim{display:none;align-items:center;gap:8px;margin:0 0 12px}.trim label{margin:0;white-space:nowrap}.trim select{width:auto;flex:1;min-height:38px;padding:6px 10px}
+@media(max-width:999px){.trim{display:flex}}
 .pill.oub{background:var(--lob);color:#fff}
 .oubn{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--lobbg);color:var(--lob);border-color:color-mix(in srgb,var(--lob) 30%,transparent)}
 .pz{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0;padding:6px 0 0;border-top:1px dashed var(--line);color:var(--mute);font-weight:500}
@@ -544,6 +549,7 @@ const VIEWS=[{id:'commandes',l:'Commandes',i:'list',t:'Commandes'},{id:'planning
 
 let db=null,fs=null,auth=null,canWrite=true,prods={},orders=[],loaded={p:false,o:false},unsubs=[];
 let view='commandes',day='2026-12-24',stat='tous',mode='tous',q='',planDay=day,prepDay=day,printDay=day,printMode='tous';
+let tri='heure',sens=1; // tri de la liste des commandes : colonne, 1 croissant ou -1 décroissant
 let noplat=false; // n'afficher que les commandes sans plateau choisi
 let edit=null,orig=null,dirty=false,formCat='Huîtres';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -618,14 +624,26 @@ function vCommandes(){
 function emptyOrders(ofDay,qq){
  if(qq||ofDay.length)return '<div class="empty"><b>Aucune commande ne correspond</b>Change les filtres ou la recherche.</div>';
  return `<div class="empty"><b>Aucune commande le ${esc(jl(day))}</b>${canWrite?'Touche « Commande » pour recopier un ticket du carnet.':''}${Object.keys(prods).length?'':'<br><br><a class="btn blue" href="#produits">Commencer par le catalogue</a>'}</div>`}
-function orderTable(list,all){
+const TRIS={num:'N°',heure:'Heure',nom:'Client',acompte:'Acompte',reste:'Reste',statut:'Statut'};
+function triVal(o){if(tri==='num')return /^\d+$/.test(String(o.num).trim())?+o.num:null;if(tri==='nom')return o.nom||null;if(tri==='acompte')return +o.acompte||0;
+ if(tri==='statut')return Object.keys(ST).indexOf(o.statut);if(tri==='reste'){const t=totals(o);return t.paid?0:t.n&&!t.miss?t.reste:null}
+ return o.heure||null}
+function trier(list,all){const parJour=(a,b)=>all?(a.jour||'').localeCompare(b.jour||''):0;
+ const v=new Map(list.map(o=>[o,triVal(o)]));
+ return sortO(list).sort((a,b)=>{const x=v.get(a),y=v.get(b);let c=0;
+  if(tri==='heure'){c=parJour(a,b);if(c)return c*sens}
+  if(x===null||y===null){if(x!==y)return x===null?1:-1} // valeur inconnue : toujours à la fin
+  else c=typeof x==='string'?x.localeCompare(y,'fr'):x-y;
+  return c*sens||parJour(a,b)})}
+const th=(k,c='')=>`<span class="${c}"><button type="button" class="th ${tri===k?'on':''}" data-tri="${k}" title="Trier par ${TRIS[k]}">${TRIS[k]}<i>${tri===k?(sens>0?'▲':'▼'):''}</i></button></span>`;
+function orderTable(list,all){const parH=tri==='heure';list=trier(list,all);
  const g=[];list.forEach(o=>{const k=(all?o.jour+' ':'')+((o.heure||'').slice(0,2)||'?');let G=g[g.length-1];if(!G||G.k!==k){G={k,o:[],j:o.jour,h:(o.heure||'').slice(0,2)};g.push(G)}G.o.push(o)});
- return `<div class="olist"><div class="ohead"><span>N°</span><span>Heure</span><span>Client</span><span>Contenu</span><span class="n">Acompte</span><span class="n">Reste</span><span>Statut</span><span></span></div>
- ${g.map(G=>{return `<div class="ghead">${all?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}<span>${G.o.length} commande${G.o.length>1?'s':''}${G.o.some(isSac)?` dont ${G.o.filter(isSac).length} en sac`:''} · ${G.o.filter(o=>o.statut!=='attente').length} prête${G.o.filter(o=>o.statut!=='attente').length>1?'s':''}</span></div>`+G.o.map(row).join('')}).join('')}</div>`}
-function row(o){const t=totals(o),known=t.n&&!t.miss;
+ return `<div class="trim"><label for="tris">Trier par</label><select id="tris">${Object.entries(TRIS).map(([k,l])=>`<option value="${k}" ${tri===k?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn out sm" data-tri="${tri}" aria-label="Inverser l'ordre">${sens>0?'▲':'▼'}</button></div><div class="olist"><div class="ohead">${th('num')}${th('heure')}${th('nom')}<span>Contenu</span>${th('acompte','n')}${th('reste','n')}${th('statut')}<span></span></div>
+ ${!parH?list.map(o=>row(o,all)).join(''):g.map(G=>{return `<div class="ghead">${all?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}<span>${G.o.length} commande${G.o.length>1?'s':''}${G.o.some(isSac)?` dont ${G.o.filter(isSac).length} en sac`:''} · ${G.o.filter(o=>o.statut!=='attente').length} prête${G.o.filter(o=>o.statut!=='attente').length>1?'s':''}</span></div>`+G.o.map(o=>row(o)).join('')}).join('')}</div>`}
+function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  const re=t.paid?'<span class="pill paid">Payé</span>':known?`<span class="mo">Reste </span><b>${t.est?'≈ ':''}${eur(t.reste)}</b>`:t.ac?`<span class="mo">Acompte ${eur(t.ac)}</span><span class="dko" style="color:var(--mute)">—</span>`:'<span style="color:var(--mute)">—</span>';
  const nxt={attente:'Prêt',prepare:'Retiré',retire:'Annuler'}[o.statut];
- return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no">N° ${esc(o.num||'?')}</span><span class="c-h">${esc(o.heure||'--:--')}</span>
+ return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no">N° ${esc(o.num||'?')}</span><span class="c-h">${esc(o.heure||'--:--')}${jour?`<small>${esc(J(o.jour).n)}</small>`:''}</span>
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
  <span class="c-ct">${isSac(o)?'<span class="pill md EMBALLAGE">SAC</span> ':platSet(o)?'':'<span class="pill oub">PLATEAU ?</span> '}${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${esc(contentTxt(o))||'<i>Contenu vide</i>'}</span>
  <span class="c-ac n">${t.ac?eur(t.ac):'—'}</span><span class="c-re n">${re}</span>
@@ -824,6 +842,7 @@ function importCat(replace){const bt=writeBatch(fs);let n=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
  if(d.next){const o=orders.find(x=>x.id===d.next);if(o)setStatus(o.id,{attente:'prepare',prepare:'retire',retire:'attente'}[o.statut]);return}
  if(d.open&&!e.target.closest('button:not([data-open]),a')){openForm(orders.find(o=>o.id===d.open));return}
+ if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
  if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}
  else if(d.st){noplat=false;stat=d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
@@ -860,6 +879,7 @@ document.addEventListener('input',e=>{const t=e.target;
  const k=t.dataset.k;if(!k)return;edit[k]=t.type==='checkbox'?t.checked:t.value;
  if(t.type==='checkbox')drawForm();else if(k==='prixFinal'||k==='acompte'||k==='consigneMontant')refreshSums()});
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='tris'){tri=t.value;sens=1;render();return}
  if(edit&&t.dataset.ui!=null){edit.lignes[+t.dataset.ui].unite=t.value;dirty=true;drawForm();return}
  if(edit&&t.dataset.k==='num'){refreshNum();return}
  const row=t.closest('.prow');if(row&&t.dataset.f)saveProd(row)});
