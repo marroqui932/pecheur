@@ -451,6 +451,8 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 .kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:700px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.k6 .kpi:nth-child(n){display:block}.kpis.k6 .kpi:nth-child(n+4){border-top:1px solid var(--line)}.segw{flex-wrap:wrap}.segw button{flex:1 1 28%}#drawer .segw button{flex:1 1 40%}}
 @media print{#printArea .ecl tr{break-inside:avoid;page-break-inside:avoid}#printArea .ecl .en1{font-size:17px}}
+.adder .chips{flex-wrap:wrap;overflow:visible}.poi{display:grid;gap:8px}.poi .lbl{margin:4px 0 0}.pchips button.sel{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.poiadd{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap;align-items:center}.poiadd input{flex:1 1 180px;max-width:300px}.poiadd select{width:auto}
 .pill.oub{background:var(--lob);color:#fff}
 .oubn{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--lobbg);color:var(--lob);border-color:color-mix(in srgb,var(--lob) 30%,transparent)}
 .pz{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0;padding:6px 0 0;border-top:1px dashed var(--line);color:var(--mute);font-weight:500}
@@ -547,7 +549,8 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersist
 const SEED=[["huit-fines-de-claire-n3", "Fines de claire n°3", "Huîtres", ["dz", "pc"]], ["huit-fines-de-claire-label-rouge", "Fines de claire Label Rouge", "Huîtres", ["dz", "pc"]], ["huit-fines-de-claire-n2", "Fines de claire n°2", "Huîtres", ["dz", "pc"]], ["huit-speciale-n3", "Spéciale n°3", "Huîtres", ["dz", "pc"]], ["huit-bretonne-legris-n3", "Bretonne Legris n°3", "Huîtres", ["dz", "pc"]], ["huit-normande-n3", "Normande n°3", "Huîtres", ["dz", "pc"]], ["huit-isigny-n3", "Isigny n°3", "Huîtres", ["dz", "pc"]], ["huit-gillardeau-n3", "Gillardeau n°3", "Huîtres", ["dz", "pc"]], ["huit-gillardeau-n2", "Gillardeau n°2", "Huîtres", ["dz", "pc"]], ["huit-plate-n2", "Plate n°2", "Huîtres", ["dz", "pc"]], ["huit-belon", "Belon", "Huîtres", ["dz", "pc"]], ["huit-cancale", "Cancale", "Huîtres", ["dz", "pc"]], ["huit-saint-vaast", "Saint-Vaast", "Huîtres", ["dz", "pc"]], ["huit-pousse-en-claire", "Pousse en claire", "Huîtres", ["dz", "pc"]], ["crev-grises", "Grises", "Crevettes", ["pc", "g"]], ["crev-madagascar-30-40", "Madagascar 30/40", "Crevettes", ["pc", "g"]], ["crev-madagascar-20-30", "Madagascar 20/30", "Crevettes", ["pc", "g"]], ["crev-gambas-sauvages", "Gambas sauvages", "Crevettes", ["pc", "g"]], ["crev-equateur-30-40", "Équateur 30/40", "Crevettes", ["pc", "g"]], ["crev-equateur-20-30", "Équateur 20/30", "Crevettes", ["pc", "g"]], ["crev-bouquet-breton", "Bouquet breton", "Crevettes", ["pc", "g"]], ["crev-majestueuses", "Majestueuses", "Crevettes", ["pc", "g"]], ["crus-langoustines", "Langoustines", "Crustacés", ["pc"]], ["crus-langoustes", "Langoustes", "Crustacés", ["pc"]], ["crus-pinces-de-crabe", "Pinces de crabe", "Crustacés", ["pc"]], ["crus-tourteaux", "Tourteaux", "Crustacés", ["pc"]], ["crus-homards", "Homards", "Crustacés", ["pc"]], ["crus-pattes-de-king-crab", "Pattes de King Crab", "Crustacés", ["pc"]], ["coqu-bulots", "Bulots", "Coquillages", ["g", "pc"]], ["coqu-bigorneaux", "Bigorneaux", "Coquillages", ["g", "pc"]], ["coqu-palourdes", "Palourdes", "Coquillages", ["g", "pc"]], ["coqu-coques", "Coques", "Coquillages", ["g", "pc"]], ["coqu-amandes", "Amandes", "Coquillages", ["g", "pc"]], ["coqu-moules", "Moules", "Coquillages", ["g", "pc"]], ["coqu-praires", "Praires", "Coquillages", ["g", "pc"]], ["coqu-oursins", "Oursins", "Coquillages", ["g", "pc"]], ["dive-noix-de-saint-jacques", "Noix de Saint-Jacques", "Divers", ["pc", "g"]], ["dive-aioli", "Aïoli", "Divers", ["pc", "g"]], ["dive-mayonnaise", "Mayonnaise", "Divers", ["pc", "g"]], ["dive-citron", "Citron", "Divers", ["pc", "g"]], ["dive-salade-de-crabe", "Salade de crabe", "Divers", ["pc", "g"]], ["dive-vinaigre-echalote", "Vinaigre échalote", "Divers", ["pc", "g"]], ["dive-tranches-de-saumon-fume", "Tranches de saumon fumé", "Divers", ["pc", "g"]], ["dive-paquet-de-blinis", "Paquet de blinis", "Divers", ["pc", "g"]]];
 
 const JOURS=[{v:'2026-12-23',d:'Mer.',n:'23 déc.'},{v:'2026-12-24',d:'Jeu.',n:'24 déc.'},{v:'2026-12-25',d:'Ven.',n:'25 déc.'},{v:'2026-12-26',d:'Sam.',n:'26 déc.'},{v:'2026-12-31',d:'Jeu.',n:'31 déc.'},{v:'2027-01-01',d:'Ven.',n:'1er janv.'}];
-const CATS=['Huîtres','Crevettes','Crustacés','Coquillages','Divers'];
+const CATS=['Huîtres','Crevettes','Crustacés','Coquillages','Poissons','Divers'];
+const POISSONS=['Bar','Cabillaud','Dorade','Églefin','Lieu','Merlan','Saumon','Sole'],TYPES=['Filet','Entier','Pavé','Dos','Darne'];
 const UL={dz:'douz.',pc:'pc',g:'g'},ULONG={dz:'douzaine',pc:'pièce',g:'gramme'};
 const STEP={dz:.25,pc:1,g:50},DEF={dz:1,pc:1,g:250};
 // parcours d'une commande : pesée puis chambre froide, plateau fait puis camion, enfin remise au client
@@ -579,7 +582,7 @@ let view='commandes',day='2026-12-24',stat='tous',mode='tous',q='',planDay=day,p
 let tri='heure',sens=1; // tri de la liste des commandes : colonne, 1 croissant ou -1 décroissant
 let dataDay='all',dataTop='ca'; // onglet Data : jour affiché, classement des produits
 let noplat=false; // n'afficher que les commandes sans plateau choisi
-let edit=null,orig=null,dirty=false,formCat='Huîtres';
+let edit=null,orig=null,dirty=false,formCat='Huîtres',formPoi='',poiLibre=false;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=1)=>(+n||0).toLocaleString('fr-FR',{maximumFractionDigits:d});
@@ -840,9 +843,9 @@ const g1=n=>nf(n,n<20?1:0)+' g';
 
 /* vue produits */
 function vProduits(){
- const pl=plist().filter(p=>p.cat!=='Poissons'),fish=plist().filter(p=>p.cat==='Poissons'),hasOld=pl.some(p=>OLD_IDS.includes(p.id)),noPrice=pl.filter(p=>!(+p.prix)).length;
+ const pl=plist(),hasOld=pl.some(p=>OLD_IDS.includes(p.id)),noPrice=pl.filter(p=>!(+p.prix)).length;
  if(!pl.length)return `<div class="empty"><b>Le catalogue est vide</b>J'ai repris les ${SEED.length} produits de ton ancienne application.<br><br>${canWrite?`<button class="btn pri" data-import>Importer le catalogue de la poissonnerie</button>`:''}</div>`;
- return `${fish.length&&canWrite?`<div class="note">Il reste ${fish.length} produit(s) dans l'ancienne catégorie Poissons. <button class="btn sm blue" data-delfish style="margin-left:6px">Les supprimer</button></div>`:''}${hasOld&&canWrite?`<div class="note">Le catalogue contient encore les produits d'exemple. <button class="btn sm blue" data-import="replace" style="margin-left:6px">Les remplacer par le vrai catalogue (${SEED.length} produits)</button></div>`:''}
+ return `${hasOld&&canWrite?`<div class="note">Le catalogue contient encore les produits d'exemple. <button class="btn sm blue" data-import="replace" style="margin-left:6px">Les remplacer par le vrai catalogue (${SEED.length} produits)</button></div>`:''}
  <p class="sub">${noPrice?`${noPrice} produit(s) sans prix : les totaux des commandes ne seront calculés qu'une fois les prix renseignés. `:''}Le poids d'une pièce sert à estimer les prix et à compter la marchandise en kilos ; avec un calibre dans le nom (30/40, U10), il se remplit tout seul. Chaque modification est enregistrée dès que tu quittes le champ.</p>
  ${[...CATS,...new Set(pl.map(p=>p.cat).filter(c=>!CATS.includes(c)))].map(c=>{const ps=pl.filter(p=>p.cat===c);return `<div class="panel pgroup"><h3>${esc(c)} <span style="color:var(--mute);font-size:13px;font-weight:600">${ps.length}</span></h3>
  ${ps.map(p=>`<div class="prow" data-pid="${p.id}"><div class="pn"><label>Nom</label><input data-f="nom" value="${esc(p.nom)}" ${canWrite?'':'disabled'}></div>
@@ -850,12 +853,31 @@ function vProduits(){
  <div class="pr"><label>Prix (€)</label><div class="pp"><input data-f="prix" type="number" step="0.01" min="0" inputmode="decimal" value="${+p.prix||''}" placeholder="—" ${canWrite?'':'disabled'}><select data-f="prixPar" ${canWrite?'':'disabled'}>${['kg','pc','dz'].map(u=>`<option value="${u}" ${(p.prixPar||'kg')===u?'selected':''}>/${u}</option>`).join('')}</select></div></div>
  <div class="pw"><label>1 pièce (g)</label><input data-f="poidsPc" type="number" step="any" min="0" inputmode="decimal" value="${pdsPc(p)||''}" placeholder="—" ${calib(p)?`disabled title="D'après le calibre : ${nf(calib(p),1)} au kilo"`:canWrite?'':'disabled'}></div>
  ${canWrite?`<button type="button" class="x" data-delp="${p.id}" aria-label="Supprimer ${esc(p.nom)}">${ic('trash')}</button>`:'<span></span>'}</div>`).join('')}
- ${canWrite?`<div style="padding:10px 16px"><button class="btn sm out" data-addp="${esc(c)}">+ Ajouter dans ${esc(c)}</button></div>`:''}</div>`}).join('')}`}
+ ${canWrite&&c==='Poissons'?`<div class="poiadd"><input placeholder="Nom du poisson" list="dlpoi" autocomplete="off" aria-label="Nom du poisson"><datalist id="dlpoi">${listePoissons().map(p=>`<option value="${esc(p)}">`).join('')}</datalist><select aria-label="Type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select><button class="btn sm out" data-addpoi>+ Ajouter</button></div>`:canWrite?`<div style="padding:10px 16px"><button class="btn sm out" data-addp="${esc(c)}">+ Ajouter dans ${esc(c)}</button></div>`:''}</div>`}).join('')}`}
+
+/* poissons : un nom et un type (filet, entier…) donnent un produit, avec son propre prix, créé au premier usage */
+const poiPropre=t=>{t=String(t||'').trim().replace(/\s+/g,' ');return t.charAt(0).toUpperCase()+t.slice(1)};
+function nomPoisson(p,t){if(t==='Entier')return p+(/e$/i.test(p)&&!/(pierre|congre)$/i.test(p)?' entière':' entier');
+ return `${t} ${/^[aeiouàâéèêëîïôûù]/i.test(p)?"d'":'de '}${p.charAt(0).toLowerCase()+p.slice(1)}`}
+const cle=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase().trim();
+const listePoissons=()=>{const m=new Map();[...POISSONS,...Object.values(prods).map(p=>p.poisson)].forEach(p=>{if(p&&!m.has(cle(p)))m.set(cle(p),p)});return[...m.values()].sort((a,b)=>a.localeCompare(b,'fr'))};
+// renvoie l'identifiant du produit ; reprend celui qui existe déjà, même rangé dans une autre catégorie
+function produitPoisson(nom,type){let p=poiPropre(nom);if(!p||!TYPES.includes(type))return null;p=listePoissons().find(x=>cle(x)===cle(p))||p;
+ const n=nomPoisson(p,type),e=Object.entries(prods),ok=e.find(([,x])=>cle(x.poisson)===cle(p)&&x.type===type)||e.find(([,x])=>cle(x.nom)===cle(n));
+ if(ok&&ok[1].cat==='Poissons')return ok[0];
+ let id=ok?.[0];if(!id){id='poi-'+cle(n).replace(/[^a-z0-9]+/g,'-');if(prods[id])id+='-'+Date.now().toString(36)}
+ const d={nom:n,prix:0,prixPar:'kg',poidsPc:0,unites:['pc','g'],ordre:500,...(ok?.[1]||{}),cat:'Poissons',poisson:p,type};
+ prods[id]=d;setDoc(doc(fs,'produits',id),d).catch(fail);return id}
+function addLigne(pid){const i=edit.lignes.findIndex(l=>l.pid===pid);if(i>=0){bump(i,1);toast(`${prods[pid]?.nom} : ${fmtQ(edit.lignes[i].qte,edit.lignes[i].unite)}`)}else{const u=unitsOf(pid)[0];edit.lignes.push({pid,qte:DEF[u],unite:u});dirty=true;drawForm()}}
+function choixPoisson(inForm){const a=t=>Object.entries(prods).some(([id,p])=>inForm.has(id)&&p.type===t&&cle(p.poisson)===cle(formPoi));
+ return `<div class="poi"><span class="lbl">1. Le poisson</span><div class="pchips">${listePoissons().map(p=>`<button type="button" data-fpoi="${esc(p)}" class="${!poiLibre&&cle(p)===cle(formPoi)?'sel':''}">${esc(p)}</button>`).join('')}<button type="button" data-poilibre class="${poiLibre?'sel':''}">Autre…</button></div>
+ ${poiLibre?`<input id="f_poi" value="${esc(formPoi)}" placeholder="Nom du poisson" autocomplete="off" aria-label="Nom du poisson">`:''}
+ ${formPoi||poiLibre?`<span class="lbl">2. Le type</span><div class="pchips">${TYPES.map(t=>`<button type="button" data-ftype="${t}" class="${a(t)?'has':''}">+ ${t}</button>`).join('')}</div>`:''}</div>`}
 
 /* fiche commande */
 function openForm(o){
  edit=o?JSON.parse(JSON.stringify(o)):{num:'',nom:'',tel:'',jour:view==='planning'?planDay:day,heure:'',mode:'PLATEAU',lignes:[],acompte:'',paye:false,consigne:false,consigneMontant:'',notes:'',statut:'attente'};
- edit.mode=edit.mode||'PLATEAU';orig=JSON.parse(JSON.stringify(edit));dirty=false;formCat=edit.lignes[0]&&prods[edit.lignes[0].pid]?.cat||'Huîtres';
+ edit.mode=edit.mode||'PLATEAU';orig=JSON.parse(JSON.stringify(edit));dirty=false;formPoi='';poiLibre=false;formCat=edit.lignes[0]&&prods[edit.lignes[0].pid]?.cat||'Huîtres';
  drawForm();$('#drawer').classList.add('open');$('#scrim').classList.add('open');document.body.style.overflow='hidden';$('#dBody').scrollTop=0;
  if(!o&&matchMedia('(min-width:700px)').matches)setTimeout(()=>$('#f_num')?.focus(),260)}
 function closeForm(force){if(!force&&dirty&&canWrite){confirmDlg('Fermer sans enregistrer les changements ?','Fermer',()=>closeForm(true));return}
@@ -871,7 +893,7 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  <div class="sec"><span class="lbl">Contenu · ${o.lignes.length} produit${o.lignes.length>1?'s':''}</span>
  ${o.lignes.length?`<div class="lines">${o.lignes.map((l,i)=>lineHTML(l,i,ro)).join('')}</div>`:'<div class="empty" style="padding:16px">Ajoute les produits ci-dessous.</div>'}
  ${canWrite?`<div class="adder"><div class="chips">${CATS.map(c=>`<button type="button" class="chip light ${formCat===c?'on':''}" data-fcat="${c}">${c}</button>`).join('')}</div>
- <div class="pchips">${plist().filter(p=>p.cat===formCat).map(p=>`<button type="button" data-addl="${p.id}" class="${inForm.has(p.id)?'has':''}">+ ${esc(p.nom)}</button>`).join('')||'<span class="sub" style="margin:0">Aucun produit dans cette catégorie.</span>'}</div></div>`:''}</div>
+ ${formCat==='Poissons'?choixPoisson(inForm):`<div class="pchips">${plist().filter(p=>p.cat===formCat).map(p=>`<button type="button" data-addl="${p.id}" class="${inForm.has(p.id)?'has':''}">+ ${esc(p.nom)}</button>`).join('')||'<span class="sub" style="margin:0">Aucun produit dans cette catégorie.</span>'}</div>`}</div>`:''}</div>
  <div class="sec"><span class="lbl">Paiement</span><div><label for="f_pf">Prix total des produits, si tu ne pèses pas par article (€)</label><input id="f_pf" data-k="prixFinal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Laisse vide pour garder le calcul" value="${esc(o.prixFinal||'')}" ${ro}><small style="color:var(--mute)">Sans le plateau ni la consigne : ils s'ajoutent tout seuls.</small></div><div class="g2"><div><label for="f_ac">Acompte versé (€)</label><input id="f_ac" data-k="acompte" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(o.acompte)}" ${ro}></div>
  <div><span class="lbl">&nbsp;</span><label class="tog">Déjà tout payé<input type="checkbox" data-k="paye" ${o.paye?'checked':''} ${ro}></label></div></div>
  ${isSac(o)?'':`<label class="tog">Consigne sur le plateau<input type="checkbox" data-k="consigne" ${o.consigne?'checked':''} ${ro}></label>`}
@@ -956,7 +978,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  else if(d.fmode&&edit){edit.mode=d.fmode;dirty=true;drawForm()}
  else if(d.fstat&&edit){edit.statut=d.fstat;dirty=true;drawForm()}
  else if(d.fcat&&edit){formCat=d.fcat;drawForm()}
- else if(d.addl&&edit){const i=edit.lignes.findIndex(l=>l.pid===d.addl);if(i>=0){bump(i,1);toast(`${prods[d.addl]?.nom} : ${fmtQ(edit.lignes[i].qte,edit.lignes[i].unite)}`)}else{const u=unitsOf(d.addl)[0];edit.lignes.push({pid:d.addl,qte:DEF[u],unite:u});dirty=true;drawForm()}}
+ else if(d.addl&&edit){addLigne(d.addl)}
+ else if(d.fpoi&&edit){formPoi=d.fpoi;poiLibre=false;drawForm()}
+ else if('poilibre' in d&&edit){formPoi='';poiLibre=true;drawForm();$('#f_poi')?.focus()}
+ else if(d.ftype&&edit){const id=produitPoisson(formPoi,d.ftype);if(id){poiLibre=false;formPoi=prods[id].poisson||poiPropre(formPoi);addLigne(id);if(edit)drawForm()}else{toast('Écris le nom du poisson');$('#f_poi')?.focus()}}
+ else if('addpoi' in d){const w=b.closest('.poiadd'),id=produitPoisson(w.querySelector('input').value,w.querySelector('select').value);if(id){toast(`${prods[id].nom} : ajouté`);render()}else{toast('Écris le nom du poisson');w.querySelector('input').focus()}}
  else if(d.inc!=null&&edit){bump(+d.inc,1)}else if(d.dec!=null&&edit){bump(+d.dec,-1)}
  else if(d.rml!=null&&edit){edit.lignes.splice(+d.rml,1);dirty=true;drawForm()}
  else if(d.plat&&edit){const k=d.plat[0];edit.platP=+edit.platP||0;edit.platG=+edit.platG||0;if(k==='0')edit.platP=edit.platG=0;else edit['plat'+k]=Math.max(0,edit['plat'+k]+(d.plat[1]==='+'?1:-1));dirty=true;drawForm()}
@@ -965,7 +991,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  else if(d.addp){const id='p'+Date.now().toString(36);setDoc(doc(fs,'produits',id),{nom:'Nouveau produit',cat:d.addp,prix:0,prixPar:'kg',poidsPc:0,unites:['pc','g'],ordre:999}).catch(fail)}
  else if(d.delp){const p=prods[d.delp];confirmDlg(`Supprimer « ${p.nom} » du catalogue ?`,'Supprimer',()=>deleteDoc(doc(fs,'produits',d.delp)).catch(fail))}
  else if('import' in d){importCat(d.import==='replace')}
- else if('delfish' in d){const f=plist().filter(p=>p.cat==='Poissons');confirmDlg(`Supprimer les ${f.length} produits de la catégorie Poissons ?`,'Supprimer',()=>{const bt=writeBatch(fs);f.forEach(p=>bt.delete(doc(fs,'produits',p.id)));bt.commit().then(()=>toast('Catégorie Poissons supprimée'),fail)})}
  else if('export' in d){exportOrders()}
  else if('copyinv' in d){navigator.clipboard.writeText(invText(prepDay)).then(()=>toast('Liste copiée'),()=>toast('Copie impossible ici'))}
  else if('print1' in d&&edit){printOne()}
@@ -975,7 +1000,7 @@ $('#scrim').addEventListener('click',()=>closeForm());
 $('#drawer').addEventListener('submit',e=>{e.preventDefault();if(canWrite)save()});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='q'){q=t.value;const p=t.selectionStart;render();const n=$('#q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}return}
- if(!edit||!t.closest('#drawer'))return;dirty=true;
+ if(!edit||!t.closest('#drawer'))return;if(t.id==='f_poi'){formPoi=t.value;return}dirty=true;
  if(t.dataset.qi!=null){edit.lignes[+t.dataset.qi].qte=+t.value.replace(',','.')||0;refreshSums();return}
  // poids en kilos (0,485) ; un nombre entier à partir de 20 est forcément en grammes (485)
  if(t.dataset.pz!=null){const v=+t.value.trim().replace(',','.')||0;edit.lignes[+t.dataset.pz].poids=v>0?Math.round(v>=20&&Number.isInteger(v)?v:v*1000):0;refreshSums();return}
@@ -987,10 +1012,11 @@ document.addEventListener('change',e=>{const t=e.target;
  if(edit&&t.dataset.k==='num'){refreshNum();return}
  const row=t.closest('.prow');if(row&&t.dataset.f)saveProd(row)});
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&(e.target.id==='f_poi'||e.target.closest?.('.poiadd input'))){e.preventDefault();e.target.id==='f_poi'?e.target.blur():e.target.closest('.poiadd').querySelector('[data-addpoi]').click();return}
  if(e.key==='Enter'&&e.target.dataset?.pz!=null){e.preventDefault();const a=$$('[data-pz]'),n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}
  if(e.key==='Escape'){if($('#dlgw').classList.contains('open'))$('#dlgw').classList.remove('open');else if(edit)closeForm()}});
-let pend=false;function soft(){const a=document.activeElement;if(a?.closest?.('#main .prow, #q')){pend=true;return}render()}
-document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.('#main .prow, #q')){pend=false;render()}},0));
+let pend=false;function soft(){const a=document.activeElement;if(a?.closest?.('#main .prow, #main .poiadd, #q')){pend=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.('#main .prow, #main .poiadd, #q')){pend=false;render()}},0));
 function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v.id===h)?h:'commandes';render();window.scrollTo(0,0);const a=$('#tabs .on'),n=$('#tabs');if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
 window.addEventListener('hashchange',route);buildNav();
 
