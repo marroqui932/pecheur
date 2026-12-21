@@ -428,6 +428,21 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 .c-h small{display:block;font-size:11.5px;font-weight:500;color:var(--mute);white-space:nowrap}
 .trim{display:none;align-items:center;gap:8px;margin:0 0 12px}.trim label{margin:0;white-space:nowrap}.trim select{width:auto;flex:1;min-height:38px;padding:6px 10px}
 @media(max-width:999px){.trim{display:flex}}
+.kpis.kd{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis.kd .kpi:nth-child(n+4){display:block}.kpi small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.dgrid .wide{grid-column:1/-1}.dcol{display:grid;gap:14px}
+.dcard{padding:16px 18px}.dcard h3{margin:0;font-size:15.5px;font-weight:650;letter-spacing:-.015em}.dcard>p{margin:2px 0 12px;color:var(--mute);font-size:13px}.dcard h3+div,.dcard h3+table{margin-top:12px}
+.dcard .tbl th,.dcard .tbl td{padding-left:0}.dcard .tbl .n:last-child{padding-right:0}.dcard .dfoot{color:var(--ink);margin:12px 0 0;font-size:13.5px}
+.dseg{margin:0 0 12px}
+.dr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 64px;gap:12px;align-items:center;padding:7px 0}
+.dn{font-size:13.5px;font-weight:600;line-height:1.3}.dn small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.dt{display:block;height:12px}.dt i{display:block;height:100%;min-width:2px;background:var(--acc);border-radius:0 4px 4px 0}.dr:hover .dt i{filter:brightness(1.12)}
+.dv{text-align:right;font-weight:650;font-size:13.5px;white-space:nowrap}
+.dst{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px}.dst div{font-size:12.5px;color:var(--mute)}.dst b{display:block;font-size:24px;line-height:1.15;font-weight:650;color:var(--ink)}.dst .q b{color:var(--lob)}
+.dtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px;align-items:start}.dtodo{display:grid;gap:8px}.dtodo .mini button.retire{opacity:1;text-decoration:none}.dtodo>div:first-child{display:flex;gap:8px;align-items:center;font-size:14px}.dtodo b{font-weight:600}
+.dbig{display:grid}.dbig button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 0;font-size:14px}.dbig button:first-child{border-top:0}.dbig button:hover{color:var(--acc)}.dbig small{display:block;color:var(--mute);font-size:12.5px}.dbig b{font-weight:600}.dbig>button>b{white-space:nowrap}
+@media(max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.kpis.kd{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.kd .kpi:nth-child(2n){border-right:0}.kpis.kd .kpi:nth-child(3){border-right:1px solid var(--line)}.kpis.kd .kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(min-width:1000px) and (max-width:1360px){.tabs a{padding-left:8px!important;padding-right:8px!important}}
 .platg .step{flex:none}
 @media(max-width:700px){.platg{grid-template-columns:minmax(0,1fr)}}
 .pill.oub{background:var(--lob);color:#fff}
@@ -537,6 +552,7 @@ const IC={
  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  box:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5V17l9 4.5 9-4.5V7.5M12 12v9.5"/>',
+ chart:'<path d="M4 20h16M7 16v-5M12 16V5M17 16v-8"/>',
  down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
  print:'<path d="M6 9V3h12v6"/><path d="M6 18H4.5A1.5 1.5 0 0 1 3 16.5v-5A2.5 2.5 0 0 1 5.5 9h13a2.5 2.5 0 0 1 2.5 2.5v5a1.5 1.5 0 0 1-1.5 1.5H18"/><path d="M6 14h12v7H6z"/>',
  fish:'<path d="M2.5 12c3.2-4.6 7.6-5.6 11.6-4.4 2.2.7 3.8 2.3 5.1 4.4-1.3 2.1-2.9 3.7-5.1 4.4-4 1.2-8.4.2-11.6-4.4z"/><path d="M19.2 12 22 9v6zM7 11.5h.01"/>',
@@ -547,11 +563,12 @@ const IC={
  msg:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>',
  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'};
 const ic=(k,s='')=>`<svg class="i" viewBox="0 0 24 24" ${s}>${IC[k]}</svg>`;
-const VIEWS=[{id:'commandes',l:'Commandes',i:'list',t:'Commandes'},{id:'planning',l:'Planning',i:'clock',t:'Planning des retraits'},{id:'preparation',l:'Marchandise',i:'box',t:'Marchandise à prévoir'},{id:'imprimer',l:'Imprimer',i:'print',t:'Imprimer'},{id:'produits',l:'Produits',i:'fish',t:'Catalogue'}];
+const VIEWS=[{id:'commandes',l:'Commandes',i:'list',t:'Commandes'},{id:'planning',l:'Planning',i:'clock',t:'Planning des retraits'},{id:'preparation',l:'Marchandise',i:'box',t:'Marchandise à prévoir'},{id:'imprimer',l:'Imprimer',i:'print',t:'Imprimer'},{id:'produits',l:'Produits',i:'fish',t:'Catalogue'},{id:'data',l:'Data',i:'chart',t:'Data'}];
 
 let db=null,fs=null,auth=null,canWrite=true,prods={},orders=[],loaded={p:false,o:false},unsubs=[];
 let view='commandes',day='2026-12-24',stat='tous',mode='tous',q='',planDay=day,prepDay=day,printDay=day,printMode='tous';
 let tri='heure',sens=1; // tri de la liste des commandes : colonne, 1 croissant ou -1 décroissant
+let dataDay='all',dataTop='ca'; // onglet Data : jour affiché, classement des produits
 let noplat=false; // n'afficher que les commandes sans plateau choisi
 let edit=null,orig=null,dirty=false,formCat='Huîtres';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -602,7 +619,7 @@ function render(){
  const m=$('#main');
  if(!fs){return}
  if(!loaded.o||!loaded.p){m.innerHTML='<div class="empty"><b>Chargement…</b>Récupération des commandes</div>';return}
- m.innerHTML={commandes:vCommandes,planning:vPlanning,preparation:vPrep,imprimer:vPrint,produits:vProduits}[view]();
+ m.innerHTML={commandes:vCommandes,planning:vPlanning,preparation:vPrep,imprimer:vPrint,produits:vProduits,data:vData}[view]();
 }
 function dayChips(cur,attr,all){
  return `<div class="chips">${JOURS.map(j=>`<button class="chip ${cur===j.v?'on':''}" data-${attr}="${j.v}">${j.d} ${j.n}<small>${orders.filter(o=>o.jour===j.v).length}</small></button>`).join('')}${all?`<button class="chip ${cur==='all'?'on':''}" data-${attr}="all">Toutes<small>${orders.length}</small></button>`:''}</div>`}
@@ -696,6 +713,65 @@ function vPrep(){
  <p class="sub" style="margin-top:14px">Renseigne le poids moyen d'une pièce dans Produits pour obtenir le total en kilos.</p>`}
 function invText(dv){const {os,inv}=inventory(dv);let t=`Le Pêcheur de l'Océan · à prévoir pour ${jl(dv)} (${os.length} commandes)\n`;
  CATS.forEach(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]);if(!l.length)return;t+=`\n${c.toUpperCase()}\n`;l.forEach(p=>{const r=inv[p.id],s=invSub(r,p.id);t+=`• ${p.nom} : ${invMain(r,p.id)}${s?` (${s})`:''}\n`})});return t}
+
+/* vue data */
+const pl=(n,m)=>`${n} ${m}${n>1?'s':''}`;
+const e0=n=>nf(Math.round(n),0)+' €';
+// montant d'une commande hors consigne (elle se rend) ; null si un prix manque
+const vente=(o,t=totals(o))=>t.n&&!t.miss?t.t+t.plat:null;
+function dataBars(rows){const max=Math.max(...rows.map(x=>x.v),0)||1;
+ return rows.map(x=>`<div class="dr" title="${esc(x.tip||'')}"><span class="dn">${esc(x.n)}${x.s?`<small>${esc(x.s)}</small>`:''}</span><span class="dt"><i style="width:${Math.max(0,x.v/max*100).toFixed(1)}%"></i></span><b class="dv num">${esc(x.l)}</b></div>`).join('')}
+// poids réels relevés à la pesée, toutes commandes confondues
+function pesees(){const pc={};let gc=0,gp=0,gn=0;
+ orders.forEach(o=>(o.lignes||[]).forEach(l=>{const q=+l.qte,p=+l.poids;if(!(q>0&&p>0))return;
+  if(l.unite==='g'){gc+=q;gp+=p;gn++}
+  else if(l.unite==='pc'){const x=pc[l.pid]=pc[l.pid]||{nom:pname(l),n:0,q:0,p:0,min:Infinity,max:0},m=p/q;x.n++;x.q+=q;x.p+=p;x.min=Math.min(x.min,m);x.max=Math.max(x.max,m)}}));
+ return{pc:Object.entries(pc).map(([id,x])=>({id,...x,moy:x.p/x.q})).sort((a,b)=>b.n-a.n||a.nom.localeCompare(b.nom,'fr')),gn,ecart:gc?gp/gc-1:0}}
+function vData(){
+ const os=orders.filter(o=>dataDay==='all'||o.jour===dataDay),chips=dayChips(dataDay,'dtday',true);
+ if(!os.length)return `${chips}<div class="empty"><b>Pas encore de données</b>Les chiffres apparaîtront dès la première commande.</div>`;
+ const T=new Map(os.map(o=>[o,totals(o)])),V=o=>vente(o,T.get(o)),sum=(a,f)=>a.reduce((x,o)=>x+f(o),0);
+ const ch=os.filter(o=>V(o)!=null),ca=sum(ch,V),sur=ch.filter(o=>T.get(o).ok),caSur=sum(sur,V),ap=ch.length>sur.length?'≈ ':'',sans=os.length-ch.length;
+ const enc=sum(os,o=>{const t=T.get(o);return t.paid&&V(o)!=null?V(o)+t.cons:t.ac});
+ const nonP=os.filter(o=>!o.paye),duOk=nonP.filter(o=>V(o)!=null),du=sum(duOk,o=>Math.max(0,T.get(o).reste)),duAp=duOk.some(o=>!T.get(o).ok)?'≈ ':'';
+ const kpi=(v,l,x)=>`<div class="kpi"><b class="num">${v}</b><span>${l}</span><small>${x}</small></div>`;
+ const manqueTxt=sans?`${pl(sans,'commande')} sans prix`:'toutes les commandes';
+ // à compléter
+ const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Prêtes ou retirées, mais pas pesées',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
+  ['Plateau pas choisi',o=>o.statut!=='retire'&&!platSet(o)],['Sans heure de retrait',o=>o.statut!=='retire'&&!o.heure],['Sans téléphone',o=>o.statut!=='retire'&&!String(o.tel||'').trim()],['Sans aucun produit',o=>!(o.lignes||[]).length]]
+  .map(([l,f])=>[l,sortO(os.filter(f))]).filter(x=>x[1].length);
+ const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix);
+ const todoH=F.map(([l,a])=>`<div class="dtodo"><div><b>${l}</b><span class="no">${a.length}</span></div><div class="mini">${a.slice(0,8).map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i>N°${esc(o.num)} ${esc(o.nom)}</button>`).join('')}${a.length>8?`<span class="sub" style="margin:0;align-self:center">et ${a.length-8} de plus</span>`:''}</div></div>`).join('')
+  +(sp.length?`<div class="dtodo"><div><b>Produits commandés sans prix</b><span class="no">${sp.length}</span></div><p class="sub" style="margin:0">${esc(sp.slice(0,8).map(id=>prods[id].nom).join(', '))}${sp.length>8?` et ${sp.length-8} de plus`:''}. <a href="#produits">Mettre les prix</a></p></div>`:'');
+ // plateaux et sacs à prévoir
+ const nP=sum(os,o=>isSac(o)?0:+o.platP||0),nG=sum(os,o=>isSac(o)?0:+o.platG||0),nS=os.filter(isSac).length,nQ=os.filter(o=>!platSet(o)).length;
+ // produits
+ const cap={};os.forEach(o=>(o.lignes||[]).forEach(l=>{const v=linePrice(l);if(v!=null)cap[l.pid]=(cap[l.pid]||0)+v}));
+ const totP=Object.values(cap).reduce((a,b)=>a+b,0),nomP=id=>prods[id]?.nom||inv[id].nom||'Produit supprimé',top=totP?dataTop:'nb';
+ const rows=pids.map(id=>{const n=inv[id].ids.size,q=(prods[id]?.cat?prods[id].cat+' · ':'')+invMain(inv[id],id),pct=Math.round(n/os.length*100),c=cap[id]||0;
+  return top==='ca'?{v:c,n:nomP(id),s:q,l:e0(c),tip:`${nomP(id)} : ${e0(c)}, ${Math.round(c/totP*100)} % des ventes de produits, dans ${pl(n,'commande')}`}:{v:n,n:nomP(id),s:q,l:pct+' %',tip:`${nomP(id)} : dans ${n} commande(s) sur ${os.length}`}})
+  .filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.n.localeCompare(b.n,'fr')).slice(0,10);
+ // jours, heures, grosses commandes, pesées
+ const jours=JOURS.map(j=>({j,a:orders.filter(o=>o.jour===j.v)})).filter(x=>x.a.length);
+ const hs={};os.forEach(o=>{const h=(o.heure||'').slice(0,2);if(h){const k=o.jour+' '+h;(hs[k]=hs[k]||[]).push(o)}});
+ const heures=Object.entries(hs).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).slice(0,5).map(([k,a])=>{const [j,h]=k.split(' '),np=sum(a,o=>isSac(o)?0:(+o.platP||0)+(+o.platG||0));
+  return{v:a.length,n:dataDay==='all'?`${J(j).n} · ${h}h`:`${h}h`,s:np?pl(np,'plateau').replace(/plateaus$/,'plateaux'):'',l:String(a.length),tip:`${jl(j)} à ${h}h : ${pl(a.length,'commande')}`}});
+ const gros=ch.slice().sort((a,b)=>V(b)-V(a)).slice(0,5),P=pesees();
+ const card=(t,sub,h,c='')=>`<section class="panel dcard ${c}"><h3>${t}</h3>${sub?`<p>${sub}</p>`:''}${h}</section>`;
+ return `${chips}
+ <div class="kpis kd">${kpi(ch.length?ap+e0(ca):'—','de ventes prévues',ch.length?(ap?`dont ${e0(caSur)} sûrs · `:'')+manqueTxt:'mets les prix dans Produits')}${kpi(ch.length?ap+e0(ca/ch.length):'—','par commande en moyenne',pl(os.length,'commande')+' en tout')}${kpi(e0(enc),'déjà encaissés','acomptes et commandes payées')}${kpi(duOk.length?duAp+e0(du):nonP.length?'—':'0 €','à encaisser',nonP.length>duOk.length?`${pl(nonP.length-duOk.length,'commande')} sans prix en plus`:pl(nonP.length,'commande')+' à payer')}</div>
+ <div class="dgrid">
+ ${card('À compléter',todoH?'Touche une commande pour l\'ouvrir.':'',todoH?`<div class="dtl">${todoH}</div>`:'<p class="dok">Rien à compléter, tout est rempli.</p>','wide')}
+ ${rows.length?card(top==='ca'?'Ce qui rapporte le plus':'Ce qui est le plus demandé',top==='ca'?'Ventes par produit, avec la quantité commandée. Estimation tant que ce n\'est pas pesé.':'Part des commandes qui contiennent ce produit.',`${totP?`<div class="seg dseg"><button data-dtop="ca" class="${top==='ca'?'on':''}">En euros</button><button data-dtop="nb" class="${top==='nb'?'on':''}">Le plus demandé</button></div>`:''}${dataBars(rows)}`):''}
+ <div class="dcol">
+ ${card('Plateaux et sacs à prévoir','',`<div class="dst"><div><b class="num">${nP}</b>petits / moyens</div><div><b class="num">${nG}</b>grands</div><div><b class="num">${nS}</b>en sac</div>${nQ?`<div class="q"><b class="num">${nQ}</b>à choisir</div>`:''}</div>`)}
+ ${heures.length?card('Heures les plus chargées','Nombre de commandes à remettre.',dataBars(heures)):''}
+ </div>
+ ${dataDay==='all'&&jours.length>1?card('Jour par jour','',`<table class="tbl"><thead><tr><th>Jour</th><th class="n">Commandes</th><th class="n">Ventes</th><th class="n">Prêtes</th></tr></thead><tbody>${jours.map(({j,a})=>{const k=a.filter(o=>V(o)!=null),x=k.length<a.length||k.some(o=>!T.get(o).ok);return `<tr><td>${j.d} ${j.n}</td><td class="n">${a.length}</td><td class="n">${k.length?(x?'≈ ':'')+e0(sum(k,V)):'—'}</td><td class="n">${a.filter(o=>o.statut!=='attente').length}/${a.length}</td></tr>`}).join('')}</tbody></table>`):''}
+ ${gros.length?card('Les plus grosses commandes','À préparer avec le plus d\'attention.',`<div class="dbig">${gros.map(o=>`<button data-open="${o.id}"><span>N°${esc(o.num)} <b>${esc(o.nom)}</b><small>${esc(jl(o.jour))}${o.heure?' · '+esc(o.heure):''}</small></span><b class="num">${T.get(o).ok?'':'≈ '}${eur(V(o))}</b></button>`).join('')}</div>`):''}
+ ${P.pc.length||P.gn?card('Poids réels à la pesée','Calculé sur toutes tes pesées, tous jours confondus. En dessous de 10 pesées, la moyenne reste fragile.',`${P.pc.length?`<table class="tbl"><thead><tr><th>Produit</th><th class="n">Pesées</th><th class="n">1 pièce</th><th class="n hide">De … à …</th><th class="n">Catalogue</th></tr></thead><tbody>${P.pc.map(x=>`<tr><td>${esc(x.nom)}</td><td class="n">${x.n}</td><td class="n big">${nf(x.moy,0)} g</td><td class="n hide">${x.n>1?`${nf(x.min,0)} à ${nf(x.max,0)} g`:'—'}</td><td class="n">${+prods[x.id]?.poidsPc?nf(prods[x.id].poidsPc,0)+' g':'—'}</td></tr>`).join('')}</tbody></table>`:''}${P.gn?`<p class="dfoot">Quand le client commande au poids, tu sers en moyenne <b>${Math.abs(P.ecart)<.0005?'pile le poids demandé':`${nf(Math.abs(P.ecart)*100,1)} % de ${P.ecart>0?'plus':'moins'}`}</b> (${pl(P.gn,'pesée')}).</p>`:''}`,'wide'):''}
+ </div>
+ <p class="sub" style="margin-top:14px">La consigne n'est pas comptée dans les ventes, puisqu'elle se rend. « ≈ » : il reste des articles à peser, des prix ou des plateaux à compléter.</p>`}
 
 /* vue imprimer */
 function vPrint(){const os=printOrders();
@@ -846,7 +922,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  if(d.open&&!e.target.closest('button:not([data-open]),a')){openForm(orders.find(o=>o.id===d.open));return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
- if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}
+ if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
  else if(d.st){noplat=false;stat=d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
  else if('new' in d){openForm(null)}
  else if('close' in d){closeForm()}
@@ -890,7 +966,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if($('#dlgw').classList.contains('open'))$('#dlgw').classList.remove('open');else if(edit)closeForm()}});
 let pend=false;function soft(){const a=document.activeElement;if(a?.closest?.('#main .prow, #q')){pend=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.('#main .prow, #q')){pend=false;render()}},0));
-function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v.id===h)?h:'commandes';render();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v.id===h)?h:'commandes';render();window.scrollTo(0,0);const a=$('#tabs .on'),n=$('#tabs');if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
 window.addEventListener('hashchange',route);buildNav();
 
 /* ouverture sans réseau */
