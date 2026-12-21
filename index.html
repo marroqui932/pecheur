@@ -564,6 +564,7 @@ h2,.dcard h3,.pgroup h3,.pcard b,.hr .t{color:var(--tit)}
 /* connexion */
 .login{background:radial-gradient(110% 80% at 50% 0%,#1d5688 0%,#12395e 50%,#0a2038 100%)}.login h2{color:var(--tit)}
 @media(max-width:999px){.c-no{font-size:14px}.olist .ghead:first-child{border-radius:12px 12px 0 0}}
+mark{background:light-dark(#fff0b8,#5a4708);color:var(--ink);font-weight:600;border-radius:4px;padding:0 3px}
 .seg.genre{margin:0 0 14px;max-width:420px}.seg.genre button{display:flex;align-items:center;justify-content:center;gap:7px}.seg.genre small{background:var(--card2);color:var(--mute);border-radius:6px;padding:0 7px;font-size:12.5px;font-weight:700}.seg.genre .on small{background:var(--sel);color:#fff}
 @media(max-width:700px){.seg.genre{max-width:none}}
 @media(max-width:700px){.kpi b{font-size:22px}}
@@ -698,6 +699,14 @@ const estLine=l=>{const p=prods[l.pid];if(!p||!+p.prix)return false;return auKg(
 function totals(o){let t=0,miss=0;const ls=o.lignes||[];ls.forEach(l=>{const v=linePrice(l);v==null?miss++:t+=v});
  const fin=+String(o.prixFinal??'').replace(',','.')||0;if(fin){t=fin;miss=0}const n=ls.length||(fin?1:0),pest=!fin&&ls.some(estLine),pok=!!n&&!miss&&!pest,ps=platSet(o),est=pest||!ps,ok=pok&&ps;
  const cons=consOn(o)?(+o.consigneMontant||0):0,ac=+o.acompte||0,plat=platEur(o);return{t,miss,plat,fin,est,pest,pok,ps,ok,n,cons,ac,paid:!!o.paye,reste:o.paye?0:t+plat+cons-ac}}
+// recherche : n°, nom, téléphone, ou article commandé (sans tenir compte des accents, tirets et pluriels)
+const plat1=t=>cle(t).replace(/œ/g,'oe').replace(/-/g,' ');
+const motsQ=t=>/[a-z]/.test(plat1(t))?plat1(t).split(/\s+/).filter(Boolean).map(m=>m.length>3?m.replace(/s$/,''):m):[];
+const ligneQ=(l,mots)=>{const n=plat1(pname(l)+' '+(prods[l.pid]?.cat||''));return mots.length>0&&mots.every(m=>n.includes(m))};
+const trouve=(o,t)=>{const c=plat1(t).replace(/\s/g,''),mots=motsQ(t);return plat1([o.num,o.nom,o.tel].join('|')).replace(/\s/g,'').includes(c)||(o.lignes||[]).some(l=>ligneQ(l,mots))};
+// contenu affiché pendant une recherche : l'article trouvé passe devant, surligné
+const contentQ=o=>{const mots=motsQ(q),ls=o.lignes||[],ok=ls.filter(l=>ligneQ(l,mots)),t=l=>esc(`${fmtQ(l.qte,l.unite)} ${pname(l)}`);
+ return ok.length?[...ok.map(l=>`<mark>${t(l)}</mark>`),...ls.filter(l=>!ok.includes(l)).map(t)].join(' · '):esc(contentTxt(o))};
 const contentTxt=o=>(o.lignes||[]).map(l=>`${fmtQ(l.qte,l.unite)} ${pname(l)}`).join(' · ');
 const sortO=a=>a.slice().sort((x,y)=>(x.heure||'99').localeCompare(y.heure||'99')||(+x.num||0)-(+y.num||0));
 const plist=()=>Object.entries(prods).map(([id,p])=>({id,...p})).sort((a,b)=>(CATS.indexOf(a.cat)+1||99)-(CATS.indexOf(b.cat)+1||99)||(a.ordre??999)-(b.ordre??999)||String(a.nom).localeCompare(b.nom));
@@ -723,14 +732,14 @@ let genre='tous'; // filtre de la liste : tous, plateau ou sac
 function vCommandes(){
  const jour=orders.filter(o=>o.jour===day),nSac=jour.filter(isSac).length,ofDay=jour.filter(o=>genre==='tous'||isSac(o)===(genre==='sac')),qq=q.trim().toLowerCase().replace(/\s/g,'');
  const manque=orders.filter(o=>!platSet(o)&&o.statut!=='retire');if(!manque.length)noplat=false;const np=noplat&&!qq;
- let list=np?manque:qq?orders.filter(o=>[o.num,o.nom,o.tel].join('|').toLowerCase().replace(/\s/g,'').includes(qq)):ofDay.filter(o=>(stat==='tous'||o.statut===stat));
+ let list=np?manque:qq?orders.filter(o=>trouve(o,q)):ofDay.filter(o=>(stat==='tous'||o.statut===stat));
  list=sortO(list);
  const c=s=>ofDay.filter(o=>o.statut===s).length,acs=ofDay.reduce((a,o)=>a+(+o.acompte||0),0);
  const done=ofDay.length?Math.round(ofDay.filter(auCamion).length/ofDay.length*100):0;
  return `${dayChips(np?'':day,'day')}
  ${manque.length?`<div class="note oubn"><span><b>${manque.length} commande${manque.length>1?'s':''} sans plateau choisi</b>${np?' · affichées ci-dessous, tous les jours':''}</span><button class="btn sm ${np?'out':'pri'}" data-noplat>${np?'Revenir au jour':'Voir'}</button></div>`:''}
  <div class="kpis k6"><div class="kpi"><b class="num">${ofDay.length}</b><span>commandes</span></div><div class="kpi w"><b class="num">${c('attente')}</b><span>à préparer</span></div><div class="kpi f"><b class="num">${c('froid')}</b><span>chambre froide</span></div><div class="kpi g"><b class="num">${c('prepare')}</b><span>camion</span></div><div class="kpi"><b class="num">${c('retire')}</b><span>retirées</span></div><div class="kpi"><b class="num">${eur(acs).replace(',00','')}</b><span>d'acomptes</span><div class="prog" title="${done}% au camion ou retirées"><i style="width:${done}%"></i></div></div></div>
- <div class="filters"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, téléphone ou n° de ticket" value="${esc(q)}"></label>
+ <div class="filters"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, article, téléphone ou n°" value="${esc(q)}"></label>
  <div class="seg segw">${['tous',...Object.keys(ST)].map(s=>`<button data-st="${s}" class="${stat===s?'on':''}">${s==='tous'?'Toutes':ST[s]}</button>`).join('')}</div></div>
  <div class="seg genre">${[['tous','Tout',jour.length],['plateau','Plateau',jour.length-nSac],['sac','Sac',nSac]].map(([k,l,n])=>`<button data-genre="${k}" aria-pressed="${genre===k}" class="${genre===k?'on':''}">${l}<small>${n}</small></button>`).join('')}</div>
  ${qq?`<p class="sub">${list.length} résultat(s) sur tous les jours</p>`:''}
@@ -760,7 +769,7 @@ function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  const nxt=ST[SUIV[o.statut]];
  return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no">N° ${esc(o.num||'?')}</span><span class="c-h">${esc(o.heure||'--:--')}${jour?`<small>${esc(J(o.jour).n)}</small>`:''}</span>
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
- <span class="c-ct">${isSac(o)?'<span class="pill md EMBALLAGE">SAC</span> ':platSet(o)?'':'<span class="pill oub">PLATEAU ?</span> '}${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${esc(contentTxt(o))||'<i>Contenu vide</i>'}</span>
+ <span class="c-ct">${isSac(o)?'<span class="pill md EMBALLAGE">SAC</span> ':platSet(o)?'':'<span class="pill oub">PLATEAU ?</span> '}${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${contentQ(o)||'<i>Contenu vide</i>'}</span>
  <span class="c-ac n">${t.ac?eur(t.ac):'—'}</span><span class="c-re n">${re}</span>
  <span class="c-st"><span class="pill st ${o.statut}">${ST[o.statut]}</span></span>
  <span class="c-act">${canWrite?`<button class="btn sm ${o.statut==='attente'?'blue':'out'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':'→ '+nxt}</button>`:''}</span></div>`}
