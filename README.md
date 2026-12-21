@@ -36,6 +36,6 @@ Ouvre le site dans Safari, puis touche Partager > « Sur l'écran d'accueil ». 
 ## Bon à savoir
 - Ouvre le site une première fois avec du réseau sur chaque appareil : ensuite il s'ouvre aussi sans réseau (`sw.js`). Sans réseau, tu peux consulter et modifier les commandes : les changements partent au retour du réseau.
 - Onglet Commandes, tout en bas : « Sauvegarder les commandes (Excel) » enregistre un fichier CSV avec toutes les commandes.
-- Onglet Produits, « Poids pour les estimations » : note un nombre de pièces et leur poids total (35 au kilo = 35 pièces, 1000 g). Sans poids noté, le calibre du nom est utilisé (30/40 = 35 au kilo).
+- Poids d'une pièce : le calibre du nom est utilisé, au milieu (30/40 = 35 au kilo, U10 = 7,5 au kilo). Sans calibre, il se note dans Produits, « 1 pièce (g) ».
 - Onglet Data : ventes prévues, argent à encaisser, commandes à compléter, produits les plus vendus, heures chargées et poids réels à la pesée.
 - Pour retirer l'accès à quelqu'un, change le mot de passe dans Firebase > Authentication.
