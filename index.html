@@ -553,6 +553,7 @@ const frac=n=>{const w=Math.floor(n+1e-9),r=Math.round((n-w)*4)%4,f=['','¼','½
 const kgs=g=>g>=1000?nf(g/1000,2)+' kg':nf(g,0)+' g';
 const fmtQ=(q,u)=>u==='dz'?frac(+q)+' douz.':u==='g'?kgs(+q):nf(q,1)+' pc';
 const pname=l=>prods[l.pid]?.nom||l.nom||'Produit supprimé';
+const maj=n=>String(n??'').toLocaleUpperCase('fr'); // noms des clients toujours en majuscules
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
 function sync(c,t){for(const s of ['','2']){const d=$('#dot'+s),x=$('#syncTxt'+s);if(d)d.className='dot '+c;if(x)x.textContent=t}}
 
@@ -734,7 +735,7 @@ function closeForm(force){if(!force&&dirty&&canWrite){confirmDlg('Fermer sans en
  $('#drawer').classList.remove('open');$('#scrim').classList.remove('open');document.body.style.overflow='';edit=null;orig=null;dirty=false}
 function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.scrollTop;
  const inForm=new Set(o.lignes.map(l=>l.pid));
- b.innerHTML=`<div class="sec"><div class="g3"><div><label for="f_num">N° ticket</label><input id="f_num" data-k="num" inputmode="numeric" value="${esc(o.num)}" ${ro}></div><div><label for="f_nom">Nom du client</label><input id="f_nom" data-k="nom" value="${esc(o.nom)}" autocapitalize="words" ${ro}></div><div><label for="f_tel">Téléphone</label><input id="f_tel" data-k="tel" type="tel" inputmode="tel" value="${esc(o.tel)}" ${ro}></div></div><div class="warn" id="dupWarn" hidden>Attention : ce n° de ticket existe déjà.</div></div>
+ b.innerHTML=`<div class="sec"><div class="g3"><div><label for="f_num">N° ticket</label><input id="f_num" data-k="num" inputmode="numeric" value="${esc(o.num)}" ${ro}></div><div><label for="f_nom">Nom du client</label><input id="f_nom" data-k="nom" value="${esc(o.nom)}" autocapitalize="characters" style="text-transform:uppercase" ${ro}></div><div><label for="f_tel">Téléphone</label><input id="f_tel" data-k="tel" type="tel" inputmode="tel" value="${esc(o.tel)}" ${ro}></div></div><div class="warn" id="dupWarn" hidden>Attention : ce n° de ticket existe déjà.</div></div>
  <div class="sec"><span class="lbl">Jour de retrait</span><div class="days">${JOURS.map(j=>`<button type="button" data-fjour="${j.v}" class="${o.jour===j.v?'on':''}" ${ro}><small>${j.d}</small>${j.n}</button>`).join('')}</div>
  <div style="max-width:240px"><label for="f_h">Heure prévue</label><input id="f_h" data-k="heure" type="time" step="900" value="${esc(o.heure)}" ${ro}></div></div>
  <div class="sec"><span class="lbl">Type de commande</span><div class="seg plat">${[['PLATEAU','Plateau'],['EMBALLAGE','Emballage en sac']].map(([m,t])=>`<button type="button" data-fmode="${m}" class="${isSac(o)===(m==='EMBALLAGE')?'on':''}" ${ro}>${t}</button>`).join('')}</div>
@@ -783,7 +784,7 @@ async function exportOrders(){const d=new Date(),p=x=>String(x).padStart(2,'0'),
 
 /* écritures */
 const col=c=>({doc:id=>doc(fs,c,id)});
-function clean(o){const d={...o};delete d.id;d.num=String(d.num).trim();d.nom=(d.nom||'').trim();d.tel=(d.tel||'').trim();
+function clean(o){const d={...o};delete d.id;d.num=String(d.num).trim();d.nom=maj(d.nom).trim();d.tel=(d.tel||'').trim();
  d.lignes=(d.lignes||[]).filter(l=>l.pid&&+l.qte>0).map(l=>({pid:l.pid,nom:pname(l),qte:+l.qte,unite:l.unite,...(+l.poids>0&&auKg(l)?{poids:+l.poids}:{})}));
  d.acompte=+String(d.acompte).replace(',','.')||0;d.consigneMontant=+String(d.consigneMontant).replace(',','.')||0;d.prixFinal=+String(d.prixFinal??'').replace(',','.')||0;d.paye=!!d.paye;d.consigne=!!d.consigne;if(!isSac(d)&&platSet(d)){d.platP=+d.platP||0;d.platG=+d.platG||0}d.maj=new Date().toISOString();return d}
 function issues(o){const s=[],ls=o.lignes||[],z=ls.filter(l=>!(+l.qte>0)).length;
@@ -872,7 +873,7 @@ function listen(){unsubs.forEach(u=>u());const off={p:true,o:true};
  const st=()=>off.p||off.o?sync('',navigator.onLine?'Synchronisation…':'Hors ligne · envoi au retour du réseau'):sync('on','Synchronisé');
  const err=e=>{fail(e);sync('off',e.code==='permission-denied'?'Accès refusé':'Connexion perdue, recharge la page')};
  unsubs=[onSnapshot(collection(fs,'produits'),{includeMetadataChanges:true},s=>{prods={};s.docs.forEach(d=>prods[d.id]=d.data());loaded.p=true;off.p=s.metadata.fromCache;st();if(edit){if(document.activeElement?.closest?.('#dBody'))refreshSums();else drawForm()}soft()},err),
- onSnapshot(collection(fs,'commandes'),{includeMetadataChanges:true},s=>{orders=s.docs.map(d=>({id:d.id,...d.data()})).map(o=>({...o,statut:o.statut||'attente',mode:o.mode||'PLATEAU',lignes:o.lignes||[]}));loaded.o=true;off.o=s.metadata.fromCache;st();soft()},err)]}
+ onSnapshot(collection(fs,'commandes'),{includeMetadataChanges:true},s=>{orders=s.docs.map(d=>({id:d.id,...d.data()})).map(o=>({...o,nom:maj(o.nom),statut:o.statut||'attente',mode:o.mode||'PLATEAU',lignes:o.lignes||[]}));loaded.o=true;off.o=s.metadata.fromCache;st();soft()},err)]}
 addEventListener('offline',()=>sync('','Hors ligne · envoi au retour du réseau'));addEventListener('online',()=>sync('','Synchronisation…'));
 if(!FIREBASE_CONFIG?.apiKey||FIREBASE_CONFIG.apiKey.startsWith('A_REMPLIR')){route();sync('off','Firebase non configuré');$('#main').innerHTML='<div class="empty"><b>Site pas encore relié à Firebase</b>Remplis firebase-config.js.</div>'}
 else{
