@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le Pêcheur de l'Océan · Commandes</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#12395e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e2740" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fafafa,#0b0b0c);--card:light-dark(#ffffff,#141416);--card2:light-dark(#f6f6f7,#1a1a1d);
@@ -516,6 +516,55 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 }
 @media(max-width:999px) and (min-width:600px){.orow{grid-template-columns:60px minmax(0,1fr) auto}}
 @media(min-width:1000px) and (max-width:1360px){#syncTxt{display:none}}
+/* ---------- habillage v4 : bleu marine, comme les documents imprimés ---------- */
+:root{--nav:light-dark(#12395e,#0e2740);--tit:light-dark(#12395e,#a9cdf0);
+--bg:light-dark(#f3f6fa,#0a1119);--card:light-dark(#ffffff,#121b26);--card2:light-dark(#eef4f9,#182431);--seabg:light-dark(#e9eff6,#1e2b3a);
+--ink:light-dark(#14202c,#eef3f8);--mute:light-dark(#5a6b7c,#9db0c3);--line:light-dark(#dbe4ed,#263545);--accbg:light-dark(#e6effc,#15304f);
+--sh:0 1px 2px rgb(18 57 94/.05),0 2px 8px rgb(18 57 94/.04)}
+/* bandeau */
+.top{background:var(--nav)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:0!important;box-shadow:0 2px 12px rgb(10 30 50/.18)}
+.top h1{color:#fff;font-weight:700}.top h1 small,.top .sync{color:#c3d6e8}
+.top .logo{box-shadow:0 0 0 1px rgb(255 255 255/.2)}
+.tabs a{color:#c3d6e8;border-bottom-width:3px}.tabs a:hover{color:#fff}
+.tabs a.on,.tabs a.on svg{color:#fff}.tabs a.on{border-bottom-color:#6db3ff}
+.top :focus-visible{outline-color:#fff;outline-offset:-2px}
+.top .lo{background:none;border-color:rgb(255 255 255/.28);color:#e4eef7;box-shadow:none}.top .lo:hover{background:rgb(255 255 255/.1);filter:none}
+/* boutons et choix du jour */
+.btn.pri,.btn.blue{box-shadow:0 1px 2px rgb(18 57 94/.25)}.btn.pri:hover,.btn.blue:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+:root{--acc0:light-dark(#2563eb,#3f82f0);--sel:light-dark(#12395e,#2f6fdc)}
+.chip{border-color:var(--line)}.chip.on{background:var(--sel);border-color:var(--sel)}.chip:not(.on):hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.days button.on{background:var(--sel);border-color:var(--sel)}
+h2,.dcard h3,.pgroup h3,.pcard b,.hr .t{color:var(--tit)}
+/* chiffres */
+.kpis,.olist,.panel,.hr{border-color:var(--line)}
+.kpi b{color:var(--tit)!important;font-weight:700;font-size:26px;line-height:1.2}
+/* liste */
+.ohead{background:var(--card);color:var(--mute)}
+.ghead{background:var(--card2);color:var(--tit);font-weight:700;font-size:14px;box-shadow:inset 3px 0 0 var(--acc)}
+.c-no{font-size:15px;font-weight:700;color:var(--tit);letter-spacing:-.01em}
+.c-h{font-size:15px}.c-cl b{font-weight:650}
+.orow:hover{background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+.c-act .btn.blue{background:var(--accbg);color:light-dark(#1d4fbf,#a8ccff);box-shadow:none}.c-act .btn.blue:hover{background:var(--acc);color:#fff;filter:none}
+.c-act .btn.out{box-shadow:none}
+.pill.st{padding:3px 9px;border-radius:99px;background:var(--seabg);white-space:nowrap}
+.pill.st.attente{background:var(--ambbg)}.pill.st.prepare{background:var(--okbg)}.pill.st.froid{background:var(--accbg);color:light-dark(#1d4fbf,#8fc0ff)}
+/* tableaux et catalogue */
+.tbl .cat td{background:var(--card2);color:var(--tit);font-weight:700;font-size:13.5px;box-shadow:inset 3px 0 0 var(--acc)}
+.pgroup{overflow:clip}.pgroup h3{background:var(--card2);box-shadow:inset 3px 0 0 var(--acc);font-weight:700}
+/* imprimer */
+.pcard{grid-template-rows:auto auto 1fr auto}.pcard .ic{width:42px;height:42px}
+/* fiche commande */
+.drawer{box-shadow:none}.drawer.open{box-shadow:var(--sh2)}
+.dh{background:var(--nav);border-bottom:0}.dh h2{color:#fff;font-size:17px}
+.dh .btn.out{background:none;border-color:rgb(255 255 255/.3);color:#fff;box-shadow:none}.dh .btn.out:hover{background:rgb(255 255 255/.1);filter:none}.dh :focus-visible{outline-color:#fff}
+.df .tot b{color:var(--tit);font-weight:700;font-size:22px}
+/* connexion */
+.login{background:radial-gradient(110% 80% at 50% 0%,#1d5688 0%,#12395e 50%,#0a2038 100%)}.login h2{color:var(--tit)}
+@media(max-width:999px){.c-no{font-size:14px}.olist .ghead:first-child{border-radius:12px 12px 0 0}}
+.seg.genre{margin:0 0 14px;max-width:420px}.seg.genre button{display:flex;align-items:center;justify-content:center;gap:7px}.seg.genre small{background:var(--card2);color:var(--mute);border-radius:6px;padding:0 7px;font-size:12.5px;font-weight:700}.seg.genre .on small{background:var(--sel);color:#fff}
+@media(max-width:700px){.seg.genre{max-width:none}}
+@media(max-width:700px){.kpi b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* étiquettes A6 : hors de @media print pour pouvoir mesurer et ajuster --k avant d'imprimer */
 #printArea{--n:#12395e}
 #printArea.mesure{display:block;position:absolute;left:-9999px;top:0;visibility:hidden}
@@ -667,8 +716,9 @@ function dayChips(cur,attr,all){
  return `<div class="chips">${JOURS.map(j=>`<button class="chip ${cur===j.v?'on':''}" data-${attr}="${j.v}">${j.d} ${j.n}<small>${orders.filter(o=>o.jour===j.v).length}</small></button>`).join('')}${all?`<button class="chip ${cur==='all'?'on':''}" data-${attr}="all">Toutes<small>${orders.length}</small></button>`:''}</div>`}
 
 /* vue commandes */
+let genre='tous'; // filtre de la liste : tous, plateau ou sac
 function vCommandes(){
- const ofDay=orders.filter(o=>o.jour===day),qq=q.trim().toLowerCase().replace(/\s/g,'');
+ const jour=orders.filter(o=>o.jour===day),nSac=jour.filter(isSac).length,ofDay=jour.filter(o=>genre==='tous'||isSac(o)===(genre==='sac')),qq=q.trim().toLowerCase().replace(/\s/g,'');
  const manque=orders.filter(o=>!platSet(o)&&o.statut!=='retire');if(!manque.length)noplat=false;const np=noplat&&!qq;
  let list=np?manque:qq?orders.filter(o=>[o.num,o.nom,o.tel].join('|').toLowerCase().replace(/\s/g,'').includes(qq)):ofDay.filter(o=>(stat==='tous'||o.statut===stat));
  list=sortO(list);
@@ -679,8 +729,9 @@ function vCommandes(){
  <div class="kpis k6"><div class="kpi"><b class="num">${ofDay.length}</b><span>commandes</span></div><div class="kpi w"><b class="num">${c('attente')}</b><span>à préparer</span></div><div class="kpi f"><b class="num">${c('froid')}</b><span>chambre froide</span></div><div class="kpi g"><b class="num">${c('prepare')}</b><span>camion</span></div><div class="kpi"><b class="num">${c('retire')}</b><span>retirées</span></div><div class="kpi"><b class="num">${eur(acs).replace(',00','')}</b><span>d'acomptes</span><div class="prog" title="${done}% au camion ou retirées"><i style="width:${done}%"></i></div></div></div>
  <div class="filters"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, téléphone ou n° de ticket" value="${esc(q)}"></label>
  <div class="seg segw">${['tous',...Object.keys(ST)].map(s=>`<button data-st="${s}" class="${stat===s?'on':''}">${s==='tous'?'Toutes':ST[s]}</button>`).join('')}</div></div>
+ <div class="seg genre">${[['tous','Tout',jour.length],['plateau','Plateau',jour.length-nSac],['sac','Sac',nSac]].map(([k,l,n])=>`<button data-genre="${k}" aria-pressed="${genre===k}" class="${genre===k?'on':''}">${l}<small>${n}</small></button>`).join('')}</div>
  ${qq?`<p class="sub">${list.length} résultat(s) sur tous les jours</p>`:''}
- ${list.length?orderTable(list,!!qq||np):emptyOrders(ofDay,qq)}
+ ${list.length?orderTable(list,!!qq||np):emptyOrders(jour,qq)}
  ${orders.length?`<div class="row" style="margin-top:14px"><button class="btn out" data-export>${ic('down')}Sauvegarder les ${orders.length} commandes (Excel)</button></div>`:''}`}
 function emptyOrders(ofDay,qq){
  if(qq||ofDay.length)return '<div class="empty"><b>Aucune commande ne correspond</b>Change les filtres ou la recherche.</div>';
@@ -726,11 +777,11 @@ function vPlanning(){
  os.forEach(o=>{const h=(o.heure||'').slice(0,2)||'?';(g[h]=g[h]||[]).push(o)});
  const hs=Object.keys(g).sort(),max=Math.max(1,...hs.map(h=>g[h].length));
  return `${dayChips(planDay,'pday')}
- <div class="legend"><span><i style="background:var(--acc)"></i>Commandes de l'heure</span><span><i style="background:var(--ok);border-radius:50%"></i>Camion</span><span><i style="background:var(--fro);border-radius:50%"></i>Chambre froide</span><span><i style="background:var(--lob);border-radius:50%"></i>À préparer</span></div>
+ <div class="legend"><span><i style="background:var(--sel)"></i>Commandes de l'heure</span><span><i style="background:var(--ok);border-radius:50%"></i>Camion</span><span><i style="background:var(--fro);border-radius:50%"></i>Chambre froide</span><span><i style="background:var(--amb);border-radius:50%"></i>À préparer</span></div>
  ${hs.length?`<div class="hours">${hs.map(h=>{const a=g[h],rdy=a.filter(auCamion).length;
  return `<div class="hr"><div class="t num">${h==='?'?'?':h+'h'}<small>${a.length} cmd</small></div><div>
  <div class="row" style="justify-content:space-between;gap:6px"><b>${a.length} commande${a.length>1?'s':''}${a.some(isSac)?` dont ${a.filter(isSac).length} en sac`:''}</b><span>${a.length===max&&max>=3?'<span class="hot">Heure de pointe</span> · ':''}<span style="color:var(--mute);font-size:13px;font-weight:600">${rdy}/${a.length} prêtes</span></span></div>
- <div class="hbar"><i class="p" style="width:${a.length/max*100}%;background:var(--acc)"></i></div>
+ <div class="hbar"><i class="p" style="width:${a.length/max*100}%;background:var(--sel)"></i></div>
  <div class="mini">${a.map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i><span class="num">${esc(o.heure)}</span> N°${esc(o.num)} ${esc(o.nom)}${isSac(o)?' <span class="pill md EMBALLAGE">SAC</span>':platSet(o)?'':' <span class="pill oub">PLATEAU ?</span>'}</button>`).join('')}</div></div></div>`}).join('')}</div>`
  :`<div class="empty"><b>Aucun retrait prévu le ${esc(jl(planDay))}</b>Les commandes apparaîtront ici, regroupées par heure.</div>`}`}
 
@@ -1009,6 +1060,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
  if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
+ else if(d.genre){genre=d.genre;noplat=false;q='';render()}
  else if(d.st){noplat=false;stat=d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
  else if('new' in d){openForm(null)}
  else if('close' in d){closeForm()}
