@@ -423,6 +423,8 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
  .toast{bottom:28px!important}
 }
 @media(min-width:701px){.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pill.oub{background:var(--lob);color:#fff}
+.oubn{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--lobbg);color:var(--lob);border-color:color-mix(in srgb,var(--lob) 30%,transparent)}
 .pz{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0;padding:6px 0 0;border-top:1px dashed var(--line);color:var(--mute);font-weight:500}
 .pz input{width:96px;min-height:38px;padding:6px 10px;text-align:right;margin-left:auto;font-weight:600;color:var(--ink)}
 /* liste des commandes */
@@ -542,6 +544,7 @@ const VIEWS=[{id:'commandes',l:'Commandes',i:'list',t:'Commandes'},{id:'planning
 
 let db=null,fs=null,auth=null,canWrite=true,prods={},orders=[],loaded={p:false,o:false},unsubs=[];
 let view='commandes',day='2026-12-24',stat='tous',mode='tous',q='',planDay=day,prepDay=day,printDay=day,printMode='tous';
+let noplat=false; // n'afficher que les commandes sans plateau choisi
 let edit=null,orig=null,dirty=false,formCat='Huîtres';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -571,11 +574,11 @@ const isSac=o=>o.mode==='EMBALLAGE',consOn=o=>!!o.consigne&&!isSac(o);
 const platSet=o=>isSac(o)||o.platP!=null||o.platG!=null; // false : taille pas encore choisie
 const platEur=o=>isSac(o)?0:(+o.platP||0)*PLAT.P+(+o.platG||0)*PLAT.G;
 const platTxt=o=>isSac(o)?'':[[+o.platP||0,'petit'],[+o.platG||0,'grand']].filter(x=>x[0]).map(([n,t])=>n>1?`${n} ${t}s plateaux`:`1 ${t} plateau`).join(' + ');
-// prix estimé : vendu au kilo mais commandé à la pièce, ou l'inverse. Le vrai prix vient de la pesée.
-const estLine=l=>{const p=prods[l.pid];if(+l.poids&&auKg(l))return false;return !!(p&&+p.prix)&&(p.prixPar==='kg')!==(l.unite==='g')};
+// prix estimé : article au kilo pas encore pesé (même commandé en grammes : on ne tombe jamais pile dessus)
+const estLine=l=>{const p=prods[l.pid];if(!p||!+p.prix)return false;return auKg(l)?!+l.poids:l.unite==='g'};
 function totals(o){let t=0,miss=0;const ls=o.lignes||[];ls.forEach(l=>{const v=linePrice(l);v==null?miss++:t+=v});
- const fin=+String(o.prixFinal??'').replace(',','.')||0;if(fin){t=fin;miss=0}const est=!fin&&ls.some(estLine),n=ls.length||(fin?1:0),ok=!!n&&!miss&&!est;
- const cons=consOn(o)?(+o.consigneMontant||0):0,ac=+o.acompte||0,plat=platEur(o);return{t,miss,plat,fin,est,ok,n,cons,ac,paid:!!o.paye,reste:o.paye?0:t+plat+cons-ac}}
+ const fin=+String(o.prixFinal??'').replace(',','.')||0;if(fin){t=fin;miss=0}const n=ls.length||(fin?1:0),pest=!fin&&ls.some(estLine),pok=!!n&&!miss&&!pest,ps=platSet(o),est=pest||!ps,ok=pok&&ps;
+ const cons=consOn(o)?(+o.consigneMontant||0):0,ac=+o.acompte||0,plat=platEur(o);return{t,miss,plat,fin,est,pest,pok,ps,ok,n,cons,ac,paid:!!o.paye,reste:o.paye?0:t+plat+cons-ac}}
 const contentTxt=o=>(o.lignes||[]).map(l=>`${fmtQ(l.qte,l.unite)} ${pname(l)}`).join(' · ');
 const sortO=a=>a.slice().sort((x,y)=>(x.heure||'99').localeCompare(y.heure||'99')||(+x.num||0)-(+y.num||0));
 const plist=()=>Object.entries(prods).map(([id,p])=>({id,...p})).sort((a,b)=>(CATS.indexOf(a.cat)+1||99)-(CATS.indexOf(b.cat)+1||99)||(a.ordre??999)-(b.ordre??999)||String(a.nom).localeCompare(b.nom));
@@ -599,16 +602,18 @@ function dayChips(cur,attr,all){
 /* vue commandes */
 function vCommandes(){
  const ofDay=orders.filter(o=>o.jour===day),qq=q.trim().toLowerCase().replace(/\s/g,'');
- let list=qq?orders.filter(o=>[o.num,o.nom,o.tel].join('|').toLowerCase().replace(/\s/g,'').includes(qq)):ofDay.filter(o=>(stat==='tous'||o.statut===stat));
+ const manque=orders.filter(o=>!platSet(o)&&o.statut!=='retire');if(!manque.length)noplat=false;const np=noplat&&!qq;
+ let list=np?manque:qq?orders.filter(o=>[o.num,o.nom,o.tel].join('|').toLowerCase().replace(/\s/g,'').includes(qq)):ofDay.filter(o=>(stat==='tous'||o.statut===stat));
  list=sortO(list);
  const c=s=>ofDay.filter(o=>o.statut===s).length,acs=ofDay.reduce((a,o)=>a+(+o.acompte||0),0);
  const done=ofDay.length?Math.round((ofDay.length-c('attente'))/ofDay.length*100):0;
- return `${dayChips(day,'day')}
+ return `${dayChips(np?'':day,'day')}
+ ${manque.length?`<div class="note oubn"><span><b>${manque.length} commande${manque.length>1?'s':''} sans plateau choisi</b>${np?' · affichées ci-dessous, tous les jours':''}</span><button class="btn sm ${np?'out':'pri'}" data-noplat>${np?'Revenir au jour':'Voir'}</button></div>`:''}
  <div class="kpis"><div class="kpi"><b class="num">${ofDay.length}</b><span>commandes</span></div><div class="kpi w"><b class="num">${c('attente')}</b><span>à préparer</span></div><div class="kpi g"><b class="num">${c('prepare')}</b><span>prêtes</span></div><div class="kpi"><b class="num">${c('retire')}</b><span>retirées</span></div><div class="kpi"><b class="num">${eur(acs).replace(',00','')}</b><span>d'acomptes</span><div class="prog" title="${done}% préparées"><i style="width:${done}%"></i></div></div></div>
  <div class="filters"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, téléphone ou n° de ticket" value="${esc(q)}"></label>
  <div class="seg">${['tous','attente','prepare','retire'].map(s=>`<button data-st="${s}" class="${stat===s?'on':''}">${s==='tous'?'Toutes':ST[s]}</button>`).join('')}</div></div>
  ${qq?`<p class="sub">${list.length} résultat(s) sur tous les jours</p>`:''}
- ${list.length?orderTable(list,!!qq):emptyOrders(ofDay,qq)}
+ ${list.length?orderTable(list,!!qq||np):emptyOrders(ofDay,qq)}
  ${orders.length?`<div class="row" style="margin-top:14px"><button class="btn out" data-export>${ic('down')}Sauvegarder les ${orders.length} commandes (Excel)</button></div>`:''}`}
 function emptyOrders(ofDay,qq){
  if(qq||ofDay.length)return '<div class="empty"><b>Aucune commande ne correspond</b>Change les filtres ou la recherche.</div>';
@@ -622,7 +627,7 @@ function row(o){const t=totals(o),known=t.n&&!t.miss;
  const nxt={attente:'Prêt',prepare:'Retiré',retire:'Annuler'}[o.statut];
  return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no">N° ${esc(o.num||'?')}</span><span class="c-h">${esc(o.heure||'--:--')}</span>
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
- <span class="c-ct">${isSac(o)?'<span class="pill md EMBALLAGE">SAC</span> ':platSet(o)?'':'<span class="cnote">Plateau ? · </span>'}${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${esc(contentTxt(o))||'<i>Contenu vide</i>'}</span>
+ <span class="c-ct">${isSac(o)?'<span class="pill md EMBALLAGE">SAC</span> ':platSet(o)?'':'<span class="pill oub">PLATEAU ?</span> '}${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${esc(contentTxt(o))||'<i>Contenu vide</i>'}</span>
  <span class="c-ac n">${t.ac?eur(t.ac):'—'}</span><span class="c-re n">${re}</span>
  <span class="c-st"><span class="pill st ${o.statut}">${ST[o.statut]}</span></span>
  <span class="c-act">${canWrite?`<button class="btn sm ${o.statut==='attente'?'blue':'out'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':'→ '+nxt}</button>`:''}</span></div>`}
@@ -647,7 +652,7 @@ function vPlanning(){
  return `<div class="hr"><div class="t num">${h==='?'?'?':h+'h'}<small>${a.length} cmd</small></div><div>
  <div class="row" style="justify-content:space-between;gap:6px"><b>${a.length} commande${a.length>1?'s':''}${a.some(isSac)?` dont ${a.filter(isSac).length} en sac`:''}</b><span>${a.length===max&&max>=3?'<span class="hot">Heure de pointe</span> · ':''}<span style="color:var(--mute);font-size:13px;font-weight:600">${rdy}/${a.length} prêtes</span></span></div>
  <div class="hbar"><i class="p" style="width:${a.length/max*100}%;background:var(--acc)"></i></div>
- <div class="mini">${a.map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i><span class="num">${esc(o.heure)}</span> N°${esc(o.num)} ${esc(o.nom)}${isSac(o)?' <span class="pill md EMBALLAGE">SAC</span>':''}</button>`).join('')}</div></div></div>`}).join('')}</div>`
+ <div class="mini">${a.map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i><span class="num">${esc(o.heure)}</span> N°${esc(o.num)} ${esc(o.nom)}${isSac(o)?' <span class="pill md EMBALLAGE">SAC</span>':platSet(o)?'':' <span class="pill oub">PLATEAU ?</span>'}</button>`).join('')}</div></div></div>`}).join('')}</div>`
  :`<div class="empty"><b>Aucun retrait prévu le ${esc(jl(planDay))}</b>Les commandes apparaîtront ici, regroupées par heure.</div>`}`}
 
 /* vue marchandise */
@@ -683,22 +688,23 @@ function vPrint(){const os=printOrders();
  <div class="panel pcard"><div class="ic">${ic('clock')}</div><b>Liste des retraits</b><p>Tableau trié par heure avec une case à cocher, le téléphone, le reste à payer et les consignes. À garder au comptoir.</p><button class="btn blue" data-print="retraits" ${os.length?'':'disabled'}>${ic('print')}Imprimer le tableau</button></div></div>`}
 const printOrders=()=>sortO(orders.filter(o=>(printDay==='all'||o.jour===printDay)));
 // détail au kilo sur le ticket : 0,485 kg × 40,00 €/kg
-const kgDetail=l=>{const g=+l.poids||(l.unite==='g'?+l.qte:0),p=+prods[l.pid]?.prix;return auKg(l)&&g&&p?` <small>${kg3(g)} × ${eur(p)}/kg</small>`:''};
+const kgDetail=l=>{const g=+l.poids,p=+prods[l.pid]?.prix;return auKg(l)&&g&&p?` <small>${kg3(g)} × ${eur(p)}/kg</small>`:''};
 function bonHTML(o){const t=totals(o);return `<div class="bon"><div class="bh"><span class="n">N° ${esc(o.num)}</span><span class="w"><b>${esc(o.heure||'--:--')}</b>${esc(J(o.jour).d+' '+J(o.jour).n)}${isSac(o)?'<br><span class="md">SAC</span>':''}</span></div>
  <div class="nm">${esc(o.nom)}</div><div>${esc(o.tel||'')}</div>
  <ul>${(o.lignes||[]).map(l=>`<li><span><b>${esc(fmtQ(l.qte,l.unite))}</b> ${esc(pname(l))}${t.fin?'':kgDetail(l)}</span><span>${t.fin||linePrice(l)==null||estLine(l)?'':eur(linePrice(l))}</span></li>`).join('')}</ul>
  ${o.notes?`<div class="rq">${esc(o.notes)}</div>`:''}
- <div class="pay">${t.ok?`<div><span>Total</span><span>${eur(t.t)}</span></div>`:''}${t.plat?`<div><span>${platTxt(o)}</span><span>${eur(t.plat)}</span></div>`:''}${t.cons?`<div><span>Consigne plateau</span><span>${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte versé</span><span>− ${eur(t.ac)}</span></div>`:''}<div class="big"><span>${t.paid?'DÉJÀ PAYÉ':'Reste à payer'}</span><span>${t.paid?'':t.ok?eur(t.reste):'après pesée'}</span></div></div></div>`}
+ <div class="pay">${t.pok?`<div><span>Total</span><span>${eur(t.t)}</span></div>`:''}${t.plat?`<div><span>${platTxt(o)}</span><span>${eur(t.plat)}</span></div>`:''}${t.cons?`<div><span>Consigne plateau</span><span>${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte versé</span><span>− ${eur(t.ac)}</span></div>`:''}<div class="big"><span>${t.paid?'DÉJÀ PAYÉ':'Reste à payer'}</span><span>${t.paid?'':resteTxt(t)}</span></div></div></div>`}
+const resteTxt=t=>t.ok?eur(t.reste):t.ps?'après pesée':'plateau ?';
 function printHTML(kind){const os=printOrders(),when=jl(printDay);let body='',title='';
  if(kind==='bons'){title='Bons · '+when;body=`<div class="bons">${os.map(bonHTML).join('')}</div>`}
  if(kind==='etiq'){title='Étiquettes · '+when;const pages=[];for(let i=0;i<os.length;i+=4)pages.push(os.slice(i,i+4));
   body=pages.map(pg=>`<div class="epage">${pg.map(o=>{const t=totals(o);return `<div class="etq"><div class="en">${esc(o.num)}${isSac(o)?'<span class="esac">SAC</span>':''}</div><div class="enm">${esc(o.nom)}</div>
   <div class="eh"><b>${esc(o.heure||'--:--')}</b> · ${esc(J(o.jour).d+' '+J(o.jour).n)}</div><div class="et">${esc([o.tel,platTxt(o)].filter(Boolean).join(' · '))}</div>
   <ul>${(o.lignes||[]).map(l=>`<li><b>${esc(fmtQ(l.qte,l.unite))}</b> ${esc(pname(l))}</li>`).join('')}</ul>${o.notes?`<div class="erq">${esc(o.notes)}</div>`:''}
-  <div class="epay">${t.paid?`<span>${consOn(o)?'Consigne'+(t.cons?' '+eur(t.cons):''):''}</span><b>DÉJÀ PAYÉ</b>`:`<span>${consOn(o)?'Consigne'+(t.cons?' '+eur(t.cons):'')+' · ':''}${t.ac?'Acompte '+eur(t.ac)+' · ':''}Reste</span><b>${t.ok?eur(t.reste):'après pesée'}</b>`}</div></div>`}).join('')}</div>`).join('')}
+  <div class="epay">${t.paid?`<span>${consOn(o)?'Consigne'+(t.cons?' '+eur(t.cons):''):''}</span><b>DÉJÀ PAYÉ</b>`:`<span>${consOn(o)?'Consigne'+(t.cons?' '+eur(t.cons):'')+' · ':''}${t.ac?'Acompte '+eur(t.ac)+' · ':''}Reste</span><b>${resteTxt(t)}</b>`}</div></div>`}).join('')}</div>`).join('')}
  if(kind==='prep'){title='Marchandise · '+when;const {inv}=(()=>{const os2=os,inv={};os2.forEach(o=>(o.lignes||[]).forEach(l=>{const r=inv[l.pid]=inv[l.pid]||{dz:0,pc:0,g:0,ids:new Set(),nom:l.nom};r[l.unite]+=+l.qte||0;r.ids.add(o.id)}));return{inv}})();
   body=`<h1>Marchandise à prévoir</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>Produit</th><th>Cmd</th><th>À prévoir</th><th>Détail</th></tr>${CATS.map(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]);return l.length?`<tr class="c"><td colspan="4">${c}</td></tr>`+l.map(p=>{const r=inv[p.id];return `<tr><td>${esc(p.nom)}</td><td class="r">${r.ids.size}</td><td class="r"><b>${invMain(r,p.id)}</b></td><td>${invSub(r,p.id)}</td></tr>`}).join(''):''}).join('')}</table>`}
- if(kind==='retraits'){title='Retraits · '+when;body=`<h1>Retraits</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>✓</th><th>Heure</th><th>N°</th><th>Nom</th><th>Téléphone</th><th>Reste</th><th>Note</th></tr>${os.map(o=>{const t=totals(o);return `<tr><td class="box">☐</td><td><b>${esc(o.heure||'')}</b>${printDay==='all'?'<br>'+esc(J(o.jour).n):''}</td><td>${esc(o.num)}</td><td>${esc(o.nom)}</td><td>${esc(o.tel||'')}</td><td class="r">${t.paid?'Payé':t.ok?eur(t.reste):'Après pesée'}</td><td>${isSac(o)?'<b>SAC.</b> ':''}${consOn(o)?'Consigne. ':''}${esc(o.notes||'')}</td></tr>`}).join('')}</table>`}
+ if(kind==='retraits'){title='Retraits · '+when;body=`<h1>Retraits</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>✓</th><th>Heure</th><th>N°</th><th>Nom</th><th>Téléphone</th><th>Reste</th><th>Note</th></tr>${os.map(o=>{const t=totals(o);return `<tr><td class="box">☐</td><td><b>${esc(o.heure||'')}</b>${printDay==='all'?'<br>'+esc(J(o.jour).n):''}</td><td>${esc(o.num)}</td><td>${esc(o.nom)}</td><td>${esc(o.tel||'')}</td><td class="r">${t.paid?'Payé':resteTxt(t)}</td><td>${isSac(o)?'<b>SAC.</b> ':''}${consOn(o)?'Consigne. ':''}${esc(o.notes||'')}</td></tr>`}).join('')}</table>`}
  return kind==='etiq'?(os.length?body:'<p>Aucune commande.</p>'):`<div class="head"><b>Le Pêcheur de l'Océan</b><span>${esc(title)}</span></div>${body}`}
 
 /* ticket d'une seule commande, depuis sa fiche : enregistre d'abord si besoin */
@@ -761,10 +767,10 @@ function lineHTML(l,i,ro){const us=unitsOf(l.pid);if(!us.includes(l.unite))us.pu
  <div class="step"><button type="button" data-dec="${i}" ${ro} aria-label="Moins">−</button><input data-qi="${i}" inputmode="decimal" value="${String(l.qte).replace('.',',')}" ${ro} aria-label="Quantité">${us.length>1?`<select data-ui="${i}" ${ro} aria-label="Unité">${us.map(u=>`<option value="${u}" ${u===l.unite?'selected':''}>${UL[u]}</option>`).join('')}</select>`:`<span class="u">${UL[l.unite]}</span>`}<button type="button" data-inc="${i}" ${ro} aria-label="Plus">+</button></div>
  ${canWrite?`<button type="button" class="x" data-rml="${i}" aria-label="Retirer">${ic('trash')}</button>`:'<span></span>'}${auKg(l)?`<label class="pz">Poids pesé<input data-pz="${i}" inputmode="decimal" enterkeyhint="next" placeholder="0,000" value="${+l.poids?String(l.poids/1000).replace('.',','):''}" ${ro}><span>kg</span></label>`:''}</div>`}
 function lineSub(l){const s=[prods[l.pid]?.cat||''];const g=grams(l);if(+l.poids&&auKg(l))s.push('pesé '+kg3(l.poids));else if(l.unite==='dz')s.push(nf(l.qte*12,0)+' huîtres');else if(l.unite==='pc'&&prods[l.pid]?.cat==='Huîtres')s.push('= '+nf(l.qte/12,2)+' douz.');else if(l.unite!=='g'&&g!=null)s.push('≈ '+kgs(g));const pr=linePrice(l);if(pr!=null)s.push((estLine(l)?'≈ ':'')+eur(pr));return s.filter(Boolean).join(' · ')}
-function todo(o){const ls=o.lignes,sp=ls.filter(l=>!+prods[l.pid]?.prix).length,ap=ls.filter(l=>auKg(l)&&!+l.poids&&l.unite!=='g').length,m=[];
- if(ap)m.push(`${ap} article${ap>1?'s':''} à peser.`);if(sp)m.push(`${sp} article${sp>1?'s':''} sans prix dans l'onglet Produits.`);return m.join(' ')||"Prix à compléter dans l'onglet Produits."}
+function todo(o){const ls=o.lignes,sp=ls.filter(l=>!+prods[l.pid]?.prix).length,np=!platSet(o),ap=ls.filter(l=>auKg(l)&&!+l.poids).length,m=[];
+ if(np)m.push('Plateau à choisir : petit, grand ou sans.');if(ap)m.push(`${ap} article${ap>1?'s':''} à peser.`);if(sp)m.push(`${sp} article${sp>1?'s':''} sans prix dans l'onglet Produits.`);return m.join(' ')||"Prix à compléter dans l'onglet Produits."}
 function refreshSums(){if(!edit)return;const t=totals(edit),sb=$('#sumbox');
- if(sb)sb.innerHTML=`<div><span>${t.fin?'Prix final des produits':t.est&&!t.miss?'Produits (estimation)':'Total produits'}</span><b class="num">${!t.n?'—':t.miss?'après pesée':(t.est?'≈ ':'')+eur(t.t)}</b></div>${t.plat?`<div><span>${platTxt(edit)}</span><span class="num">${eur(t.plat)}</span></div>`:''}${t.cons?`<div><span>Consigne</span><span class="num">${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte</span><span class="num">− ${eur(t.ac)}</span></div>`:''}<div class="tt"><span>Reste à payer</span><span class="num">${t.paid?'Payé':!t.n||t.miss?'—':(t.est?'≈ ':'')+eur(t.reste)}</span></div>${!t.paid&&t.n&&!t.ok?`<div class="warn">${todo(edit)}</div>`:t.fin?'<div class="warn">Le prix total saisi remplace le calcul par article.</div>':''}`;
+ if(sb)sb.innerHTML=`<div><span>${t.fin?'Prix final des produits':t.pest&&!t.miss?'Produits (estimation)':'Total produits'}</span><b class="num">${!t.n?'—':t.miss?'après pesée':(t.pest?'≈ ':'')+eur(t.t)}</b></div>${t.plat?`<div><span>${platTxt(edit)}</span><span class="num">${eur(t.plat)}</span></div>`:''}${t.cons?`<div><span>Consigne</span><span class="num">${eur(t.cons)}</span></div>`:''}${t.ac?`<div><span>Acompte</span><span class="num">− ${eur(t.ac)}</span></div>`:''}<div class="tt"><span>Reste à payer</span><span class="num">${t.paid?'Payé':!t.n||t.miss?'—':(t.est?'≈ ':'')+eur(t.reste)}</span></div>${!t.paid&&t.n&&!t.ok?`<div class="warn">${todo(edit)}</div>`:t.fin?'<div class="warn">Le prix total saisi remplace le calcul par article.</div>':''}`;
  const known=t.n&&!t.miss;$('#dTotL').textContent=t.paid?'Paiement':known?'Reste à payer':t.ac?'Acompte versé':'Total';$('#dTot').textContent=t.paid?'Déjà payé':known?(t.est?'≈ ':'')+eur(t.reste):t.ac?eur(t.ac):t.n?'Après pesée':'—';
  edit.lignes.forEach((l,i)=>{const e=$('#ls'+i);if(e)e.textContent=lineSub(l)})}
 function bump(i,dir){const l=edit.lignes[i];const s=STEP[l.unite]||1;l.qte=Math.max(0,Math.round(((+l.qte||0)+dir*s)*100)/100);const inp=$(`[data-qi="${i}"]`);if(inp)inp.value=String(l.qte).replace('.',',');dirty=true;refreshSums()}
@@ -774,7 +780,7 @@ function csvText(){const c=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="
  const telc=t=>t?'"=""'+String(t).replace(/["\r\n]/g,'')+'"""':'""'; // ="06…" : Excel garde le 0 du début
  const js=o=>(o.jour||'').split('-').reverse().join('/');
  const rows=orders.slice().sort((a,b)=>(a.jour||'').localeCompare(b.jour||'')||(a.heure||'99').localeCompare(b.heure||'99')||(+a.num||0)-(+b.num||0)).map(o=>{const t=totals(o);
-  return [c(o.num),c(js(o)),c(o.heure),c(o.nom),telc(o.tel),c((o.lignes||[]).map(l=>`${fmtQ(l.qte,l.unite)} ${pname(l)}${+l.poids?` (${kg3(l.poids)})`:''}`).join(' + ')),c(isSac(o)?'Sac':platSet(o)?platTxt(o)||'Sans':'à préciser'),n(t.plat),t.ok?n(t.t):c('après pesée'),n(t.ac),c(consOn(o)?'Oui':'Non'),n(t.cons),c(t.paid?'Oui':'Non'),t.paid?n(0):t.ok?n(t.reste):c('après pesée'),c(ST[o.statut]),c(o.notes)].join(';')});
+  return [c(o.num),c(js(o)),c(o.heure),c(o.nom),telc(o.tel),c((o.lignes||[]).map(l=>`${fmtQ(l.qte,l.unite)} ${pname(l)}${+l.poids?` (${kg3(l.poids)})`:''}`).join(' + ')),c(isSac(o)?'Sac':platSet(o)?platTxt(o)||'Sans':'à préciser'),n(t.plat),t.pok?n(t.t):c('après pesée'),n(t.ac),c(consOn(o)?'Oui':'Non'),n(t.cons),c(t.paid?'Oui':'Non'),t.paid?n(0):t.ok?n(t.reste):c(resteTxt(t)),c(ST[o.statut]),c(o.notes)].join(';')});
  return '\ufeff'+[['N°','Jour','Heure','Client','Téléphone','Contenu','Plateau','Prix plateau','Prix produits','Acompte','Consigne','Montant consigne','Payé','Reste à payer','Statut','Remarque'].map(c).join(';'),...rows].join('\r\n')}
 async function exportOrders(){const d=new Date(),p=x=>String(x).padStart(2,'0'),name=`commandes-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}h${p(d.getMinutes())}.csv`;
  const file=new File([csvText()],name,{type:'text/csv'});
@@ -818,8 +824,9 @@ function importCat(replace){const bt=writeBatch(fs);let n=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
  if(d.next){const o=orders.find(x=>x.id===d.next);if(o)setStatus(o.id,{attente:'prepare',prepare:'retire',retire:'attente'}[o.statut]);return}
  if(d.open&&!e.target.closest('button:not([data-open]),a')){openForm(orders.find(o=>o.id===d.open));return}
- if(d.day){day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}
- else if(d.st){stat=d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
+ if('noplat' in d){noplat=!noplat;q='';render();return}
+ if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}
+ else if(d.st){noplat=false;stat=d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
  else if('new' in d){openForm(null)}
  else if('close' in d){closeForm()}
  else if('logout' in d){confirmDlg('Se déconnecter de cet appareil ?','Déconnexion',()=>signOut(auth))}
