@@ -445,13 +445,19 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 @media(min-width:1000px) and (max-width:1360px){.tabs a{padding-left:8px!important;padding-right:8px!important}}
 .platg .step{flex:none}
 @media(max-width:700px){.platg{grid-template-columns:minmax(0,1fr)}}
+:root{--fro:light-dark(#2563eb,#60a5fa)}
+.pill.st.froid{color:var(--fro)}.pill.st.froid::before{background:var(--fro)}.mini button.froid i{background:var(--fro)}
+.kpi.f span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--fro)}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:700px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.k6 .kpi:nth-child(n){display:block}.kpis.k6 .kpi:nth-child(n+4){border-top:1px solid var(--line)}.segw{flex-wrap:wrap}.segw button{flex:1 1 28%}#drawer .segw button{flex:1 1 40%}}
+@media print{#printArea .ecl tr{break-inside:avoid;page-break-inside:avoid}#printArea .ecl .en1{font-size:17px}}
 .pill.oub{background:var(--lob);color:#fff}
 .oubn{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--lobbg);color:var(--lob);border-color:color-mix(in srgb,var(--lob) 30%,transparent)}
 .pz{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0;padding:6px 0 0;border-top:1px dashed var(--line);color:var(--mute);font-weight:500}
 .pz input{width:96px;min-height:38px;padding:6px 10px;text-align:right;margin-left:auto;font-weight:600;color:var(--ink)}
 /* liste des commandes */
 .olist{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
-.ohead,.orow{display:grid;grid-template-columns:62px 58px minmax(150px,1.1fr) minmax(0,2.6fr) 88px 96px 104px 124px;gap:12px;align-items:center;padding:0 16px}
+.ohead,.orow{display:grid;grid-template-columns:62px 58px minmax(140px,1.1fr) minmax(0,2.4fr) 80px 92px 118px 148px;gap:12px;align-items:center;padding:0 16px}
 .ohead{font-size:12px;font-weight:600;color:var(--mute);height:40px;border-bottom:1px solid var(--line);background:var(--card2);border-radius:12px 12px 0 0;position:sticky;top:var(--hh,0);z-index:2}
 .ohead .n,.orow .n{text-align:right}
 .ghead{display:flex;align-items:baseline;gap:10px;padding:9px 16px;background:var(--card2);border-bottom:1px solid var(--line);font-weight:650;font-size:13px;position:sticky;top:calc(var(--hh,0px) + 40px);z-index:1}
@@ -544,7 +550,10 @@ const JOURS=[{v:'2026-12-23',d:'Mer.',n:'23 déc.'},{v:'2026-12-24',d:'Jeu.',n:'
 const CATS=['Huîtres','Crevettes','Crustacés','Coquillages','Divers'];
 const UL={dz:'douz.',pc:'pc',g:'g'},ULONG={dz:'douzaine',pc:'pièce',g:'gramme'};
 const STEP={dz:.25,pc:1,g:50},DEF={dz:1,pc:1,g:250};
-const ST={attente:'À préparer',prepare:'Prêt',retire:'Retiré'};
+// parcours d'une commande : pesée puis chambre froide, plateau fait puis camion, enfin remise au client
+const ST={attente:'À préparer',froid:'Chambre froide',prepare:'Camion',retire:'Retiré'};
+const SUIV={attente:'froid',froid:'prepare',prepare:'retire',retire:'prepare'}; // après « Retiré », le bouton annule le retrait
+const auCamion=o=>o.statut==='prepare'||o.statut==='retire'; // plus rien à préparer
 const PLAT={P:3,G:5}; // prix facturé du plateau : petit ou moyen (même prix), grand
 const MODES={PLATEAU:'Plateau',EMBALLAGE:'Sac'};
 const OLD_IDS=['fdc3','fdc2','spe3','plates','crevr','bouquet','crevg','lang','tourteau','araignee','homard','bulots','bigor','palou','amandes','oursins','saumon','mayo','citron','pain'];
@@ -635,12 +644,12 @@ function vCommandes(){
  let list=np?manque:qq?orders.filter(o=>[o.num,o.nom,o.tel].join('|').toLowerCase().replace(/\s/g,'').includes(qq)):ofDay.filter(o=>(stat==='tous'||o.statut===stat));
  list=sortO(list);
  const c=s=>ofDay.filter(o=>o.statut===s).length,acs=ofDay.reduce((a,o)=>a+(+o.acompte||0),0);
- const done=ofDay.length?Math.round((ofDay.length-c('attente'))/ofDay.length*100):0;
+ const done=ofDay.length?Math.round(ofDay.filter(auCamion).length/ofDay.length*100):0;
  return `${dayChips(np?'':day,'day')}
  ${manque.length?`<div class="note oubn"><span><b>${manque.length} commande${manque.length>1?'s':''} sans plateau choisi</b>${np?' · affichées ci-dessous, tous les jours':''}</span><button class="btn sm ${np?'out':'pri'}" data-noplat>${np?'Revenir au jour':'Voir'}</button></div>`:''}
- <div class="kpis"><div class="kpi"><b class="num">${ofDay.length}</b><span>commandes</span></div><div class="kpi w"><b class="num">${c('attente')}</b><span>à préparer</span></div><div class="kpi g"><b class="num">${c('prepare')}</b><span>prêtes</span></div><div class="kpi"><b class="num">${c('retire')}</b><span>retirées</span></div><div class="kpi"><b class="num">${eur(acs).replace(',00','')}</b><span>d'acomptes</span><div class="prog" title="${done}% préparées"><i style="width:${done}%"></i></div></div></div>
+ <div class="kpis k6"><div class="kpi"><b class="num">${ofDay.length}</b><span>commandes</span></div><div class="kpi w"><b class="num">${c('attente')}</b><span>à préparer</span></div><div class="kpi f"><b class="num">${c('froid')}</b><span>chambre froide</span></div><div class="kpi g"><b class="num">${c('prepare')}</b><span>camion</span></div><div class="kpi"><b class="num">${c('retire')}</b><span>retirées</span></div><div class="kpi"><b class="num">${eur(acs).replace(',00','')}</b><span>d'acomptes</span><div class="prog" title="${done}% au camion ou retirées"><i style="width:${done}%"></i></div></div></div>
  <div class="filters"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, téléphone ou n° de ticket" value="${esc(q)}"></label>
- <div class="seg">${['tous','attente','prepare','retire'].map(s=>`<button data-st="${s}" class="${stat===s?'on':''}">${s==='tous'?'Toutes':ST[s]}</button>`).join('')}</div></div>
+ <div class="seg segw">${['tous',...Object.keys(ST)].map(s=>`<button data-st="${s}" class="${stat===s?'on':''}">${s==='tous'?'Toutes':ST[s]}</button>`).join('')}</div></div>
  ${qq?`<p class="sub">${list.length} résultat(s) sur tous les jours</p>`:''}
  ${list.length?orderTable(list,!!qq||np):emptyOrders(ofDay,qq)}
  ${orders.length?`<div class="row" style="margin-top:14px"><button class="btn out" data-export>${ic('down')}Sauvegarder les ${orders.length} commandes (Excel)</button></div>`:''}`}
@@ -662,10 +671,10 @@ const th=(k,c='')=>`<span class="${c}"><button type="button" class="th ${tri===k
 function orderTable(list,all){const parH=tri==='heure';list=trier(list,all);
  const g=[];list.forEach(o=>{const k=(all?o.jour+' ':'')+((o.heure||'').slice(0,2)||'?');let G=g[g.length-1];if(!G||G.k!==k){G={k,o:[],j:o.jour,h:(o.heure||'').slice(0,2)};g.push(G)}G.o.push(o)});
  return `<div class="trim"><label for="tris">Trier par</label><select id="tris">${Object.entries(TRIS).map(([k,l])=>`<option value="${k}" ${tri===k?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn out sm" data-tri="${tri}" aria-label="Inverser l'ordre">${sens>0?'▲':'▼'}</button></div><div class="olist"><div class="ohead">${th('num')}${th('heure')}${th('nom')}<span>Contenu</span>${th('acompte','n')}${th('reste','n')}${th('statut')}<span></span></div>
- ${!parH?list.map(o=>row(o,all)).join(''):g.map(G=>{return `<div class="ghead">${all?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}<span>${G.o.length} commande${G.o.length>1?'s':''}${G.o.some(isSac)?` dont ${G.o.filter(isSac).length} en sac`:''} · ${G.o.filter(o=>o.statut!=='attente').length} prête${G.o.filter(o=>o.statut!=='attente').length>1?'s':''}</span></div>`+G.o.map(o=>row(o)).join('')}).join('')}</div>`}
+ ${!parH?list.map(o=>row(o,all)).join(''):g.map(G=>{return `<div class="ghead">${all?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}<span>${G.o.length} commande${G.o.length>1?'s':''}${G.o.some(isSac)?` dont ${G.o.filter(isSac).length} en sac`:''} · ${G.o.filter(auCamion).length} prête${G.o.filter(auCamion).length>1?'s':''}</span></div>`+G.o.map(o=>row(o)).join('')}).join('')}</div>`}
 function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  const re=t.paid?'<span class="pill paid">Payé</span>':known?`<span class="mo">Reste </span><b>${t.est?'≈ ':''}${eur(t.reste)}</b>`:t.ac?`<span class="mo">Acompte ${eur(t.ac)}</span><span class="dko" style="color:var(--mute)">—</span>`:'<span style="color:var(--mute)">—</span>';
- const nxt={attente:'Prêt',prepare:'Retiré',retire:'Annuler'}[o.statut];
+ const nxt=ST[SUIV[o.statut]];
  return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no">N° ${esc(o.num||'?')}</span><span class="c-h">${esc(o.heure||'--:--')}${jour?`<small>${esc(J(o.jour).n)}</small>`:''}</span>
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
  <span class="c-ct">${isSac(o)?'<span class="pill md EMBALLAGE">SAC</span> ':platSet(o)?'':'<span class="pill oub">PLATEAU ?</span> '}${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${esc(contentTxt(o))||'<i>Contenu vide</i>'}</span>
@@ -674,13 +683,13 @@ function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  <span class="c-act">${canWrite?`<button class="btn sm ${o.statut==='attente'?'blue':'out'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':'→ '+nxt}</button>`:''}</span></div>`}
 function card(o){const t=totals(o);
  const money=t.paid?'<span class="pill paid">Payé</span>':t.n&&!t.miss?`<span>Reste <b class="num">${eur(t.reste)}</b></span>`:'';
- const nxt={attente:'Prêt',prepare:'Retiré',retire:'Annuler'}[o.statut];
+ const nxt=ST[SUIV[o.statut]];
  return `<article class="tk ${o.statut}" data-open="${o.id}">
  <div class="bd"><div class="r1"><span class="no">N° ${esc(o.num||'?')}</span><span class="time num">${esc(o.heure||'--:--')}</span><span class="sp"></span><span class="pill md ${o.mode==='EMBALLAGE'?'EMBALLAGE':'PLATEAU'}">${MODES[o.mode]||'Plateau'}</span><span class="pill st ${o.statut}">${ST[o.statut]}</span></div>
  <h3>${esc(o.nom||'Sans nom')}</h3>
  <p class="ct">${esc(contentTxt(o))||'<i>Contenu vide</i>'}</p>
  <div class="r3">${t.ac?`<span>Acompte <b class="num">${eur(t.ac)}</b></span>`:''}${money}${o.consigne?'<span class="flag">Consigne</span>':''}${o.notes?'<span class="flag">Remarque</span>':''}
- ${canWrite?`<button class="btn sm ${o.statut==='attente'?'blue':'out'}" data-next="${o.id}">${o.statut==='retire'?'Annuler retrait':'Marquer '+nxt.toLowerCase()}</button>`:''}</div></div></article>`}
+ ${canWrite?`<button class="btn sm ${o.statut==='attente'?'blue':'out'}" data-next="${o.id}">${o.statut==='retire'?'Annuler retrait':'→ '+nxt}</button>`:''}</div></div></article>`}
 
 /* vue planning */
 function vPlanning(){
@@ -688,8 +697,8 @@ function vPlanning(){
  os.forEach(o=>{const h=(o.heure||'').slice(0,2)||'?';(g[h]=g[h]||[]).push(o)});
  const hs=Object.keys(g).sort(),max=Math.max(1,...hs.map(h=>g[h].length));
  return `${dayChips(planDay,'pday')}
- <div class="legend"><span><i style="background:var(--acc)"></i>Commandes de l'heure</span><span><i style="background:var(--ok);border-radius:50%"></i>Prête</span><span><i style="background:var(--amb);border-radius:50%"></i>À préparer</span></div>
- ${hs.length?`<div class="hours">${hs.map(h=>{const a=g[h],rdy=a.filter(o=>o.statut!=='attente').length;
+ <div class="legend"><span><i style="background:var(--acc)"></i>Commandes de l'heure</span><span><i style="background:var(--ok);border-radius:50%"></i>Camion</span><span><i style="background:var(--fro);border-radius:50%"></i>Chambre froide</span><span><i style="background:var(--lob);border-radius:50%"></i>À préparer</span></div>
+ ${hs.length?`<div class="hours">${hs.map(h=>{const a=g[h],rdy=a.filter(auCamion).length;
  return `<div class="hr"><div class="t num">${h==='?'?'?':h+'h'}<small>${a.length} cmd</small></div><div>
  <div class="row" style="justify-content:space-between;gap:6px"><b>${a.length} commande${a.length>1?'s':''}${a.some(isSac)?` dont ${a.filter(isSac).length} en sac`:''}</b><span>${a.length===max&&max>=3?'<span class="hot">Heure de pointe</span> · ':''}<span style="color:var(--mute);font-size:13px;font-weight:600">${rdy}/${a.length} prêtes</span></span></div>
  <div class="hbar"><i class="p" style="width:${a.length/max*100}%;background:var(--acc)"></i></div>
@@ -744,7 +753,7 @@ function vData(){
  const kpi=(v,l,x)=>`<div class="kpi"><b class="num">${v}</b><span>${l}</span><small>${x}</small></div>`;
  const manqueTxt=sans?`${pl(sans,'commande')} sans montant`:'toutes les commandes';
  // à compléter
- const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Prêtes ou retirées, mais pas pesées',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
+ const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Sorties de la balance, mais total du ticket pas noté',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
   ['Plateau pas choisi',o=>o.statut!=='retire'&&!platSet(o)],['Sans heure de retrait',o=>o.statut!=='retire'&&!o.heure],['Sans téléphone',o=>o.statut!=='retire'&&!String(o.tel||'').trim()],['Sans aucun produit',o=>!(o.lignes||[]).length]]
   .map(([l,f])=>[l,sortO(os.filter(f))]).filter(x=>x[1].length);
  const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix),sw=aPeser(dataDay).filter(p=>!pdsPc(p));
@@ -775,7 +784,7 @@ function vData(){
  ${card('Plateaux et sacs à prévoir','',`<div class="dst"><div><b class="num">${nP}</b>petits / moyens</div><div><b class="num">${nG}</b>grands</div><div><b class="num">${nS}</b>en sac</div>${nQ?`<div class="q"><b class="num">${nQ}</b>à choisir</div>`:''}</div>`)}
  ${heures.length?card('Heures les plus chargées','Nombre de commandes à remettre.',dataBars(heures)):''}
  </div>
- ${dataDay==='all'&&jours.length>1?card('Jour par jour','',`<table class="tbl"><thead><tr><th>Jour</th><th class="n">Commandes</th><th class="n">Ventes</th><th class="n">Prêtes</th></tr></thead><tbody>${jours.map(({j,a})=>{const k=a.filter(o=>V(o)!=null),x=k.length<a.length||k.some(o=>!T.get(o).ok);return `<tr><td>${j.d} ${j.n}</td><td class="n">${a.length}</td><td class="n">${k.length?(x?'≈ ':'')+e0(sum(k,V)):'—'}</td><td class="n">${a.filter(o=>o.statut!=='attente').length}/${a.length}</td></tr>`}).join('')}</tbody></table>`):''}
+ ${dataDay==='all'&&jours.length>1?card('Jour par jour','',`<table class="tbl"><thead><tr><th>Jour</th><th class="n">Commandes</th><th class="n">Ventes</th><th class="n">Prêtes</th></tr></thead><tbody>${jours.map(({j,a})=>{const k=a.filter(o=>V(o)!=null),x=k.length<a.length||k.some(o=>!T.get(o).ok);return `<tr><td>${j.d} ${j.n}</td><td class="n">${a.length}</td><td class="n">${k.length?(x?'≈ ':'')+e0(sum(k,V)):'—'}</td><td class="n">${a.filter(auCamion).length}/${a.length}</td></tr>`}).join('')}</tbody></table>`):''}
  ${gros.length?card('Les plus grosses commandes','À préparer avec le plus d\'attention.',`<div class="dbig">${gros.map(o=>`<button data-open="${o.id}"><span>N°${esc(o.num)} <b>${esc(o.nom)}</b><small>${esc(jl(o.jour))}${o.heure?' · '+esc(o.heure):''}</small></span><b class="num">${T.get(o).ok?'':'≈ '}${eur(V(o))}</b></button>`).join('')}</div>`):''}
  ${P.pc.length||P.gn?card('Poids réels à la pesée','Calculé sur toutes tes pesées, tous jours confondus. En dessous de 10 pesées, la moyenne reste fragile.',`${P.pc.length?`<table class="tbl"><thead><tr><th>Produit</th><th class="n">Pesées</th><th class="n">1 pièce</th><th class="n hide">De … à …</th><th class="n">Catalogue</th></tr></thead><tbody>${P.pc.map(x=>`<tr><td>${esc(x.nom)}</td><td class="n">${x.n}</td><td class="n big">${nf(x.moy,0)} g</td><td class="n hide">${x.n>1?`${nf(x.min,0)} à ${nf(x.max,0)} g`:'—'}</td><td class="n">${pdsPc(prods[x.id])?nf(pdsPc(prods[x.id]),0)+' g':'—'}</td></tr>`).join('')}</tbody></table>`:''}${P.gn?`<p class="dfoot">Quand le client commande au poids, tu sers en moyenne <b>${Math.abs(P.ecart)<.0005?'pile le poids demandé':`${nf(Math.abs(P.ecart)*100,1)} % de ${P.ecart>0?'plus':'moins'}`}</b> (${pl(P.gn,'pesée')}).</p>`:''}`,'wide'):''}
  </div>
@@ -788,8 +797,10 @@ function vPrint(){const os=printOrders();
  <div class="pcards">
  <div class="panel pcard"><div class="ic">${ic('tag')}</div><b>Bons pour les sacs</b><p>Un bon par commande, 6 par page A4 : grand n° de ticket, heure, contenu, remarque et reste à payer. À découper et glisser dans chaque sac.</p><button class="btn blue" data-print="bons" ${os.length?'':'disabled'}>${ic('print')}Imprimer ${os.length} bon${os.length>1?'s':''}</button></div>
  <div class="panel pcard"><div class="ic">${ic('tag')}</div><b>Étiquettes à plastifier (A6)</b><p>4 étiquettes par page A4, à découper sur les pointillés et à glisser dans des pochettes A6. Numéro et nom en très gros, puis heure, téléphone, contenu et reste à payer.</p><button class="btn blue" data-print="etiq" ${os.length?'':'disabled'}>${ic('print')}Imprimer ${os.length} étiquette${os.length>1?'s':''}</button></div>
+ <div class="panel pcard"><div class="ic">${ic('list')}</div><b>Plateaux pour l'écailler</b><p>Les plateaux qui restent à faire, dans l'ordre des heures de retrait : taille, contenu et remarque, avec une case à cocher. Sans prix ni téléphone, et sans les commandes en sac.</p><button class="btn blue" data-print="ecailler" ${aFaire(os).length?'':'disabled'}>${ic('print')}Imprimer ${aFaire(os).length} commande${aFaire(os).length>1?'s':''}</button></div>
  <div class="panel pcard"><div class="ic">${ic('box')}</div><b>Marchandise à prévoir</b><p>Toutes les quantités par catégorie, en douzaines, pièces et kilos. Pour ton père.</p><button class="btn blue" data-print="prep" ${os.length?'':'disabled'}>${ic('print')}Imprimer la liste</button></div>
  <div class="panel pcard"><div class="ic">${ic('clock')}</div><b>Liste des retraits</b><p>Tableau trié par heure avec une case à cocher, le téléphone, le reste à payer et les consignes. À garder au comptoir.</p><button class="btn blue" data-print="retraits" ${os.length?'':'disabled'}>${ic('print')}Imprimer le tableau</button></div></div>`}
+const aFaire=os=>os.filter(o=>!isSac(o)&&!auCamion(o));
 const printOrders=()=>sortO(orders.filter(o=>(printDay==='all'||o.jour===printDay)));
 // détail au kilo sur le ticket : 0,485 kg × 40,00 €/kg
 const kgDetail=l=>{const g=+l.poids,p=+prods[l.pid]?.prix;return auKg(l)&&g&&p?` <small>${kg3(g)} × ${eur(p)}/kg</small>`:''};
@@ -809,6 +820,8 @@ function printHTML(kind){const os=printOrders(),when=jl(printDay);let body='',ti
  if(kind==='prep'){title='Marchandise · '+when;const {inv}=(()=>{const os2=os,inv={};os2.forEach(o=>(o.lignes||[]).forEach(l=>{const r=inv[l.pid]=inv[l.pid]||{dz:0,pc:0,g:0,ids:new Set(),nom:l.nom};r[l.unite]+=+l.qte||0;r.ids.add(o.id)}));return{inv}})();
   body=`<h1>Marchandise à prévoir</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>Produit</th><th>Cmd</th><th>À prévoir</th><th>Détail</th></tr>${CATS.map(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]);return l.length?`<tr class="c"><td colspan="4">${c}</td></tr>`+l.map(p=>{const r=inv[p.id];return `<tr><td>${esc(p.nom)}</td><td class="r">${r.ids.size}</td><td class="r"><b>${invMain(r,p.id)}</b></td><td>${invSub(r,p.id)}</td></tr>`}).join(''):''}).join('')}</table>`}
  if(kind==='retraits'){title='Retraits · '+when;body=`<h1>Retraits</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>✓</th><th>Heure</th><th>N°</th><th>Nom</th><th>Téléphone</th><th>Reste</th><th>Note</th></tr>${os.map(o=>{const t=totals(o);return `<tr><td class="box">☐</td><td><b>${esc(o.heure||'')}</b>${printDay==='all'?'<br>'+esc(J(o.jour).n):''}</td><td>${esc(o.num)}</td><td>${esc(o.nom)}</td><td>${esc(o.tel||'')}</td><td class="r">${t.paid?'Payé':resteTxt(t)}</td><td>${isSac(o)?'<b>SAC.</b> ':''}${consOn(o)?'Consigne. ':''}${esc(o.notes||'')}</td></tr>`}).join('')}</table>`}
+ if(kind==='ecailler'){const l=aFaire(os).sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')),nb=k=>l.reduce((n,o)=>n+(+o[k]||0),0);title='Écailler · '+when;
+  body=`<h1>Plateaux à faire</h1><p class="meta">${esc(when)} · ${l.length} commande${l.length>1?'s':''} · ${nb('platP')} petits/moyens, ${nb('platG')} grands</p><table class="ecl"><thead><tr><th>✓</th><th>Heure</th><th>N°</th><th>Nom</th><th>Plateau</th><th>Contenu</th></tr></thead><tbody>${l.map(o=>`<tr><td class="box">☐</td><td><b>${esc(o.heure||'?')}</b>${printDay==='all'?'<br>'+esc(J(o.jour).n):''}</td><td><b class="en1">${esc(o.num)}</b></td><td>${esc(o.nom)}</td><td>${platSet(o)?esc(platTxt(o)||'Sans plateau'):'<b>À DEMANDER</b>'}${consOn(o)?'<br><b>Consigné</b>':''}</td><td>${(o.lignes||[]).map(x=>`<b>${esc(fmtQ(x.qte,x.unite))}</b> ${esc(pname(x))}`).join('<br>')}${o.notes?`<div class="rq">${esc(o.notes)}</div>`:''}</td></tr>`).join('')}</tbody></table>`}
  return kind==='etiq'?(os.length?body:'<p>Aucune commande.</p>'):`<div class="head"><b>Le Pêcheur de l'Océan</b><span>${esc(title)}</span></div>${body}`}
 
 /* ticket d'une seule commande, depuis sa fiche : enregistre d'abord si besoin */
@@ -865,7 +878,7 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  ${consOn(o)?`<div><label for="f_cm">Montant de la consigne (€)</label><input id="f_cm" data-k="consigneMontant" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(o.consigneMontant)}" ${ro}></div>`:''}
  <div class="sumbox" id="sumbox"></div></div>
  <div class="sec"><label for="f_n">Remarque</label><textarea id="f_n" data-k="notes" rows="2" ${ro} placeholder="Ex. homard 1 kg, huîtres ouvertes, rapporte son plateau inox…">${esc(o.notes)}</textarea></div>
- <div class="sec"><span class="lbl">Statut</span><div class="seg">${Object.keys(ST).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
+ <div class="sec"><span class="lbl">Statut</span><div class="seg segw">${Object.keys(ST).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
  ${o.tel||o.id?`<div class="row">${o.tel?`<a class="btn out sm" href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a><a class="btn out sm" href="sms:${esc(o.tel.replace(/\s/g,''))}?&body=${encodeURIComponent(`Bonjour ${o.nom}, votre commande est prête au Pêcheur de l'Océan. À tout à l'heure !`)}">${ic('msg')}SMS « commande prête »</a>`:''}<button type="button" class="btn out sm" data-print1>${ic('print')}Imprimer le ticket</button>${o.id&&canWrite?`<button type="button" class="btn danger sm" data-delo style="margin-left:auto">${ic('trash')}Supprimer</button>`:''}</div>`:''}`;
  b.scrollTop=sc;refreshNum();$('#dSave').style.display=canWrite?'':'none';refreshSums()}
 function refreshNum(){const o=edit,n=String(o.num??'').trim();$('#dTitle').textContent=o.id?`Commande n° ${n}`:'Nouvelle commande';
@@ -930,7 +943,7 @@ function importCat(replace){const bt=writeBatch(fs);let n=0;
 
 /* événements */
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
- if(d.next){const o=orders.find(x=>x.id===d.next);if(o)setStatus(o.id,{attente:'prepare',prepare:'retire',retire:'attente'}[o.statut]);return}
+ if(d.next){const o=orders.find(x=>x.id===d.next);if(o)setStatus(o.id,SUIV[o.statut]);return}
  if(d.open&&!e.target.closest('button:not([data-open]),a')){openForm(orders.find(o=>o.id===d.open));return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
