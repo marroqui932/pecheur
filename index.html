@@ -471,7 +471,7 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 #printArea .etq li{border:0;padding:0;display:block;break-inside:avoid;overflow-wrap:anywhere}
 #printArea .erq{font-size:calc(10.5pt*var(--k));font-style:italic;border-left:3px solid #000;padding-left:2mm;margin-top:2mm;overflow-wrap:anywhere}
 #printArea .epay{margin-top:auto;border-top:1.5px solid #000;padding-top:2mm;display:flex;justify-content:space-between;align-items:baseline;font-size:10.5pt}
-#printArea .epay b{font-size:15pt}
+#printArea .epay b{font-size:15pt;white-space:nowrap;margin-left:2mm;flex:none}
 </style>
 </head>
 <body>
@@ -525,6 +525,7 @@ const IC={
  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  box:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5V17l9 4.5 9-4.5V7.5M12 12v9.5"/>',
+ down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
  print:'<path d="M6 9V3h12v6"/><path d="M6 18H4.5A1.5 1.5 0 0 1 3 16.5v-5A2.5 2.5 0 0 1 5.5 9h13a2.5 2.5 0 0 1 2.5 2.5v5a1.5 1.5 0 0 1-1.5 1.5H18"/><path d="M6 14h12v7H6z"/>',
  fish:'<path d="M2.5 12c3.2-4.6 7.6-5.6 11.6-4.4 2.2.7 3.8 2.3 5.1 4.4-1.3 2.1-2.9 3.7-5.1 4.4-4 1.2-8.4.2-11.6-4.4z"/><path d="M19.2 12 22 9v6zM7 11.5h.01"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -593,7 +594,8 @@ function vCommandes(){
  <div class="filters"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, téléphone ou n° de ticket" value="${esc(q)}"></label>
  <div class="seg">${['tous','attente','prepare','retire'].map(s=>`<button data-st="${s}" class="${stat===s?'on':''}">${s==='tous'?'Toutes':ST[s]}</button>`).join('')}</div></div>
  ${qq?`<p class="sub">${list.length} résultat(s) sur tous les jours</p>`:''}
- ${list.length?orderTable(list,!!qq):emptyOrders(ofDay,qq)}`}
+ ${list.length?orderTable(list,!!qq):emptyOrders(ofDay,qq)}
+ ${orders.length?`<div class="row" style="margin-top:14px"><button class="btn out" data-export>${ic('down')}Sauvegarder les ${orders.length} commandes (Excel)</button></div>`:''}`}
 function emptyOrders(ofDay,qq){
  if(qq||ofDay.length)return '<div class="empty"><b>Aucune commande ne correspond</b>Change les filtres ou la recherche.</div>';
  return `<div class="empty"><b>Aucune commande le ${esc(jl(day))}</b>${canWrite?'Touche « Commande » pour recopier un ticket du carnet.':''}${Object.keys(prods).length?'':'<br><br><a class="btn blue" href="#produits">Commencer par le catalogue</a>'}</div>`}
@@ -677,7 +679,7 @@ function printHTML(kind){const os=printOrders(),when=jl(printDay);let body='',ti
   body=pages.map(pg=>`<div class="epage">${pg.map(o=>{const t=totals(o);return `<div class="etq"><div class="en">${esc(o.num)}</div><div class="enm">${esc(o.nom)}</div>
   <div class="eh"><b>${esc(o.heure||'--:--')}</b> · ${esc(J(o.jour).d+' '+J(o.jour).n)}</div><div class="et">${esc(o.tel||'')}</div>
   <ul>${(o.lignes||[]).map(l=>`<li><b>${esc(fmtQ(l.qte,l.unite))}</b> ${esc(pname(l))}</li>`).join('')}</ul>${o.notes?`<div class="erq">${esc(o.notes)}</div>`:''}
-  <div class="epay">${t.paid?'<b>DÉJÀ PAYÉ</b>':`<span>${t.ac?'Acompte '+eur(t.ac)+' · ':''}Reste</span><b>${t.miss?'à calculer':eur(t.reste)}</b>`}</div></div>`}).join('')}</div>`).join('')}
+  <div class="epay">${t.paid?`<span>${o.consigne?'Consigne'+(t.cons?' '+eur(t.cons):''):''}</span><b>DÉJÀ PAYÉ</b>`:`<span>${o.consigne?'Consigne'+(t.cons?' '+eur(t.cons):'')+' · ':''}${t.ac?'Acompte '+eur(t.ac)+' · ':''}Reste</span><b>${t.miss?'à calculer':eur(t.reste)}</b>`}</div></div>`}).join('')}</div>`).join('')}
  if(kind==='prep'){title='Marchandise · '+when;const {inv}=(()=>{const os2=os,inv={};os2.forEach(o=>(o.lignes||[]).forEach(l=>{const r=inv[l.pid]=inv[l.pid]||{dz:0,pc:0,g:0,ids:new Set(),nom:l.nom};r[l.unite]+=+l.qte||0;r.ids.add(o.id)}));return{inv}})(),key=lyKey(printDay);
   body=`<h1>Marchandise à prévoir</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>Produit</th><th>Cmd</th><th>À prévoir</th><th>Détail</th><th>L'an dernier</th></tr>${CATS.map(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]);return l.length?`<tr class="c"><td colspan="5">${c}</td></tr>`+l.map(p=>{const r=inv[p.id],ly=LY[p.id]?.[key];return `<tr><td>${esc(p.nom)}</td><td class="r">${r.ids.size}</td><td class="r"><b>${invMain(r,p.id)}</b></td><td>${invSub(r,p.id)}</td><td class="r">${ly?invMain(ly,p.id):''}</td></tr>`}).join(''):''}).join('')}</table>`}
  if(kind==='retraits'){title='Retraits · '+when;body=`<h1>Retraits</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>✓</th><th>Heure</th><th>N°</th><th>Nom</th><th>Téléphone</th><th>Reste</th><th>Note</th></tr>${os.map(o=>{const t=totals(o);return `<tr><td class="box">☐</td><td><b>${esc(o.heure||'')}</b>${printDay==='all'?'<br>'+esc(J(o.jour).n):''}</td><td>${esc(o.num)}</td><td>${esc(o.nom)}</td><td>${esc(o.tel||'')}</td><td class="r">${t.paid?'Payé':t.miss?'—':eur(t.reste)}</td><td>${o.consigne?'Consigne. ':''}${esc(o.notes||'')}</td></tr>`}).join('')}</table>`}
@@ -743,13 +745,32 @@ function refreshSums(){if(!edit)return;const t=totals(edit),sb=$('#sumbox');
  edit.lignes.forEach((l,i)=>{const e=$('#ls'+i);if(e)e.textContent=lineSub(l)})}
 function bump(i,dir){const l=edit.lignes[i];const s=STEP[l.unite]||1;l.qte=Math.max(0,Math.round(((+l.qte||0)+dir*s)*100)/100);const inp=$(`[data-qi="${i}"]`);if(inp)inp.value=String(l.qte).replace('.',',');dirty=true;refreshSums()}
 
+/* sauvegarde : fichier CSV lisible par Excel (point-virgule, virgule décimale, accents) */
+function csvText(){const c=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'},n=v=>'"'+String(Math.round(v*100)/100).replace('.',',')+'"';
+ const telc=t=>t?'"=""'+String(t).replace(/["\r\n]/g,'')+'"""':'""'; // ="06…" : Excel garde le 0 du début
+ const js=o=>(o.jour||'').split('-').reverse().join('/');
+ const rows=orders.slice().sort((a,b)=>(a.jour||'').localeCompare(b.jour||'')||(a.heure||'99').localeCompare(b.heure||'99')||(+a.num||0)-(+b.num||0)).map(o=>{const t=totals(o);
+  return [c(o.num),c(js(o)),c(o.heure),c(o.nom),telc(o.tel),c((o.lignes||[]).map(l=>`${fmtQ(l.qte,l.unite)} ${pname(l)}`).join(' + ')),n(t.ac),c(o.consigne?'Oui':'Non'),n(t.cons),c(t.paid?'Oui':'Non'),t.paid?n(0):t.n&&!t.miss?n(t.reste):c('à calculer'),c(ST[o.statut]),c(o.notes)].join(';')});
+ return '\ufeff'+[['N°','Jour','Heure','Client','Téléphone','Contenu','Acompte','Consigne','Montant consigne','Payé','Reste à payer','Statut','Remarque'].map(c).join(';'),...rows].join('\r\n')}
+async function exportOrders(){const d=new Date(),p=x=>String(x).padStart(2,'0'),name=`commandes-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}h${p(d.getMinutes())}.csv`;
+ const file=new File([csvText()],name,{type:'text/csv'});
+ // téléphone : menu Partager (« Enregistrer dans Fichiers »), le téléchargement direct marche mal dans l'app installée
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Sauvegarde téléchargée')}
+
 /* écritures */
 const col=c=>({doc:id=>doc(fs,c,id)});
 function clean(o){const d={...o};delete d.id;d.num=String(d.num).trim();d.nom=(d.nom||'').trim();d.tel=(d.tel||'').trim();
  d.lignes=(d.lignes||[]).filter(l=>l.pid&&+l.qte>0).map(l=>({pid:l.pid,nom:pname(l),qte:+l.qte,unite:l.unite}));
  d.acompte=+String(d.acompte).replace(',','.')||0;d.consigneMontant=+String(d.consigneMontant).replace(',','.')||0;d.paye=!!d.paye;d.consigne=!!d.consigne;d.maj=new Date().toISOString();return d}
-function save(){const o=edit;if(!fs)return;
+function issues(o){const s=[],ls=o.lignes||[],z=ls.filter(l=>!(+l.qte>0)).length;
+ if(!o.heure)s.push("l'heure de retrait");if(!String(o.tel||'').trim())s.push('le téléphone');
+ if(!ls.length)s.push('les produits');else if(z)s.push(z>1?`la quantité de ${z} produits (ils seront retirés)`:"la quantité d'un produit (il sera retiré)");return s}
+function save(ok){const o=edit;if(!fs||!o)return;
  if(!String(o.num).trim()||!String(o.nom).trim()){toast('Il faut au moins le n° du ticket et le nom');return}
+ // commande déjà enregistrée : ne signaler que ce qui manque depuis cette modification
+ if(!ok){const old=o.id?issues(orig):[],m=issues(o).filter(x=>!old.includes(x));
+  if(m.length){confirmDlg(`Il manque ${m.join(', ')}. Enregistrer quand même ?`,'Enregistrer',()=>save(true),'Compléter');return}}
  const d=clean(o);
  // commande existante : n'envoyer que les champs modifiés, pour ne pas écraser ce qu'un autre appareil a changé entre-temps
  if(o.id){const was=clean(orig),ch={};for(const k in d)if(k!=='maj'&&JSON.stringify(d[k])!==JSON.stringify(was[k]))ch[k]=d[k];
@@ -759,7 +780,7 @@ function save(){const o=edit;if(!fs)return;
  closeForm(true);toast(navigator.onLine?'Commande enregistrée':'Enregistrée sur cet appareil, envoi au retour du réseau')}
 function setStatus(id,s){updateDoc(doc(fs,'commandes',id),{statut:s,maj:new Date().toISOString()}).catch(fail)}
 function fail(e){console.error(e);toast(e?.code==='permission-denied'?'Accès refusé : reconnecte-toi':e?.code==='not-found'?'Cette commande a été supprimée sur un autre appareil':e?.code==='resource-exhausted'?'Limite gratuite du jour atteinte':'Échec de l\'enregistrement, réessaie')}
-function confirmDlg(txt,lbl,ok){$('#dlg').innerHTML=`<b>${esc(txt)}</b><div class="row" style="justify-content:flex-end"><button class="btn out" data-no>Annuler</button><button class="btn pri" data-yes>${esc(lbl)}</button></div>`;$('#dlgw').classList.add('open');
+function confirmDlg(txt,lbl,ok,no='Annuler'){$('#dlg').innerHTML=`<b>${esc(txt)}</b><div class="row" style="justify-content:flex-end"><button class="btn out" data-no>${esc(no)}</button><button class="btn pri" data-yes>${esc(lbl)}</button></div>`;$('#dlgw').classList.add('open');
  $('#dlg').onclick=e=>{if(e.target.closest('[data-no]'))$('#dlgw').classList.remove('open');if(e.target.closest('[data-yes]')){$('#dlgw').classList.remove('open');ok()}}}
 function saveProd(row){const id=row.dataset.pid,p=prods[id];if(!p)return;const v=f=>row.querySelector(`[data-f=${f}]`).value;
  const d={...p,nom:v('nom').trim()||p.nom,prix:+String(v('prix')).replace(',','.')||0,prixPar:v('prixPar'),poidsPc:+v('poidsPc')||0,unites:$$(`[data-pid="${id}"] [data-tu].on`).map(b=>b.dataset.tu)};
@@ -791,6 +812,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  else if(d.delp){const p=prods[d.delp];confirmDlg(`Supprimer « ${p.nom} » du catalogue ?`,'Supprimer',()=>deleteDoc(doc(fs,'produits',d.delp)).catch(fail))}
  else if('import' in d){importCat(d.import==='replace')}
  else if('delfish' in d){const f=plist().filter(p=>p.cat==='Poissons');confirmDlg(`Supprimer les ${f.length} produits de la catégorie Poissons ?`,'Supprimer',()=>{const bt=writeBatch(fs);f.forEach(p=>bt.delete(doc(fs,'produits',p.id)));bt.commit().then(()=>toast('Catégorie Poissons supprimée'),fail)})}
+ else if('export' in d){exportOrders()}
  else if('copyinv' in d){navigator.clipboard.writeText(invText(prepDay)).then(()=>toast('Liste copiée'),()=>toast('Copie impossible ici'))}
  else if(d.print){$('#printArea').innerHTML=printHTML(d.print);if(d.print==='etiq')fitLabels();setTimeout(()=>window.print(),60)}
 });
@@ -811,6 +833,10 @@ let pend=false;function soft(){const a=document.activeElement;if(a?.closest?.('#
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.('#main .prow, #q')){pend=false;render()}},0));
 function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v.id===h)?h:'commandes';render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);buildNav();
+
+/* ouverture sans réseau */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Mode hors ligne indisponible',e));
+navigator.storage?.persist?.().catch(()=>{});
 
 /* Firebase */
 function listen(){unsubs.forEach(u=>u());const off={p:true,o:true};

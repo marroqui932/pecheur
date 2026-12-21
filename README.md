@@ -28,11 +28,12 @@ Hébergement : GitHub Pages. Données : Firebase (Firestore + Authentication).
 
 ### 5. Premier lancement
 1. Ouvre https://marroqui932.github.io/pecheur et connecte-toi.
-2. Onglet Produits : « Importer le catalogue de la poissonnerie » (53 produits repris de l'ancienne application), puis renseigne les prix et le poids moyen d'une pièce.
+2. Onglet Produits : « Importer le catalogue de la poissonnerie » (44 produits repris de l'ancienne application), puis renseigne les prix et le poids moyen d'une pièce.
 
 ## Installer sur l'iPhone
 Ouvre le site dans Safari, puis touche Partager > « Sur l'écran d'accueil ». L'app s'ouvre en plein écran avec son icône.
 
 ## Bon à savoir
-- Le site garde les données sur le téléphone. Sans réseau, tu peux consulter et modifier les commandes : les changements partent au retour du réseau.
+- Ouvre le site une première fois avec du réseau sur chaque appareil : ensuite il s'ouvre aussi sans réseau (`sw.js`). Sans réseau, tu peux consulter et modifier les commandes : les changements partent au retour du réseau.
+- Onglet Commandes, tout en bas : « Sauvegarder les commandes (Excel) » enregistre un fichier CSV avec toutes les commandes.
 - Pour retirer l'accès à quelqu'un, change le mot de passe dans Firebase > Authentication.
