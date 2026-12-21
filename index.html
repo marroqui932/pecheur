@@ -273,7 +273,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
  #printArea .pay{margin-top:auto;display:grid;gap:1px}#printArea .pay div{display:flex;justify-content:space-between}
  #printArea .pay .big{font-size:14px;font-weight:800;border-top:1.5px solid #000;padding-top:2px}
  #printArea .rq{font-style:italic;border-left:3px solid #000;padding-left:6px;margin:3px 0}
- @page{margin:8mm}
+ @page{size:A4;margin:8mm}
 }
 /* ---------- thème pro ---------- */
 :root{--acc0:light-dark(#2563eb,#60a5fa);--accbg:light-dark(#eaf1fe,#13233f);--bg:light-dark(#f7f9fc,#0b0c0d);--card2:light-dark(#f0f4fa,#16181a)}
@@ -456,20 +456,22 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(110px + env(safe-are
 }
 @media(max-width:999px) and (min-width:600px){.orow{grid-template-columns:60px minmax(0,1fr) auto}}
 @media(min-width:1000px) and (max-width:1360px){#syncTxt{display:none}}
-@media print{
- #printArea .epage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:194mm;height:280mm;break-after:page;page-break-after:always}
- #printArea .epage:last-child{break-after:auto;page-break-after:auto}
- #printArea .etq{border:1px dashed #888;padding:7mm 7mm 6mm;display:flex;flex-direction:column;overflow:hidden;break-inside:avoid}
- #printArea .en{font-size:64pt;font-weight:800;line-height:.95;letter-spacing:-.03em}
- #printArea .enm{font-size:24pt;font-weight:800;line-height:1.1;margin:2mm 0 3mm;overflow-wrap:anywhere}
- #printArea .eh{font-size:14pt}#printArea .eh b{font-size:18pt}
- #printArea .et{font-size:12pt;margin-bottom:3mm}
- #printArea .etq ul{list-style:none;padding:2mm 0 0;margin:0;border-top:1.5px solid #000;font-size:13pt;line-height:1.4}
- #printArea .etq li{border:0;padding:0;display:block}
- #printArea .erq{font-size:10.5pt;font-style:italic;border-left:3px solid #000;padding-left:2mm;margin-top:2mm}
- #printArea .epay{margin-top:auto;border-top:1.5px solid #000;padding-top:2mm;display:flex;justify-content:space-between;align-items:baseline;font-size:10.5pt}
- #printArea .epay b{font-size:15pt}
-}
+/* étiquettes A6 : hors de @media print pour pouvoir mesurer et ajuster --k avant d'imprimer */
+#printArea.mesure{display:block;position:absolute;left:-9999px;top:0;visibility:hidden}
+#printArea .epage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));width:194mm;height:280mm;color:#000;font:11.5px/1.35 Inter,Arial,sans-serif;break-after:page;page-break-after:always}
+#printArea .epage:last-child{break-after:auto;page-break-after:auto}
+#printArea .etq{--k:1;border:1px dashed #888;padding:7mm 7mm 6mm;display:flex;flex-direction:column;overflow:hidden;break-inside:avoid}
+#printArea .etq>*{flex:none}
+#printArea .en{font-size:calc(64pt*var(--k));font-weight:800;line-height:.95;letter-spacing:-.03em}
+#printArea .enm{font-size:calc(24pt*var(--k));font-weight:800;line-height:1.1;margin:calc(2mm*var(--k)) 0 calc(3mm*var(--k));overflow-wrap:anywhere}
+#printArea .eh{font-size:14pt}#printArea .eh b{font-size:18pt}
+#printArea .et{font-size:12pt;margin-bottom:calc(3mm*var(--k))}
+#printArea .etq ul{list-style:none;padding:2mm 0 0;margin:0;border-top:1.5px solid #000;font-size:calc(13pt*var(--k));line-height:1.4}
+#printArea .etq.c2 ul{columns:2;column-gap:4mm}
+#printArea .etq li{border:0;padding:0;display:block;break-inside:avoid;overflow-wrap:anywhere}
+#printArea .erq{font-size:calc(10.5pt*var(--k));font-style:italic;border-left:3px solid #000;padding-left:2mm;margin-top:2mm;overflow-wrap:anywhere}
+#printArea .epay{margin-top:auto;border-top:1.5px solid #000;padding-top:2mm;display:flex;justify-content:space-between;align-items:baseline;font-size:10.5pt}
+#printArea .epay b{font-size:15pt}
 </style>
 </head>
 <body>
@@ -536,7 +538,7 @@ const VIEWS=[{id:'commandes',l:'Commandes',i:'list',t:'Commandes'},{id:'planning
 
 let db=null,fs=null,auth=null,canWrite=true,prods={},orders=[],loaded={p:false,o:false},unsubs=[];
 let view='commandes',day='2026-12-24',stat='tous',mode='tous',q='',planDay=day,prepDay=day,printDay=day,printMode='tous';
-let edit=null,dirty=false,formCat='Huîtres';
+let edit=null,orig=null,dirty=false,formCat='Huîtres';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=1)=>(+n||0).toLocaleString('fr-FR',{maximumFractionDigits:d});
@@ -681,6 +683,13 @@ function printHTML(kind){const os=printOrders(),when=jl(printDay);let body='',ti
  if(kind==='retraits'){title='Retraits · '+when;body=`<h1>Retraits</h1><p class="meta">${esc(when)} · ${os.length} commandes</p><table><tr><th>✓</th><th>Heure</th><th>N°</th><th>Nom</th><th>Téléphone</th><th>Reste</th><th>Note</th></tr>${os.map(o=>{const t=totals(o);return `<tr><td class="box">☐</td><td><b>${esc(o.heure||'')}</b>${printDay==='all'?'<br>'+esc(J(o.jour).n):''}</td><td>${esc(o.num)}</td><td>${esc(o.nom)}</td><td>${esc(o.tel||'')}</td><td class="r">${t.paid?'Payé':t.miss?'—':eur(t.reste)}</td><td>${o.consigne?'Consigne. ':''}${esc(o.notes||'')}</td></tr>`}).join('')}</table>`}
  return kind==='etiq'?(os.length?body:'<p>Aucune commande.</p>'):`<div class="head"><b>Le Pêcheur de l'Océan</b><span>${esc(title)}</span></div>${body}`}
 
+/* réduit le texte des étiquettes trop remplies (puis passe la liste sur 2 colonnes) pour que tout tienne en A6 */
+function fitLabels(){const pa=$('#printArea');pa.classList.add('mesure');
+ $$('#printArea .etq').forEach(e=>{const over=()=>e.scrollHeight>e.clientHeight;
+  for(const [c2,from,to] of [[false,1,.75],[true,.9,.45]]){e.classList.toggle('c2',c2);
+   for(let k=from;k>=to-1e-9;k-=.05){e.style.setProperty('--k',k.toFixed(2));if(!over())return}}});
+ pa.classList.remove('mesure')}
+
 /* vue produits */
 function vProduits(){
  const pl=plist().filter(p=>p.cat!=='Poissons'),fish=plist().filter(p=>p.cat==='Poissons'),hasOld=pl.some(p=>OLD_IDS.includes(p.id)),noPrice=pl.filter(p=>!(+p.prix)).length;
@@ -698,16 +707,14 @@ function vProduits(){
 /* fiche commande */
 function openForm(o){
  edit=o?JSON.parse(JSON.stringify(o)):{num:'',nom:'',tel:'',jour:view==='planning'?planDay:day,heure:'',mode:'PLATEAU',lignes:[],acompte:'',paye:false,consigne:false,consigneMontant:'',notes:'',statut:'attente'};
- edit.mode=edit.mode||'PLATEAU';dirty=false;formCat=edit.lignes[0]&&prods[edit.lignes[0].pid]?.cat||'Huîtres';
+ edit.mode=edit.mode||'PLATEAU';orig=JSON.parse(JSON.stringify(edit));dirty=false;formCat=edit.lignes[0]&&prods[edit.lignes[0].pid]?.cat||'Huîtres';
  drawForm();$('#drawer').classList.add('open');$('#scrim').classList.add('open');document.body.style.overflow='hidden';$('#dBody').scrollTop=0;
  if(!o&&matchMedia('(min-width:700px)').matches)setTimeout(()=>$('#f_num')?.focus(),260)}
 function closeForm(force){if(!force&&dirty&&canWrite){confirmDlg('Fermer sans enregistrer les changements ?','Fermer',()=>closeForm(true));return}
- $('#drawer').classList.remove('open');$('#scrim').classList.remove('open');document.body.style.overflow='';edit=null;dirty=false}
+ $('#drawer').classList.remove('open');$('#scrim').classList.remove('open');document.body.style.overflow='';edit=null;orig=null;dirty=false}
 function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.scrollTop;
- const dup=o.num&&orders.some(x=>x.id!==o.id&&String(x.num).trim()===String(o.num).trim());
  const inForm=new Set(o.lignes.map(l=>l.pid));
- $('#dTitle').textContent=o.id?`Commande n° ${o.num}`:'Nouvelle commande';
- b.innerHTML=`<div class="sec"><div class="g3"><div><label for="f_num">N° ticket</label><input id="f_num" data-k="num" inputmode="numeric" value="${esc(o.num)}" ${ro}></div><div><label for="f_nom">Nom du client</label><input id="f_nom" data-k="nom" value="${esc(o.nom)}" autocapitalize="words" ${ro}></div><div><label for="f_tel">Téléphone</label><input id="f_tel" data-k="tel" type="tel" inputmode="tel" value="${esc(o.tel)}" ${ro}></div></div>${dup?'<div class="warn">Attention : ce n° de ticket existe déjà.</div>':''}</div>
+ b.innerHTML=`<div class="sec"><div class="g3"><div><label for="f_num">N° ticket</label><input id="f_num" data-k="num" inputmode="numeric" value="${esc(o.num)}" ${ro}></div><div><label for="f_nom">Nom du client</label><input id="f_nom" data-k="nom" value="${esc(o.nom)}" autocapitalize="words" ${ro}></div><div><label for="f_tel">Téléphone</label><input id="f_tel" data-k="tel" type="tel" inputmode="tel" value="${esc(o.tel)}" ${ro}></div></div><div class="warn" id="dupWarn" hidden>Attention : ce n° de ticket existe déjà.</div></div>
  <div class="sec"><span class="lbl">Jour de retrait</span><div class="days">${JOURS.map(j=>`<button type="button" data-fjour="${j.v}" class="${o.jour===j.v?'on':''}" ${ro}><small>${j.d}</small>${j.n}</button>`).join('')}</div>
  <div style="max-width:240px"><label for="f_h">Heure prévue</label><input id="f_h" data-k="heure" type="time" step="900" value="${esc(o.heure)}" ${ro}></div></div>
  <div class="sec"><span class="lbl">Contenu · ${o.lignes.length} produit${o.lignes.length>1?'s':''}</span>
@@ -722,7 +729,9 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  <div class="sec"><label for="f_n">Remarque</label><textarea id="f_n" data-k="notes" rows="2" ${ro} placeholder="Ex. homard 1 kg, huîtres ouvertes, rapporte son plateau inox…">${esc(o.notes)}</textarea></div>
  <div class="sec"><span class="lbl">Statut</span><div class="seg">${Object.keys(ST).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
  ${o.tel||o.id?`<div class="row">${o.tel?`<a class="btn out sm" href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a><a class="btn out sm" href="sms:${esc(o.tel.replace(/\s/g,''))}?&body=${encodeURIComponent(`Bonjour ${o.nom}, votre commande est prête au Pêcheur de l'Océan. À tout à l'heure !`)}">${ic('msg')}SMS « commande prête »</a>`:''}${o.id&&canWrite?`<button type="button" class="btn danger sm" data-delo style="margin-left:auto">${ic('trash')}Supprimer</button>`:''}</div>`:''}`;
- b.scrollTop=sc;$('#dSave').style.display=canWrite?'':'none';refreshSums()}
+ b.scrollTop=sc;refreshNum();$('#dSave').style.display=canWrite?'':'none';refreshSums()}
+function refreshNum(){const o=edit,n=String(o.num??'').trim();$('#dTitle').textContent=o.id?`Commande n° ${n}`:'Nouvelle commande';
+ $('#dupWarn').hidden=!(n&&orders.some(x=>x.id!==o.id&&String(x.num).trim()===n))}
 function lineHTML(l,i,ro){const us=unitsOf(l.pid);if(!us.includes(l.unite))us.push(l.unite);const p=prods[l.pid];
  return `<div class="ln" data-li="${i}"><div class="nm">${esc(pname(l))}<small id="ls${i}">${lineSub(l)}</small></div>
  <div class="step"><button type="button" data-dec="${i}" ${ro} aria-label="Moins">−</button><input data-qi="${i}" inputmode="decimal" value="${String(l.qte).replace('.',',')}" ${ro} aria-label="Quantité">${us.length>1?`<select data-ui="${i}" ${ro} aria-label="Unité">${us.map(u=>`<option value="${u}" ${u===l.unite?'selected':''}>${UL[u]}</option>`).join('')}</select>`:`<span class="u">${UL[l.unite]}</span>`}<button type="button" data-inc="${i}" ${ro} aria-label="Plus">+</button></div>
@@ -736,15 +745,20 @@ function bump(i,dir){const l=edit.lignes[i];const s=STEP[l.unite]||1;l.qte=Math.
 
 /* écritures */
 const col=c=>({doc:id=>doc(fs,c,id)});
-function clean(o){const d={...o};delete d.id;d.num=String(d.num).trim();d.nom=d.nom.trim();d.tel=(d.tel||'').trim();
+function clean(o){const d={...o};delete d.id;d.num=String(d.num).trim();d.nom=(d.nom||'').trim();d.tel=(d.tel||'').trim();
  d.lignes=(d.lignes||[]).filter(l=>l.pid&&+l.qte>0).map(l=>({pid:l.pid,nom:pname(l),qte:+l.qte,unite:l.unite}));
  d.acompte=+String(d.acompte).replace(',','.')||0;d.consigneMontant=+String(d.consigneMontant).replace(',','.')||0;d.paye=!!d.paye;d.consigne=!!d.consigne;d.maj=new Date().toISOString();return d}
 function save(){const o=edit;if(!fs)return;
  if(!String(o.num).trim()||!String(o.nom).trim()){toast('Il faut au moins le n° du ticket et le nom');return}
- const d=clean(o);(o.id?setDoc(doc(fs,'commandes',o.id),d):(d.cree=d.maj,addDoc(collection(fs,'commandes'),d))).catch(fail);
+ const d=clean(o);
+ // commande existante : n'envoyer que les champs modifiés, pour ne pas écraser ce qu'un autre appareil a changé entre-temps
+ if(o.id){const was=clean(orig),ch={};for(const k in d)if(k!=='maj'&&JSON.stringify(d[k])!==JSON.stringify(was[k]))ch[k]=d[k];
+  if(!Object.keys(ch).length){closeForm(true);toast('Aucun changement');return}
+  ch.maj=d.maj;updateDoc(doc(fs,'commandes',o.id),ch).catch(fail)}
+ else{d.cree=d.maj;addDoc(collection(fs,'commandes'),d).catch(fail)}
  closeForm(true);toast(navigator.onLine?'Commande enregistrée':'Enregistrée sur cet appareil, envoi au retour du réseau')}
 function setStatus(id,s){updateDoc(doc(fs,'commandes',id),{statut:s,maj:new Date().toISOString()}).catch(fail)}
-function fail(e){console.error(e);toast(e?.code==='permission-denied'?'Accès refusé : reconnecte-toi':e?.code==='resource-exhausted'?'Limite gratuite du jour atteinte':'Échec de l\'enregistrement, réessaie')}
+function fail(e){console.error(e);toast(e?.code==='permission-denied'?'Accès refusé : reconnecte-toi':e?.code==='not-found'?'Cette commande a été supprimée sur un autre appareil':e?.code==='resource-exhausted'?'Limite gratuite du jour atteinte':'Échec de l\'enregistrement, réessaie')}
 function confirmDlg(txt,lbl,ok){$('#dlg').innerHTML=`<b>${esc(txt)}</b><div class="row" style="justify-content:flex-end"><button class="btn out" data-no>Annuler</button><button class="btn pri" data-yes>${esc(lbl)}</button></div>`;$('#dlgw').classList.add('open');
  $('#dlg').onclick=e=>{if(e.target.closest('[data-no]'))$('#dlgw').classList.remove('open');if(e.target.closest('[data-yes]')){$('#dlgw').classList.remove('open');ok()}}}
 function saveProd(row){const id=row.dataset.pid,p=prods[id];if(!p)return;const v=f=>row.querySelector(`[data-f=${f}]`).value;
@@ -778,7 +792,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  else if('import' in d){importCat(d.import==='replace')}
  else if('delfish' in d){const f=plist().filter(p=>p.cat==='Poissons');confirmDlg(`Supprimer les ${f.length} produits de la catégorie Poissons ?`,'Supprimer',()=>{const bt=writeBatch(fs);f.forEach(p=>bt.delete(doc(fs,'produits',p.id)));bt.commit().then(()=>toast('Catégorie Poissons supprimée'),fail)})}
  else if('copyinv' in d){navigator.clipboard.writeText(invText(prepDay)).then(()=>toast('Liste copiée'),()=>toast('Copie impossible ici'))}
- else if(d.print){$('#printArea').innerHTML=printHTML(d.print);setTimeout(()=>window.print(),60)}
+ else if(d.print){$('#printArea').innerHTML=printHTML(d.print);if(d.print==='etiq')fitLabels();setTimeout(()=>window.print(),60)}
 });
 $('#scrim').addEventListener('click',()=>closeForm());
 $('#drawer').addEventListener('submit',e=>{e.preventDefault();if(canWrite)save()});
@@ -790,7 +804,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.type==='checkbox')drawForm();else if(k==='acompte'||k==='consigneMontant')refreshSums()});
 document.addEventListener('change',e=>{const t=e.target;
  if(edit&&t.dataset.ui!=null){edit.lignes[+t.dataset.ui].unite=t.value;dirty=true;drawForm();return}
- if(edit&&t.dataset.k==='num'){drawForm();return}
+ if(edit&&t.dataset.k==='num'){refreshNum();return}
  const row=t.closest('.prow');if(row&&t.dataset.f)saveProd(row)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#dlgw').classList.contains('open'))$('#dlgw').classList.remove('open');else if(edit)closeForm()}});
 let pend=false;function soft(){const a=document.activeElement;if(a?.closest?.('#main .prow, #q')){pend=true;return}render()}
@@ -802,7 +816,7 @@ window.addEventListener('hashchange',route);buildNav();
 function listen(){unsubs.forEach(u=>u());const off={p:true,o:true};
  const st=()=>off.p||off.o?sync('',navigator.onLine?'Synchronisation…':'Hors ligne · envoi au retour du réseau'):sync('on','Synchronisé');
  const err=e=>{fail(e);sync('off',e.code==='permission-denied'?'Accès refusé':'Connexion perdue, recharge la page')};
- unsubs=[onSnapshot(collection(fs,'produits'),{includeMetadataChanges:true},s=>{prods={};s.docs.forEach(d=>prods[d.id]=d.data());loaded.p=true;off.p=s.metadata.fromCache;st();if(edit)drawForm();soft()},err),
+ unsubs=[onSnapshot(collection(fs,'produits'),{includeMetadataChanges:true},s=>{prods={};s.docs.forEach(d=>prods[d.id]=d.data());loaded.p=true;off.p=s.metadata.fromCache;st();if(edit){if(document.activeElement?.closest?.('#dBody'))refreshSums();else drawForm()}soft()},err),
  onSnapshot(collection(fs,'commandes'),{includeMetadataChanges:true},s=>{orders=s.docs.map(d=>({id:d.id,...d.data()})).map(o=>({...o,statut:o.statut||'attente',mode:o.mode||'PLATEAU',lignes:o.lignes||[]}));loaded.o=true;off.o=s.metadata.fromCache;st();soft()},err)]}
 addEventListener('offline',()=>sync('','Hors ligne · envoi au retour du réseau'));addEventListener('online',()=>sync('','Synchronisation…'));
 if(!FIREBASE_CONFIG?.apiKey||FIREBASE_CONFIG.apiKey.startsWith('A_REMPLIR')){route();sync('off','Firebase non configuré');$('#main').innerHTML='<div class="empty"><b>Site pas encore relié à Firebase</b>Remplis firebase-config.js.</div>'}
