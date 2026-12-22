@@ -367,6 +367,31 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
  .pcard{grid-template-columns:36px minmax(0,1fr);grid-template-areas:"ic b" "ic p" "ic btn";padding:14px 16px}.pcard .btn{justify-self:start;margin-top:10px}.pcard+.pcard::before{left:68px}
  .dr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px}
 }
+
+/* infos importantes bien visibles : n°, sac ou plateau, nombres */
+.mt{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.35;white-space:nowrap;color:#fff;vertical-align:1px}
+.mt.pla{background:light-dark(#ececfb,#26254d);color:light-dark(#4b49c4,#9d9bff)}.mt.sac{background:light-dark(#9a7146,#ac8e68)}.mt.oub{background:#ff3b30}.mt.sp{background:var(--fill2);color:var(--ink)}
+.cpla{color:light-dark(#5856d6,#7d7aff)}.csac{color:light-dark(#8a6236,#c4a27a)}
+.c-no{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.c-no .nn{font-size:26px;line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--ink)}.c-no .nn small{font-size:12px;font-weight:600;color:var(--mute);margin-right:2px;letter-spacing:0}
+.orow.retire>.c-no{opacity:.55}
+.ohead,.orow{grid-template-columns:104px 52px minmax(140px,1fr) minmax(0,2.4fr) 78px 92px 124px 160px!important}
+.c-cl b{font-size:16px}
+.ghead{font-size:22px}.ghead span{font-size:15px;color:var(--mute)}.ghead span b{font-weight:700;color:var(--ink)}.ghead span b.cpla{color:light-dark(#5856d6,#7d7aff)}.ghead span b.csac{color:light-dark(#8a6236,#c4a27a)}
+.jours span{font-size:13px;color:var(--mute)}.jours span em{font-style:normal;font-size:15px;font-weight:700;color:var(--ink)}.jours .on span em{color:var(--acc)}.jours .nul span em{color:var(--mute2);font-weight:500}
+.ph p{font-size:16px;color:light-dark(#424245,#c7c7cc)}
+.genre button{min-height:40px;font-size:15px;font-weight:600}.genre button small{font-size:16px;font-weight:700;color:var(--ink);margin-left:7px}
+.genre [data-genre=plateau] small{color:light-dark(#5856d6,#7d7aff)}.genre [data-genre=sac] small{color:light-dark(#8a6236,#c4a27a)}
+.tile b{font-size:32px}
+.mini button b{font-weight:700}.mini .mt{font-size:10.5px;padding:1px 6px}
+.hr .row>b{font-size:17px}
+@media(min-width:1240px) and (max-width:1399px){.ohead,.orow{grid-template-columns:96px 46px minmax(120px,.9fr) minmax(0,2.4fr) 92px 120px 150px!important}}
+@media(max-width:1239px){
+ .orow{grid-template-columns:96px minmax(0,1fr) auto!important;grid-template-areas:"no cl st" "no ct ct" "h re act"}
+ .c-no .nn{font-size:30px}.c-no small{display:inline!important}
+ .c-h{font-size:14px;font-weight:600;color:var(--ink);align-self:center}
+}
+@media(max-width:700px){.orow{grid-template-columns:84px minmax(0,1fr) auto!important;grid-template-areas:"no cl cl" "no st st" "no ct ct" "h re act"}.c-st{justify-self:start;align-self:start}.c-cl b{white-space:normal}.c-no .mt{white-space:normal;text-align:center;max-width:76px}.c-re{white-space:normal;line-height:1.3}.c-no .nn{font-size:28px}.genre button{min-height:38px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
  body{display:block!important;background:#fff}
@@ -588,7 +613,7 @@ function pageHead(V,ok,showNew){let s='';const n=d=>orders.filter(o=>d==='all'||
  else if(view==='produits')s=`${pl(Object.keys(prods).length,'produit')} au catalogue`;
  else if(view==='data')s=cap(jl(dataDay))}
  return `<header class="ph"><div><div class="sync"><i class="dot" id="dot2"></i><span id="syncTxt2"></span></div><h1>${V.t}</h1>${s?`<p>${esc(s)}</p>`:''}</div>${showNew?`<button class="btn pri new" data-new aria-label="Nouvelle commande">${ic('plus')}<span>Nouvelle commande</span></button>`:''}</header>`}
-function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${cur===v?'on':''}${n?'':' nul'}${c}" aria-pressed="${cur===v}" data-${attr}="${v}" title="${esc(tip)}"><small>${t}</small><b>${big}</b><span>${n} cmd</span></button>`;
+function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${cur===v?'on':''}${n?'':' nul'}${c}" aria-pressed="${cur===v}" data-${attr}="${v}" title="${esc(tip)}"><small>${t}</small><b>${big}</b><span><em>${n}</em> cmd</span></button>`;
  return `<div class="jours" role="group" aria-label="Jour de retrait">${JOURS.map(j=>b(j.v,j.d.replace('.',''),j.n.split(' ')[0],orders.filter(o=>o.jour===j.v).length,`${j.d} ${j.n}`)).join('')}${all?b('all','Tous','Tout',orders.length,'Tous les jours',' tous'):''}</div>`}
 
 /* vue commandes */
@@ -627,13 +652,14 @@ const th=(k,c='')=>`<span class="${c}"><button type="button" class="th ${tri===k
 function orderTable(list,all){const parH=tri==='heure';list=trier(list,all);
  const g=[];list.forEach(o=>{const k=(all?o.jour+' ':'')+((o.heure||'').slice(0,2)||'?');let G=g[g.length-1];if(!G||G.k!==k){G={k,o:[],j:o.jour,h:(o.heure||'').slice(0,2)};g.push(G)}G.o.push(o)});
  return `<div class="trim"><label for="tris">Trier par</label><select id="tris">${Object.entries(TRIS).map(([k,l])=>`<option value="${k}" ${tri===k?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn out sm" data-tri="${tri}" aria-label="Inverser l'ordre">${sens>0?'▲':'▼'}</button></div><div class="olist"><div class="ohead">${th('num')}${th('heure')}${th('nom')}<span>Contenu</span>${th('acompte','n')}${th('reste','n')}${th('statut')}<span></span></div>
- ${!parH?list.map(o=>row(o,all)).join(''):g.map(G=>{return `<div class="ghead">${all?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}<span>${G.o.length} commande${G.o.length>1?'s':''}${G.o.some(isSac)?` dont ${G.o.filter(isSac).length} en sac`:''} · ${G.o.filter(auCamion).length} prête${G.o.filter(auCamion).length>1?'s':''}</span></div>`+G.o.map(o=>row(o)).join('')}).join('')}</div>`}
+ ${!parH?list.map(o=>row(o,all)).join(''):g.map(G=>{return `<div class="ghead">${all?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}<span><b>${G.o.length}</b> commande${G.o.length>1?'s':''} · <b class="cpla">${G.o.filter(o=>!isSac(o)).length}</b> plateau${G.o.filter(o=>!isSac(o)).length>1?'x':''} · <b class="csac">${G.o.filter(isSac).length}</b> sac${G.o.filter(isSac).length>1?'s':''} · <b>${G.o.filter(auCamion).length}</b> prête${G.o.filter(auCamion).length>1?'s':''}</span></div>`+G.o.map(o=>row(o)).join('')}).join('')}</div>`}
+const typeTag=o=>isSac(o)?'<span class="mt sac">SAC</span>':!platSet(o)?'<span class="mt oub">PLATEAU ?</span>':platTxt(o)?'<span class="mt pla">PLATEAU</span>':'<span class="mt sp">SANS PLATEAU</span>';
 function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  const re=t.paid?'<span class="pill paid">Payé</span>':known?`<span class="mo">Reste </span><b>${t.est?'≈ ':''}${eur(t.reste)}</b>`:t.ac?`<span class="mo">Acompte ${eur(t.ac)}</span><span class="dko" style="color:var(--mute)">—</span>`:'<span style="color:var(--mute)">—</span>';
  const nxt=ST[SUIV[o.statut]];
- return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no"><small>N° </small>${esc(o.num||'?')}</span><span class="c-h">${esc(o.heure||'--:--')}${jour?`<small>${esc(J(o.jour).n)}</small>`:''}</span>
+ return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no"><span class="nn"><small>N°</small>${esc(o.num||'?')}</span>${typeTag(o)}</span><span class="c-h">${esc(o.heure||'--:--')}${jour?`<small>${esc(J(o.jour).n)}</small>`:''}</span>
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
- <span class="c-ct">${isSac(o)?'<span class="pill md EMBALLAGE">SAC</span> ':platSet(o)?'':'<span class="pill oub">PLATEAU ?</span> '}${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${contentQ(o)||'<i>Contenu vide</i>'}</span>
+ <span class="c-ct">${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${contentQ(o)||'<i>Contenu vide</i>'}</span>
  <span class="c-ac n">${t.ac?eur(t.ac):'—'}</span><span class="c-re n">${re}</span>
  <span class="c-st"><span class="etp s-${o.statut}"><i></i>${ST[o.statut]}</span></span>
  <span class="c-act">${canWrite?`<button class="btn sm ${o.statut==='retire'?'out':'tint'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':ic('arrow')+nxt}</button>`:''}</span></div>`}
@@ -658,7 +684,7 @@ function vPlanning(){
  return `<div class="hr"><div class="t num">${h==='?'?'?':h+'h'}<small>${a.length} cmd</small></div><div>
  <div class="row" style="justify-content:space-between;gap:6px"><b>${a.length} commande${a.length>1?'s':''}${a.some(isSac)?` dont ${a.filter(isSac).length} en sac`:''}</b><span>${a.length===max&&max>=3?'<span class="hot">Heure de pointe</span> · ':''}<span style="color:var(--mute);font-size:13px;font-weight:600">${rdy}/${a.length} prêtes</span></span></div>
  <div class="hbar"><i class="p" style="width:${a.length/max*100}%;background:var(--sel)"></i></div>
- <div class="mini">${a.map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i><span class="num">${esc(o.heure)}</span> N°${esc(o.num)} ${esc(o.nom)}${isSac(o)?' <span class="pill md EMBALLAGE">SAC</span>':platSet(o)?'':' <span class="pill oub">PLATEAU ?</span>'}</button>`).join('')}</div></div></div>`}).join('')}</div>`
+ <div class="mini">${a.map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i><b class="num">N°${esc(o.num)}</b> <span class="num">${esc(o.heure)}</span> ${esc(o.nom)} ${typeTag(o)}</button>`).join('')}</div></div></div>`}).join('')}</div>`
  :`<div class="empty"><b>Aucun retrait prévu le ${esc(jl(planDay))}</b>Les commandes apparaîtront ici, regroupées par heure.</div>`}`}
 
 /* vue marchandise */
