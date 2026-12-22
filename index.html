@@ -436,17 +436,17 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .slg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13.5px;color:var(--mute)}.slg span{display:inline-flex;align-items:center;gap:6px}.slg i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}.slg b{color:var(--ink);font-weight:700}.slg small{font-size:12px}
 .sjours{display:grid;gap:8px;margin-top:16px}.sj{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;gap:12px;align-items:center;font-size:13.5px}.sj b{text-align:right;font-weight:600}
 .dnote{margin:10px 0 0;font-size:12.5px;color:var(--mute2)}
-.cols{display:flex;align-items:stretch;gap:6px;height:200px;margin:4px 0 2px}
-.col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:8px;padding:0 2px}.col:hover{background:var(--fill)}
-.cw{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:0}
-.cw b{font-size:12.5px;font-weight:700;white-space:nowrap}.col.on .cw b{color:var(--acc)}
-.cbar{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;gap:2px;border-radius:6px 6px 2px 2px;overflow:hidden}.cbar i{display:block;background:var(--c);min-height:2px}
-.col>span{font-size:12px;color:var(--mute);text-align:center;line-height:1.2;min-height:2.4em}.col.on>span{color:var(--acc);font-weight:600}
+.vcols{display:flex;align-items:stretch;gap:6px;height:200px;margin:4px 0 2px}
+.vcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:8px;padding:0 2px}.vcol:hover{background:var(--fill)}
+.vcw{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:0}
+.vcw b{font-size:12.5px;font-weight:700;white-space:nowrap}.vcol.on .vcw b{color:var(--acc)}
+.vcbar{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;gap:2px;border-radius:6px 6px 2px 2px;overflow:hidden}.vcbar i{display:block;background:var(--c);min-height:2px}
+.vcol>span{font-size:12px;color:var(--mute);text-align:center;line-height:1.2;min-height:2.4em}.vcol.on>span{color:var(--acc);font-weight:600}
 .dbn{display:flex;flex-direction:column;gap:2px;background:var(--card2);border-radius:12px;padding:10px 12px}.dbn b{font-size:22px;font-weight:700;letter-spacing:-.02em}.dbn span{font-size:12.5px;color:var(--mute);line-height:1.25}.dbn.q b{color:#ff3b30}
 .dcard .dst{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-bottom:14px}
 .dlex{display:grid;grid-template-columns:170px 1fr;gap:10px 18px;margin:6px 0 0;font-size:14.5px}.dlex dt{font-weight:600}.dlex dd{margin:0;color:var(--mute);line-height:1.45}
 #dtip{position:fixed;z-index:90;max-width:min(320px,calc(100vw - 16px));padding:8px 11px;border-radius:10px;background:light-dark(#1d1d1f,#f5f5f7);color:light-dark(#fff,#1d1d1f);font-size:13px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .12s}#dtip.on{opacity:1}
-@media(max-width:700px){.cols{height:170px;gap:3px}.cw b{font-size:11px}.col>span{font-size:11px}.dlex{grid-template-columns:1fr;gap:2px}.dlex dd{margin-bottom:10px}.sj{grid-template-columns:78px minmax(0,1fr) 44px}}
+@media(max-width:700px){.vcols{height:170px;gap:3px}.vcw b{font-size:11px}.vcol>span{font-size:11px}.dlex{grid-template-columns:1fr;gap:2px}.dlex dd{margin-bottom:10px}.sj{grid-template-columns:78px minmax(0,1fr) 44px}}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -525,6 +525,20 @@ body.ro .step button:disabled,body.ro .tog input:disabled{opacity:.35}
 #printArea .erq{font-size:calc(10.5pt*var(--k));font-style:italic;border-left:3px solid var(--n);padding-left:2mm;margin-top:2mm;overflow-wrap:anywhere}
 #printArea .epay{margin-top:auto;background:#eef4f9;border-radius:2mm;padding:2mm 3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;justify-content:space-between;align-items:baseline;font-size:10.5pt}
 #printArea .epay b{color:var(--n);font-size:15pt;white-space:nowrap;margin-left:2mm;flex:none}
+
+/* impression : économe en encre (aucun aplat de couleur) et numéros de page */
+@page{@bottom-right{content:"Page " counter(page) " / " counter(pages);font:600 8.5pt Inter,Arial,sans-serif;color:#555;vertical-align:middle}}
+@media print{
+ #printArea img{display:none}
+ #printArea th{background:none}
+ #printArea tr.c td{background:none;border-top:1.5px solid var(--n);border-bottom:1px solid var(--n)}
+ #printArea .bh{background:none;color:var(--n);border:1.5px solid var(--n)}
+ #printArea .bh .md{border-color:var(--n)}
+ #printArea .pay,#printArea .inv .tot,#printArea .epay{background:none;border:1px solid #b9c4cd}
+ #printArea .inv h2,#printArea .tb .bande div{background:none;color:var(--n);border-radius:0;border-bottom:2px solid var(--n);padding-left:0;padding-right:0}
+ #printArea .tag.ok{background:none;color:var(--n)}
+ #printArea .plu li strong{background:none;border:1.3px solid var(--n)}
+}
 </style>
 </head>
 <body>
@@ -798,7 +812,7 @@ const stackBar=(segs,tot)=>`<div class="sbar">${segs.filter(x=>x.v>0).map(x=>`<i
  <div class="slg">${segs.map(x=>`<span class="${x.c}"><i></i>${x.l} <b class="num">${x.f?x.f(x.v):x.v}</b>${tot&&!x.f?` <small>${Math.round(x.v/tot*100)} %</small>`:''}</span>`).join('')}</div>`;
 // colonnes verticales (empilées), étiquette au-dessus, nom en dessous
 const colChart=arr=>{const max=Math.max(...arr.map(x=>x.t),0)||1;
- return `<div class="cols">${arr.map(x=>`<div class="col ${x.on?'on':''}" data-tip="${esc(x.tip||'')}"><div class="cw"><b class="num">${x.top}</b><div class="cbar" style="height:${x.t>0?Math.max(2,x.t/max*82).toFixed(1):0}%">${x.parts.filter(p=>p.v>0).map(p=>`<i class="${p.c}" style="flex:${p.v}"></i>`).join('')}</div></div><span>${x.k}</span></div>`).join('')}</div>`};
+ return `<div class="vcols">${arr.map(x=>`<div class="vcol ${x.on?'on':''}" data-tip="${esc(x.tip||'')}"><div class="vcw"><b class="num">${x.top}</b><div class="vcbar" style="height:${x.t>0?Math.max(2,x.t/max*82).toFixed(1):0}%">${x.parts.filter(p=>p.v>0).map(p=>`<i class="${p.c}" style="flex:${p.v}"></i>`).join('')}</div></div><span>${x.k}</span></div>`).join('')}</div>`};
 const legend=items=>`<div class="slg">${items.map(([c,l])=>`<span class="${c}"><i></i>${l}</span>`).join('')}</div>`;
 const big=(v,l)=>`<div class="dbn"><b class="num">${v}</b><span>${l}</span></div>`;
 
