@@ -427,6 +427,26 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 @media(min-width:701px){.prow{grid-template-columns:84px minmax(0,1.7fr) auto minmax(0,1.2fr) 36px}}
 @media(max-width:700px){.prow{grid-template-areas:"n n x" "u p p" "k k k"}}
 .tscroll{overflow-x:auto;margin:0 -4px}.dj{min-width:560px}.dj tr.on td{background:var(--accbg)}.dj tr.tot td{font-weight:700;border-top:2px solid var(--line)}.dj td.big{font-weight:700;font-size:16px}
+/* graphiques de Data */
+.c-enc{--c:light-dark(#0071e3,#0a84ff)}.c-re{--c:light-dark(#9ec5f2,#3d7cc4)}.c-pla{--c:light-dark(#5856d6,#7d7aff)}.c-pla2{--c:light-dark(#aeadf0,#3f3d99)}.c-sac{--c:light-dark(#9a7146,#ac8e68)}
+.c-paye{--c:light-dark(#34c759,#30d158)}.c-rien{--c:light-dark(#c7c7cc,#48484a)}.c-acc{--c:light-dark(#0071e3,#0a84ff)}
+.dcard>p{font-size:14px;line-height:1.45;color:var(--mute);margin:4px 0 14px}.dcard>p b{color:var(--ink)}
+.sbar{display:flex;gap:2px;height:22px;border-radius:7px;overflow:hidden;background:var(--fill)}.sbar i{display:block;background:var(--c);min-width:4px;cursor:default}.sbar i:hover{filter:brightness(1.08)}
+.sbar.sm{height:12px;border-radius:4px}
+.slg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13.5px;color:var(--mute)}.slg span{display:inline-flex;align-items:center;gap:6px}.slg i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}.slg b{color:var(--ink);font-weight:700}.slg small{font-size:12px}
+.sjours{display:grid;gap:8px;margin-top:16px}.sj{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;gap:12px;align-items:center;font-size:13.5px}.sj b{text-align:right;font-weight:600}
+.dnote{margin:10px 0 0;font-size:12.5px;color:var(--mute2)}
+.cols{display:flex;align-items:stretch;gap:6px;height:200px;margin:4px 0 2px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:8px;padding:0 2px}.col:hover{background:var(--fill)}
+.cw{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:0}
+.cw b{font-size:12.5px;font-weight:700;white-space:nowrap}.col.on .cw b{color:var(--acc)}
+.cbar{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;gap:2px;border-radius:6px 6px 2px 2px;overflow:hidden}.cbar i{display:block;background:var(--c);min-height:2px}
+.col>span{font-size:12px;color:var(--mute);text-align:center;line-height:1.2;min-height:2.4em}.col.on>span{color:var(--acc);font-weight:600}
+.dbn{display:flex;flex-direction:column;gap:2px;background:var(--card2);border-radius:12px;padding:10px 12px}.dbn b{font-size:22px;font-weight:700;letter-spacing:-.02em}.dbn span{font-size:12.5px;color:var(--mute);line-height:1.25}.dbn.q b{color:#ff3b30}
+.dcard .dst{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-bottom:14px}
+.dlex{display:grid;grid-template-columns:170px 1fr;gap:10px 18px;margin:6px 0 0;font-size:14.5px}.dlex dt{font-weight:600}.dlex dd{margin:0;color:var(--mute);line-height:1.45}
+#dtip{position:fixed;z-index:90;max-width:min(320px,calc(100vw - 16px));padding:8px 11px;border-radius:10px;background:light-dark(#1d1d1f,#f5f5f7);color:light-dark(#fff,#1d1d1f);font-size:13px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .12s}#dtip.on{opacity:1}
+@media(max-width:700px){.cols{height:170px;gap:3px}.cw b{font-size:11px}.col>span{font-size:11px}.dlex{grid-template-columns:1fr;gap:2px}.dlex dd{margin-bottom:10px}.sj{grid-template-columns:78px minmax(0,1fr) 44px}}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -766,63 +786,150 @@ const e0=n=>nf(Math.round(n),0)+' €';
 // montant d'une commande hors consigne (elle se rend) ; null si un prix manque
 const vente=(o,t=totals(o))=>t.ok?t.t+t.plat:null; // prix complet seulement : tout pesé, plateau choisi
 function dataBars(rows){const max=Math.max(...rows.map(x=>x.v),0)||1;
- return rows.map(x=>`<div class="dr" title="${esc(x.tip||'')}"><span class="dn">${esc(x.n)}${x.s?`<small>${esc(x.s)}</small>`:''}</span><span class="dt"><i style="width:${Math.max(0,x.v/max*100).toFixed(1)}%"></i></span><b class="dv num">${esc(x.l)}</b></div>`).join('')}
+ return rows.map(x=>`<div class="dr" data-tip="${esc(x.tip||'')}"><span class="dn">${esc(x.n)}${x.s?`<small>${esc(x.s)}</small>`:''}</span><span class="dt"><i style="width:${Math.max(0,x.v/max*100).toFixed(1)}%"></i></span><b class="dv num">${esc(x.l)}</b></div>`).join('')}
 // poids réels relevés à la pesée, toutes commandes confondues
 function pesees(){const pc={};let gc=0,gp=0,gn=0;
  orders.forEach(o=>(o.lignes||[]).forEach(l=>{const q=+l.qte,p=+l.poids;if(!(q>0&&p>0))return;
   if(l.unite==='g'){gc+=q;gp+=p;gn++}
   else if(l.unite==='pc'){const x=pc[l.pid]=pc[l.pid]||{nom:pname(l),n:0,q:0,p:0,min:Infinity,max:0},m=p/q;x.n++;x.q+=q;x.p+=p;x.min=Math.min(x.min,m);x.max=Math.max(x.max,m)}}));
  return{pc:Object.entries(pc).map(([id,x])=>({id,...x,moy:x.p/x.q})).sort((a,b)=>b.n-a.n||a.nom.localeCompare(b.nom,'fr')),gn,ecart:gc?gp/gc-1:0}}
+// petit graphique : barre empilée horizontale + légende
+const stackBar=(segs,tot)=>`<div class="sbar">${segs.filter(x=>x.v>0).map(x=>`<i class="${x.c}" style="flex:${x.v}" data-tip="${esc(x.tip||x.l+' : '+x.v)}"></i>`).join('')||'<i style="flex:1;background:var(--fill)"></i>'}</div>
+ <div class="slg">${segs.map(x=>`<span class="${x.c}"><i></i>${x.l} <b class="num">${x.f?x.f(x.v):x.v}</b>${tot&&!x.f?` <small>${Math.round(x.v/tot*100)} %</small>`:''}</span>`).join('')}</div>`;
+// colonnes verticales (empilées), étiquette au-dessus, nom en dessous
+const colChart=arr=>{const max=Math.max(...arr.map(x=>x.t),0)||1;
+ return `<div class="cols">${arr.map(x=>`<div class="col ${x.on?'on':''}" data-tip="${esc(x.tip||'')}"><div class="cw"><b class="num">${x.top}</b><div class="cbar" style="height:${x.t>0?Math.max(2,x.t/max*82).toFixed(1):0}%">${x.parts.filter(p=>p.v>0).map(p=>`<i class="${p.c}" style="flex:${p.v}"></i>`).join('')}</div></div><span>${x.k}</span></div>`).join('')}</div>`};
+const legend=items=>`<div class="slg">${items.map(([c,l])=>`<span class="${c}"><i></i>${l}</span>`).join('')}</div>`;
+const big=(v,l)=>`<div class="dbn"><b class="num">${v}</b><span>${l}</span></div>`;
+
 function vData(){
- const os=orders.filter(o=>dataDay==='all'||o.jour===dataDay),chips=dayChips(dataDay,'dtday',true);
+ const os=orders.filter(o=>dataDay==='all'||o.jour===dataDay),chips=dayChips(dataDay,'dtday',true),tout=dataDay==='all';
  if(!os.length)return `${chips}<div class="empty"><b>Pas encore de données</b>Les chiffres apparaîtront dès la première commande.</div>`;
- const T=new Map(os.map(o=>[o,totals(o)])),V=o=>vente(o,T.get(o)),sum=(a,f)=>a.reduce((x,o)=>x+f(o),0);
+ const T=new Map(orders.map(o=>[o,totals(o)])),V=o=>vente(o,T.get(o)),sum=(a,f)=>a.reduce((x,o)=>x+f(o),0);
  const ch=os.filter(o=>V(o)!=null),ca=sum(ch,V),sans=os.length-ch.length;
- const enc=sum(os,o=>{const t=T.get(o);return t.paid&&V(o)!=null?V(o)+t.cons:t.ac});
+ const encOf=o=>{const t=T.get(o);return t.paid&&t.ok?t.t+t.plat+t.cons:t.ac};
+ const enc=sum(os,encOf);
  const nonP=os.filter(o=>!o.paye),duOk=nonP.filter(o=>V(o)!=null),du=sum(duOk,o=>Math.max(0,T.get(o).reste));
- // ventes jour par jour et total, sur toutes les fêtes
- const JT=JOURS.map(j=>{const a=orders.filter(o=>o.jour===j.v),tt=new Map(a.map(o=>[o,totals(o)])),k=a.filter(o=>tt.get(o).ok),en=a.reduce((x,o)=>{const t=tt.get(o);return x+(t.paid&&t.ok?t.t+t.plat+t.cons:t.ac)},0);return{j,n:a.length,k:k.length,v:k.reduce((x,o)=>x+tt.get(o).t+tt.get(o).plat,0),en,re:k.filter(o=>!o.paye).reduce((x,o)=>x+Math.max(0,tt.get(o).reste),0)}}).filter(x=>x.n);
- const JS=JT.reduce((a,x)=>({n:a.n+x.n,k:a.k+x.k,v:a.v+x.v,en:a.en+x.en,re:a.re+x.re}),{n:0,k:0,v:0,en:0,re:0});
- const kpi=(v,l,x)=>`<div class="kpi"><b class="num">${v}</b><span>${l}</span><small>${x}</small></div>`;
- const manqueTxt=sans?`${pl(ch.length,'commande')} comptée${ch.length>1?'s':''} · ${sans} pas encore`:`${pl(ch.length,'commande')}, toutes comptées`;
- // à compléter
- const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Sorties de la balance, mais total du ticket pas noté',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
+ const card=(t,sub,h,c='')=>`<section class="panel dcard ${c}"><h3>${t}</h3>${sub?`<p>${sub}</p>`:''}${h}</section>`;
+ const kpi=(v,l,x,c='')=>`<div class="kpi ${c}"><b class="num">${v}</b><span>${l}</span><small>${x}</small></div>`;
+ const ret=os.filter(o=>o.statut==='retire').length;
+
+ // 1. les 4 chiffres clés
+ const K=`<div class="kpis kd">${kpi(ch.length?e0(ca):'—',tout?'de ventes au total':'de ventes ce jour',ch.length?(sans?`${pl(ch.length,'commande')} complète${ch.length>1?'s':''} · ${sans} pas encore`:'toutes les commandes sont complètes'):'mets les prix dans Produits')}
+ ${kpi(e0(enc),'déjà encaissés','acomptes + commandes payées')}
+ ${kpi(e0(du),'reste à encaisser',`sur ${pl(duOk.length,'commande')} complète${duOk.length>1?'s':''} pas payée${duOk.length>1?'s':''}`)}
+ ${kpi(String(os.length),pl(os.length,'commande').replace(/^\d+ /,''),`${ret} retirée${ret>1?'s':''} · ${os.length-ret} à remettre`)}</div>`;
+
+ // 2. où on en est
+ const SK=Object.keys(ST),cnt=s=>os.filter(o=>o.statut===s).length,okN=os.filter(auCamion).length;
+ const parJour=tout?JOURS.map(j=>({j,a:orders.filter(o=>o.jour===j.v)})).filter(x=>x.a.length):[];
+ const avance=card('Où on en est',`Le chemin des commandes : à préparer, chambre froide (plateaux seulement), prête, retirée. <b>${Math.round(okN/os.length*100)} %</b> sont prêtes ou déjà retirées.`,
+  stackBar(SK.map(s=>({v:cnt(s),l:ST[s],c:'s-'+s,tip:`${ST[s]} : ${pl(cnt(s),'commande')}`})),os.length)
+  +(parJour.length>1?`<div class="sjours">${parJour.map(({j,a})=>`<div class="sj"><span>${j.d} ${j.n}</span><div class="sbar sm">${SK.map(s=>{const n=a.filter(o=>o.statut===s).length;return n?`<i class="s-${s}" style="flex:${n}" data-tip="${esc(j.d+' '+j.n+' · '+ST[s]+' : '+n)}"></i>`:''}).join('')}</div><b class="num">${a.filter(auCamion).length}/${a.length}</b></div>`).join('')}</div><p class="dnote">À droite : commandes prêtes ou retirées sur le total du jour.</p>`:''),'wide');
+
+ // 3. à compléter
+ const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Sorties de la balance, mais poids pas noté',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
   ['Plateau pas choisi',o=>o.statut!=='retire'&&!platSet(o)],['Sans heure de retrait',o=>o.statut!=='retire'&&!o.heure],['Sans téléphone',o=>o.statut!=='retire'&&!String(o.tel||'').trim()],['Sans aucun produit',o=>!(o.lignes||[]).length]]
   .map(([l,f])=>[l,sortO(os.filter(f))]).filter(x=>x[1].length);
- const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix),sw=[];
+ const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix);
  const todoH=F.map(([l,a])=>`<div class="dtodo"><div><b>${l}</b><span class="no">${a.length}</span></div><div class="mini">${a.slice(0,8).map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i>N°${esc(o.num)} ${esc(o.nom)}</button>`).join('')}${a.length>8?`<span class="sub" style="margin:0;align-self:center">et ${a.length-8} de plus</span>`:''}</div></div>`).join('')
-  +(sp.length?`<div class="dtodo"><div><b>Produits commandés sans prix</b><span class="no">${sp.length}</span></div><p class="sub" style="margin:0">${esc(sp.slice(0,8).map(id=>prods[id].nom).join(', '))}${sp.length>8?` et ${sp.length-8} de plus`:''}. <a href="#produits">Mettre les prix</a></p></div>`:'')
-  +(sw.length?`<div class="dtodo"><div><b>Poids d'une pièce manquant</b><span class="no">${sw.length}</span></div><p class="sub" style="margin:0">${esc(sw.slice(0,8).map(p=>p.nom).join(', '))}${sw.length>8?` et ${sw.length-8} de plus`:''}. <a href="#produits">Noter les poids</a></p></div>`:'');
- // plateaux et sacs à prévoir
- const nP=sum(os,o=>isSac(o)?0:+o.platP||0),nG=sum(os,o=>isSac(o)?0:+o.platG||0),nS=os.filter(isSac).length,nQ=os.filter(o=>!platSet(o)).length;
- // produits
+  +(sp.length?`<div class="dtodo"><div><b>Produits commandés sans prix</b><span class="no">${sp.length}</span></div><p class="sub" style="margin:0">${esc(sp.slice(0,8).map(id=>prods[id].nom).join(', '))}${sp.length>8?` et ${sp.length-8} de plus`:''}. <a href="#produits">Mettre les prix</a></p></div>`:'');
+ const aFaireC=card('À compléter',todoH?'Ce qu\'il manque dans les commandes. Touche une commande pour l\'ouvrir.':'',todoH?`<div class="dtl">${todoH}</div>`:'<p class="dok">Rien à compléter, tout est rempli.</p>','wide');
+
+ // 4. ventes par jour (toujours toutes les fêtes)
+ const JT=JOURS.map(j=>{const a=orders.filter(o=>o.jour===j.v),k=a.filter(o=>T.get(o).ok);const v=sum(k,o=>T.get(o).t+T.get(o).plat),en=sum(a,encOf),re=sum(k.filter(o=>!o.paye),o=>Math.max(0,T.get(o).reste));return{j,n:a.length,k:k.length,v,en,re,ek:Math.max(0,v-re)}}).filter(x=>x.n);
+ const JS=JT.reduce((a,x)=>({n:a.n+x.n,k:a.k+x.k,v:a.v+x.v,en:a.en+x.en,re:a.re+x.re}),{n:0,k:0,v:0,en:0,re:0});
+ const ventesC=card('Ventes par jour',"Toutes les fêtes. Hauteur = ventes du jour (prix complet des commandes, acomptes compris). En foncé ce qui est déjà encaissé sur ces commandes, en clair ce qu'il reste à encaisser. Une commande compte dès que tout est pesé et le plateau choisi.",
+  colChart(JT.map(x=>({k:`${x.j.d}<br>${x.j.n.replace(' déc.','').replace(' janv.',' jan')}`,t:x.v,top:x.k?e0(x.v):'—',on:x.j.v===dataDay,parts:[{v:x.ek,c:'c-enc'},{v:x.re,c:'c-re'}],tip:`${x.j.d} ${x.j.n} : ${e0(x.v)} de ventes (${pl(x.k,'commande')} complète${x.k>1?'s':''} sur ${x.n}), ${e0(x.en)} encaissés, ${e0(x.re)} à encaisser`})))
+  +legend([['c-enc','Déjà encaissé'],['c-re','Reste à encaisser']])
+  +`<div class="tscroll"><table class="tbl dj"><thead><tr><th>Jour</th><th class="n">Commandes</th><th class="n">Ventes</th><th class="n">Encaissé</th><th class="n">Reste</th><th class="n">Pas encore comptées</th></tr></thead><tbody>${JT.map(x=>`<tr class="${x.j.v===dataDay?'on':''}"><td>${x.j.d} ${x.j.n}</td><td class="n">${x.n}</td><td class="n big">${x.k?e0(x.v):'—'}</td><td class="n">${e0(x.en)}</td><td class="n">${e0(x.re)}</td><td class="n">${x.n-x.k||'—'}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${JS.n}</td><td class="n big">${e0(JS.v)}</td><td class="n">${e0(JS.en)}</td><td class="n">${e0(JS.re)}</td><td class="n">${JS.n-JS.k||'—'}</td></tr></tbody></table></div>`,'wide');
+
+ // 5. affluence par heure
+ const HH={};os.forEach(o=>{const h=parseInt((o.heure||'').slice(0,2),10);if(!isNaN(h))(HH[h]=HH[h]||[]).push(o)});
+ const hk=Object.keys(HH).map(Number);let heureC='';
+ if(hk.length){const lo=Math.min(...hk),hi=Math.max(...hk),hrs=[];for(let h=lo;h<=hi;h++)hrs.push(h);
+  const pic=hk.reduce((a,h)=>HH[h].length>HH[a].length?h:a,hk[0]),nh=os.filter(o=>!o.heure).length;
+  heureC=card('Affluence par heure',`Combien de clients viennent chercher leur commande à chaque heure${tout?', tous jours confondus':''}. L'heure la plus chargée : <b>${pic}h</b> avec ${pl(HH[pic].length,'commande')}.${nh?` ${nh} sans heure, pas comptée${nh>1?'s':''}.`:''}`,
+   colChart(hrs.map(h=>{const a=HH[h]||[],s=a.filter(isSac).length;return{k:h+'h',t:a.length,top:a.length||'',on:h===pic,parts:[{v:a.length-s,c:'c-pla'},{v:s,c:'c-sac'}],tip:`${h}h : ${pl(a.length,'commande')}${a.length?` (${a.length-s} plateau${a.length-s>1?'x':''}, ${pl(s,'sac')})`:''}`}}))
+   +legend([['c-pla','Plateau'],['c-sac','Sac']]),'wide')}
+
+ // 6. plateaux et sacs
+ const nP=sum(os,o=>isSac(o)?0:+o.platP||0),nG=sum(os,o=>isSac(o)?0:+o.platG||0),nS=os.filter(isSac).length,nQ=os.filter(o=>!platSet(o)).length,nSP=os.filter(o=>!isSac(o)&&platSet(o)&&!(+o.platP||0)&&!(+o.platG||0)).length;
+ const platC=card('Plateaux et sacs','Le nombre de plateaux à monter, par taille. Une commande peut avoir plusieurs plateaux.',
+  `<div class="dst">${big(nP,'petits / moyens')}${big(nG,'grands')}${big(nS,'commandes en sac')}${nSP?big(nSP,'sans plateau facturé'):''}${nQ?`<div class="dbn q"><b class="num">${nQ}</b><span>plateau à choisir</span></div>`:''}</div>`
+  +stackBar([{v:nP,l:'Petits / moyens',c:'c-pla2'},{v:nG,l:'Grands',c:'c-pla'},{v:nS,l:'Sacs',c:'c-sac'}],nP+nG+nS)
+  +`<p class="dnote">Plateaux facturés : ${e0(sum(os,platEur))} (${PLAT.P} € le petit/moyen, ${PLAT.G} € le grand).</p>`);
+
+ // 7. paiements
+ const nPaye=os.filter(o=>o.paye).length,avecAc=os.filter(o=>!o.paye&&+o.acompte>0),nRien=os.length-nPaye-avecAc.length,totAc=sum(os,o=>+o.acompte||0),nAcT=os.filter(o=>+o.acompte>0).length;
+ const payC=card('Paiements','Qui a déjà payé quoi. Un acompte est une avance sur le prix : il est compris dans les ventes.',
+  stackBar([{v:nPaye,l:'Payées',c:'c-paye'},{v:avecAc.length,l:'Acompte versé',c:'c-enc'},{v:nRien,l:'Rien versé',c:'c-rien'}],os.length)
+  +`<div class="dst" style="margin-top:14px">${big(e0(totAc),'d\'acomptes reçus')}${big(nAcT?e0(totAc/nAcT):'—','acompte moyen')}${big(Math.round(nAcT/os.length*100)+' %','ont laissé un acompte')}</div>`);
+
+ // 8. produits
  const cap={};os.forEach(o=>(o.lignes||[]).forEach(l=>{const v=linePrice(l);if(v!=null)cap[l.pid]=(cap[l.pid]||0)+v}));
  const totP=Object.values(cap).reduce((a,b)=>a+b,0),nomP=id=>prods[id]?.nom||inv[id].nom||'Produit supprimé',top=totP?dataTop:'nb';
  const rows=pids.map(id=>{const n=inv[id].ids.size,q=(prods[id]?.cat?prods[id].cat+' · ':'')+invMain(inv[id],id),pct=Math.round(n/os.length*100),c=cap[id]||0;
   return top==='ca'?{v:c,n:nomP(id),s:q,l:e0(c),tip:`${nomP(id)} : ${e0(c)}, ${Math.round(c/totP*100)} % des ventes de produits, dans ${pl(n,'commande')}`}:{v:n,n:nomP(id),s:q,l:pct+' %',tip:`${nomP(id)} : dans ${n} commande(s) sur ${os.length}`}})
   .filter(x=>x.v>0).sort((a,b)=>b.v-a.v||a.n.localeCompare(b.n,'fr')).slice(0,10);
- // jours, heures, grosses commandes, pesées
- const jours=JOURS.map(j=>({j,a:orders.filter(o=>o.jour===j.v)})).filter(x=>x.a.length);
- const hs={};os.forEach(o=>{const h=(o.heure||'').slice(0,2);if(h){const k=o.jour+' '+h;(hs[k]=hs[k]||[]).push(o)}});
- const heures=Object.entries(hs).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).slice(0,5).map(([k,a])=>{const [j,h]=k.split(' '),np=sum(a,o=>isSac(o)?0:(+o.platP||0)+(+o.platG||0));
-  return{v:a.length,n:dataDay==='all'?`${J(j).n} · ${h}h`:`${h}h`,s:np?pl(np,'plateau').replace(/plateaus$/,'plateaux'):'',l:String(a.length),tip:`${jl(j)} à ${h}h : ${pl(a.length,'commande')}`}});
- const gros=ch.slice().sort((a,b)=>V(b)-V(a)).slice(0,5),P=pesees();
- const card=(t,sub,h,c='')=>`<section class="panel dcard ${c}"><h3>${t}</h3>${sub?`<p>${sub}</p>`:''}${h}</section>`;
- return `${chips}
- <div class="kpis kd">${kpi(ch.length?e0(ca):'—',dataDay==='all'?'de ventes au total':'de ventes ce jour',ch.length?manqueTxt:'mets les prix dans Produits')}${kpi(e0(enc),'déjà encaissés','acomptes et commandes payées')}${kpi(duOk.length?e0(du):'0 €','reste à encaisser',`sur les ${pl(duOk.length,'commande')} comptée${duOk.length>1?'s':''} pas encore payée${duOk.length>1?'s':''}`)}${kpi(ch.length?e0(ca/ch.length):'—','par commande en moyenne',pl(os.length,'commande')+' en tout')}</div>
- <div class="dgrid">
- ${card('Ventes par jour','Le prix complet des commandes, acomptes compris. Une commande compte dès que tout est pesé et le plateau choisi.',`<div class="tscroll"><table class="tbl dj"><thead><tr><th>Jour</th><th class="n">Commandes</th><th class="n">Ventes</th><th class="n">Encaissé</th><th class="n">Reste</th><th class="n">Pas encore comptées</th></tr></thead><tbody>${JT.map(x=>`<tr class="${x.j.v===dataDay?'on':''}"><td>${x.j.d} ${x.j.n}</td><td class="n">${x.n}</td><td class="n big">${x.k?e0(x.v):'—'}</td><td class="n">${e0(x.en)}</td><td class="n">${e0(x.re)}</td><td class="n">${x.n-x.k||'—'}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${JS.n}</td><td class="n big">${e0(JS.v)}</td><td class="n">${e0(JS.en)}</td><td class="n">${e0(JS.re)}</td><td class="n">${JS.n-JS.k||'—'}</td></tr></tbody></table></div>`,'wide')}
- ${card('À compléter',todoH?'Touche une commande pour l\'ouvrir.':'',todoH?`<div class="dtl">${todoH}</div>`:'<p class="dok">Rien à compléter, tout est rempli.</p>','wide')}
- ${rows.length?card(top==='ca'?'Ce qui rapporte le plus':'Ce qui est le plus demandé',top==='ca'?'Ventes par produit, avec la quantité commandée. Les articles au kilo comptent une fois pesés.':'Part des commandes qui contiennent ce produit.',`${totP?`<div class="seg dseg"><button data-dtop="ca" class="${top==='ca'?'on':''}">En euros</button><button data-dtop="nb" class="${top==='nb'?'on':''}">Le plus demandé</button></div>`:''}${dataBars(rows)}`):''}
- <div class="dcol">
- ${card('Plateaux et sacs à prévoir','',`<div class="dst"><div><b class="num">${nP}</b>petits / moyens</div><div><b class="num">${nG}</b>grands</div><div><b class="num">${nS}</b>en sac</div>${nQ?`<div class="q"><b class="num">${nQ}</b>à choisir</div>`:''}</div>`)}
- ${heures.length?card('Heures les plus chargées','Nombre de commandes à remettre.',dataBars(heures)):''}
- </div>
+ const prodC=rows.length?card(top==='ca'?'Ce qui rapporte le plus':'Ce qui est le plus demandé',top==='ca'?'Les 10 produits qui font le plus de ventes, en euros. Sous le nom : la quantité commandée. Les articles au kilo comptent une fois pesés.':'Les 10 produits présents dans le plus de commandes : 50 % = une commande sur deux.',`${totP?`<div class="seg dseg"><button data-dtop="ca" class="${top==='ca'?'on':''}">En euros</button><button data-dtop="nb" class="${top==='nb'?'on':''}">Le plus demandé</button></div>`:''}${dataBars(rows)}`):'';
 
- ${gros.length?card('Les plus grosses commandes','À préparer avec le plus d\'attention.',`<div class="dbig">${gros.map(o=>`<button data-open="${o.id}"><span>N°${esc(o.num)} <b>${esc(o.nom)}</b><small>${esc(jl(o.jour))}${o.heure?' · '+esc(o.heure):''}</small></span><b class="num">${eur(V(o))}</b></button>`).join('')}</div>`):''}
+ // 9. catégories
+ const cc={};CATS.forEach(c=>cc[c]={v:0,n:new Set()});
+ os.forEach(o=>(o.lignes||[]).forEach(l=>{const c=prods[l.pid]?.cat;if(!c||!cc[c])return;cc[c].n.add(o.id);const v=linePrice(l);if(v!=null)cc[c].v+=v}));
+ const catRows=CATS.filter(c=>cc[c].n.size).map(c=>({v:cc[c].n.size,n:c,s:totP?`${e0(cc[c].v)} de ventes`:'',l:Math.round(cc[c].n.size/os.length*100)+' %',tip:`${c} : dans ${pl(cc[c].n.size,'commande')} sur ${os.length}${totP?`, ${e0(cc[c].v)} de ventes`:''}`})).sort((a,b)=>b.v-a.v);
+ const catC=catRows.length?card('Par famille de produits','Part des commandes qui contiennent au moins un produit de chaque famille. Sous le nom : ce que la famille rapporte.',dataBars(catRows)):'';
 
- </div>
- <p class="sub" style="margin-top:14px">Ventes = prix complet des commandes : l'acompte en fait partie, il n'est pas retiré. La consigne n'est pas comptée, puisqu'elle se rend. Une commande pas encore pesée, ou sans plateau choisi, n'est comptée qu'une fois complète.</p>`}
+ // 10. huîtres
+ const hu=plist().filter(p=>p.cat==='Huîtres'&&inv[p.id]).map(p=>{const r=inv[p.id],n=(r.dz||0)*12+(r.pc||0);return{v:n,n:p.nom,l:frac(n/12)+' dz',tip:`${p.nom} : ${nf(n,0)} huîtres, soit ${frac(n/12)} douzaines, dans ${pl(r.ids.size,'commande')}`}}).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+ const nHu=hu.reduce((a,x)=>a+x.v,0);
+ const huC=hu.length?card('Huîtres',`<b>${frac(nHu/12)} douzaines</b> en tout (${nf(nHu,0)} huîtres) à ouvrir ou à emballer, par variété.`,dataBars(hu.slice(0,12))):'';
+
+ // 11. montant des commandes
+ const vals=ch.map(V).sort((a,b)=>a-b),med=vals.length?(vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2):0;
+ const B=[[0,50,'< 50 €'],[50,100,'50–100'],[100,150,'100–150'],[150,200,'150–200'],[200,300,'200–300'],[300,1e9,'300 € +']];
+ const montC=vals.length?card('Montant des commandes',`Combien de commandes dans chaque tranche de prix (commandes complètes seulement). Moyenne <b>${e0(ca/ch.length)}</b>, moitié des commandes en dessous de <b>${e0(med)}</b>, la plus grosse <b>${e0(vals[vals.length-1])}</b>.`,
+  colChart(B.map(([a,b,k])=>{const n=vals.filter(v=>v>=a&&v<b).length;return{k,t:n,top:n||'',parts:[{v:n,c:'c-acc'}],tip:`${k} : ${pl(n,'commande')}`}}))):'';
+
+ // 12. articles par commande
+ const nl=o=>(o.lignes||[]).length,AB=[[1,1,'1'],[2,2,'2'],[3,3,'3'],[4,4,'4'],[5,5,'5'],[6,7,'6–7'],[8,99,'8 +']];
+ const artC=card('Produits par commande',`Combien de produits différents dans chaque commande. En moyenne <b>${nf(sum(os,nl)/os.length,1)}</b> produits.`,
+  colChart(AB.map(([a,b,k])=>{const n=os.filter(o=>nl(o)>=a&&nl(o)<=b).length;return{k,t:n,top:n||'',parts:[{v:n,c:'c-acc'}],tip:`${k} produit${b>1?'s':''} : ${pl(n,'commande')}`}})));
+
+ // 13. pesée
+ const LK=[];os.forEach(o=>(o.lignes||[]).forEach(l=>{if(auKg(l))LK.push(l)}));const lp=LK.filter(l=>+l.poids).length;
+ const oKg=os.filter(o=>(o.lignes||[]).some(auKg)),oKgOk=oKg.filter(o=>(o.lignes||[]).filter(auKg).every(l=>+l.poids)).length;
+ const peseC=LK.length?card('Pesée','Les articles vendus au kilo doivent être pesés pour avoir leur prix. Quand tout est pesé, les ventes sont complètes.',
+  stackBar([{v:lp,l:'Articles pesés',c:'c-paye'},{v:LK.length-lp,l:'À peser',c:'c-rien'}],LK.length)
+  +`<div class="dst" style="margin-top:14px">${big(oKgOk+' / '+oKg.length,'commandes entièrement pesées')}${big(nf(sum(LK.filter(l=>+l.poids),l=>+l.poids)/1000,1)+' kg','déjà pesés')}</div>`):'';
+
+ // 14. clients
+ const ck=o=>String(o.tel||'').replace(/\D/g,'').slice(-9)||maj(o.nom).trim(),CL={};orders.forEach(o=>{const k=ck(o);if(k)(CL[k]=CL[k]||[]).push(o)});
+ const osK=new Set(os.map(ck)),multi=Object.values(CL).filter(a=>a.length>1&&a.some(o=>osK.has(ck(o)))).sort((a,b)=>b.length-a.length);
+ const sansTel=os.filter(o=>!String(o.tel||'').trim()).length;
+ const cliC=card('Clients',`Un client = un même numéro de téléphone (ou le même nom sans numéro).`,
+  `<div class="dst">${big(osK.size,'clients différents')}${big(multi.length,'avec plusieurs commandes')}${big(sansTel,'sans téléphone')}</div>`
+  +(multi.length?`<div class="mini" style="margin-top:12px">${multi.slice(0,10).map(a=>`<button class="${a[0].statut}" data-open="${a[0].id}" data-tip="${esc(a.map(o=>'N°'+o.num+' '+jl(o.jour)).join(' · '))}"><i></i>${esc(a[0].nom)} · ${a.length} commandes</button>`).join('')}</div>`:''));
+
+ // 15. consignes
+ const cons=os.filter(consOn),consR=cons.filter(o=>o.statut==='retire');
+ const consC=cons.length?card('Consignes','Plateaux prêtés contre une consigne : à rendre par le client, puis à lui rembourser.',
+  `<div class="dst">${big(cons.length,'plateaux consignés')}${big(e0(sum(cons,o=>+o.consigneMontant||0)),'de consignes en tout')}${big(consR.length,'déjà partis chez le client')}</div>`):'';
+
+ // 16. plus grosses commandes
+ const gros=ch.slice().sort((a,b)=>V(b)-V(a)).slice(0,6);
+ const grosC=gros.length?card('Les plus grosses commandes','Les commandes complètes au plus gros montant. À préparer avec le plus d\'attention.',`<div class="dbig">${gros.map(o=>`<button data-open="${o.id}"><span>N°${esc(o.num)} <b>${esc(o.nom)}</b><small>${esc(jl(o.jour))}${o.heure?' · '+esc(o.heure):''}</small></span><b class="num">${eur(V(o))}</b></button>`).join('')}</div>`):'';
+
+ // 17. lexique
+ const lex=card('Comment lire ces chiffres','',`<dl class="dlex">
+  <dt>Ventes</dt><dd>Le prix complet des commandes (produits + plateau). L'acompte en fait partie, il n'est pas retiré. C'est ce que tu factures, pas le bénéfice : le prix d'achat de la marchandise n'est pas dans l'outil.</dd>
+  <dt>Commande complète</dt><dd>Tous ses articles au kilo sont pesés et le plateau est choisi. Seules ces commandes comptent dans les ventes, pour n'avoir que des vrais chiffres.</dd>
+  <dt>Déjà encaissé</dt><dd>Les acomptes reçus, plus le total des commandes marquées payées.</dd>
+  <dt>Reste à encaisser</dt><dd>Ce qu'il reste à payer sur les commandes complètes, acompte déduit.</dd>
+  <dt>Consigne</dt><dd>Pas comptée dans les ventes, puisqu'elle se rend.</dd>
+  <dt>Les graphiques</dt><dd>Passe la souris ou touche une barre pour voir le détail. Les jours en haut changent tout, sauf « Ventes par jour » qui montre toujours toutes les fêtes.</dd></dl>`,'wide');
+
+ return `${chips}${K}<div class="dgrid">${avance}${aFaireC}${ventesC}${heureC}${platC}${payC}${prodC}${catC}${huC}${montC}${artC}${peseC}${cliC}${consC}${grosC}${lex}</div>`}
 
 /* vue imprimer */
 function vPrint(){const os=printOrders();
@@ -1038,6 +1145,11 @@ function importCat(replace){const bt=writeBatch(fs);let n=0;
  bt.commit().then(()=>toast(`${n} produits importés`),fail)}
 
 /* événements */
+const tipE=document.createElement('div');tipE.id='dtip';tipE.setAttribute('role','tooltip');document.body.append(tipE);
+function showTip(e){const t=e.target.closest?.('[data-tip]');if(!t||!t.dataset.tip){tipE.classList.remove('on');return}
+ tipE.textContent=t.dataset.tip;tipE.classList.add('on');const r=t.getBoundingClientRect(),w=tipE.offsetWidth,h=tipE.offsetHeight;
+ tipE.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px';tipE.style.top=(r.top-h-8<8?r.bottom+8:r.top-h-8)+'px'}
+document.addEventListener('mouseover',showTip);document.addEventListener('touchstart',showTip,{passive:true});addEventListener('scroll',()=>tipE.classList.remove('on'),{passive:true});
 function stMenu(btn){const o=orders.find(x=>x.id===btn.dataset.stmenu);if(!o)return;closeSt();
  const m=document.createElement('div');m.id='stpop';m.className='stpop';m.setAttribute('role','menu');
  m.innerHTML=`<div class="sth">N° ${esc(o.num||'?')} · ${isSac(o)?'Sac':'Plateau'}</div>`+stList(o).map(s=>`<button type="button" role="menuitem" class="s-${s} ${o.statut===s?'on':''}" data-setst="${s}" data-oid="${o.id}"><i></i>${ST[s]}${o.statut===s?ic('check'):''}</button>`).join('');
