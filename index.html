@@ -426,6 +426,7 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .prow .pw[hidden]{display:none}
 @media(min-width:701px){.prow{grid-template-columns:84px minmax(0,1.7fr) auto minmax(0,1.2fr) 36px}}
 @media(max-width:700px){.prow{grid-template-areas:"n n x" "u p p" "k k k"}}
+.tscroll{overflow-x:auto;margin:0 -4px}.dj{min-width:560px}.dj tr.on td{background:var(--accbg)}.dj tr.tot td{font-weight:700;border-top:2px solid var(--line)}.dj td.big{font-weight:700;font-size:16px}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -763,7 +764,7 @@ function invText(dv){const {os,inv}=inventory(dv);let t=`Le Pêcheur de l'Océan
 const pl=(n,m)=>`${n} ${m}${n>1?'s':''}`;
 const e0=n=>nf(Math.round(n),0)+' €';
 // montant d'une commande hors consigne (elle se rend) ; null si un prix manque
-const vente=(o,t=totals(o))=>t.n&&!t.miss?t.t+t.plat:null;
+const vente=(o,t=totals(o))=>t.ok?t.t+t.plat:null; // prix complet seulement : tout pesé, plateau choisi
 function dataBars(rows){const max=Math.max(...rows.map(x=>x.v),0)||1;
  return rows.map(x=>`<div class="dr" title="${esc(x.tip||'')}"><span class="dn">${esc(x.n)}${x.s?`<small>${esc(x.s)}</small>`:''}</span><span class="dt"><i style="width:${Math.max(0,x.v/max*100).toFixed(1)}%"></i></span><b class="dv num">${esc(x.l)}</b></div>`).join('')}
 // poids réels relevés à la pesée, toutes commandes confondues
@@ -776,11 +777,14 @@ function vData(){
  const os=orders.filter(o=>dataDay==='all'||o.jour===dataDay),chips=dayChips(dataDay,'dtday',true);
  if(!os.length)return `${chips}<div class="empty"><b>Pas encore de données</b>Les chiffres apparaîtront dès la première commande.</div>`;
  const T=new Map(os.map(o=>[o,totals(o)])),V=o=>vente(o,T.get(o)),sum=(a,f)=>a.reduce((x,o)=>x+f(o),0);
- const ch=os.filter(o=>V(o)!=null),ca=sum(ch,V),sur=ch.filter(o=>T.get(o).ok),caSur=sum(sur,V),ap=ch.length>sur.length?'≈ ':'',sans=os.length-ch.length;
+ const ch=os.filter(o=>V(o)!=null),ca=sum(ch,V),sans=os.length-ch.length;
  const enc=sum(os,o=>{const t=T.get(o);return t.paid&&V(o)!=null?V(o)+t.cons:t.ac});
- const nonP=os.filter(o=>!o.paye),duOk=nonP.filter(o=>V(o)!=null),du=sum(duOk,o=>Math.max(0,T.get(o).reste)),duAp=duOk.some(o=>!T.get(o).ok)?'≈ ':'';
+ const nonP=os.filter(o=>!o.paye),duOk=nonP.filter(o=>V(o)!=null),du=sum(duOk,o=>Math.max(0,T.get(o).reste));
+ // ventes jour par jour et total, sur toutes les fêtes
+ const JT=JOURS.map(j=>{const a=orders.filter(o=>o.jour===j.v),tt=new Map(a.map(o=>[o,totals(o)])),k=a.filter(o=>tt.get(o).ok),en=a.reduce((x,o)=>{const t=tt.get(o);return x+(t.paid&&t.ok?t.t+t.plat+t.cons:t.ac)},0);return{j,n:a.length,k:k.length,v:k.reduce((x,o)=>x+tt.get(o).t+tt.get(o).plat,0),en,re:k.filter(o=>!o.paye).reduce((x,o)=>x+Math.max(0,tt.get(o).reste),0)}}).filter(x=>x.n);
+ const JS=JT.reduce((a,x)=>({n:a.n+x.n,k:a.k+x.k,v:a.v+x.v,en:a.en+x.en,re:a.re+x.re}),{n:0,k:0,v:0,en:0,re:0});
  const kpi=(v,l,x)=>`<div class="kpi"><b class="num">${v}</b><span>${l}</span><small>${x}</small></div>`;
- const manqueTxt=sans?`${pl(sans,'commande')} sans montant`:'toutes les commandes';
+ const manqueTxt=sans?`${pl(ch.length,'commande')} comptée${ch.length>1?'s':''} · ${sans} pas encore`:`${pl(ch.length,'commande')}, toutes comptées`;
  // à compléter
  const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Sorties de la balance, mais total du ticket pas noté',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
   ['Plateau pas choisi',o=>o.statut!=='retire'&&!platSet(o)],['Sans heure de retrait',o=>o.statut!=='retire'&&!o.heure],['Sans téléphone',o=>o.statut!=='retire'&&!String(o.tel||'').trim()],['Sans aucun produit',o=>!(o.lignes||[]).length]]
@@ -805,19 +809,20 @@ function vData(){
  const gros=ch.slice().sort((a,b)=>V(b)-V(a)).slice(0,5),P=pesees();
  const card=(t,sub,h,c='')=>`<section class="panel dcard ${c}"><h3>${t}</h3>${sub?`<p>${sub}</p>`:''}${h}</section>`;
  return `${chips}
- <div class="kpis kd">${kpi(ch.length?ap+e0(ca):'—','de ventes prévues',ch.length?(ap?`dont ${e0(caSur)} sûrs · `:'')+manqueTxt:'mets les prix dans Produits')}${kpi(ch.length?ap+e0(ca/ch.length):'—','par commande en moyenne',pl(os.length,'commande')+' en tout')}${kpi(e0(enc),'déjà encaissés','acomptes et commandes payées')}${kpi(duOk.length?duAp+e0(du):nonP.length?'—':'0 €','à encaisser',nonP.length>duOk.length?`${pl(nonP.length-duOk.length,'commande')} sans montant en plus`:pl(nonP.length,'commande')+' à payer')}</div>
+ <div class="kpis kd">${kpi(ch.length?e0(ca):'—',dataDay==='all'?'de ventes au total':'de ventes ce jour',ch.length?manqueTxt:'mets les prix dans Produits')}${kpi(e0(enc),'déjà encaissés','acomptes et commandes payées')}${kpi(duOk.length?e0(du):'0 €','reste à encaisser',`sur les ${pl(duOk.length,'commande')} comptée${duOk.length>1?'s':''} pas encore payée${duOk.length>1?'s':''}`)}${kpi(ch.length?e0(ca/ch.length):'—','par commande en moyenne',pl(os.length,'commande')+' en tout')}</div>
  <div class="dgrid">
+ ${card('Ventes par jour','Le prix complet des commandes, acomptes compris. Une commande compte dès que tout est pesé et le plateau choisi.',`<div class="tscroll"><table class="tbl dj"><thead><tr><th>Jour</th><th class="n">Commandes</th><th class="n">Ventes</th><th class="n">Encaissé</th><th class="n">Reste</th><th class="n">Pas encore comptées</th></tr></thead><tbody>${JT.map(x=>`<tr class="${x.j.v===dataDay?'on':''}"><td>${x.j.d} ${x.j.n}</td><td class="n">${x.n}</td><td class="n big">${x.k?e0(x.v):'—'}</td><td class="n">${e0(x.en)}</td><td class="n">${e0(x.re)}</td><td class="n">${x.n-x.k||'—'}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${JS.n}</td><td class="n big">${e0(JS.v)}</td><td class="n">${e0(JS.en)}</td><td class="n">${e0(JS.re)}</td><td class="n">${JS.n-JS.k||'—'}</td></tr></tbody></table></div>`,'wide')}
  ${card('À compléter',todoH?'Touche une commande pour l\'ouvrir.':'',todoH?`<div class="dtl">${todoH}</div>`:'<p class="dok">Rien à compléter, tout est rempli.</p>','wide')}
  ${rows.length?card(top==='ca'?'Ce qui rapporte le plus':'Ce qui est le plus demandé',top==='ca'?'Ventes par produit, avec la quantité commandée. Les articles au kilo comptent une fois pesés.':'Part des commandes qui contiennent ce produit.',`${totP?`<div class="seg dseg"><button data-dtop="ca" class="${top==='ca'?'on':''}">En euros</button><button data-dtop="nb" class="${top==='nb'?'on':''}">Le plus demandé</button></div>`:''}${dataBars(rows)}`):''}
  <div class="dcol">
  ${card('Plateaux et sacs à prévoir','',`<div class="dst"><div><b class="num">${nP}</b>petits / moyens</div><div><b class="num">${nG}</b>grands</div><div><b class="num">${nS}</b>en sac</div>${nQ?`<div class="q"><b class="num">${nQ}</b>à choisir</div>`:''}</div>`)}
  ${heures.length?card('Heures les plus chargées','Nombre de commandes à remettre.',dataBars(heures)):''}
  </div>
- ${dataDay==='all'&&jours.length>1?card('Jour par jour','',`<table class="tbl"><thead><tr><th>Jour</th><th class="n">Commandes</th><th class="n">Ventes</th><th class="n">Prêtes</th></tr></thead><tbody>${jours.map(({j,a})=>{const k=a.filter(o=>V(o)!=null),x=k.length<a.length||k.some(o=>!T.get(o).ok);return `<tr><td>${j.d} ${j.n}</td><td class="n">${a.length}</td><td class="n">${k.length?(x?'≈ ':'')+e0(sum(k,V)):'—'}</td><td class="n">${a.filter(auCamion).length}/${a.length}</td></tr>`}).join('')}</tbody></table>`):''}
- ${gros.length?card('Les plus grosses commandes','À préparer avec le plus d\'attention.',`<div class="dbig">${gros.map(o=>`<button data-open="${o.id}"><span>N°${esc(o.num)} <b>${esc(o.nom)}</b><small>${esc(jl(o.jour))}${o.heure?' · '+esc(o.heure):''}</small></span><b class="num">${T.get(o).ok?'':'≈ '}${eur(V(o))}</b></button>`).join('')}</div>`):''}
+
+ ${gros.length?card('Les plus grosses commandes','À préparer avec le plus d\'attention.',`<div class="dbig">${gros.map(o=>`<button data-open="${o.id}"><span>N°${esc(o.num)} <b>${esc(o.nom)}</b><small>${esc(jl(o.jour))}${o.heure?' · '+esc(o.heure):''}</small></span><b class="num">${eur(V(o))}</b></button>`).join('')}</div>`):''}
 
  </div>
- <p class="sub" style="margin-top:14px">La consigne n'est pas comptée dans les ventes, puisqu'elle se rend. Les commandes avec des articles pas encore pesés ne sont pas comptées dans les ventes. « ≈ » : plateau pas encore choisi.</p>`}
+ <p class="sub" style="margin-top:14px">Ventes = prix complet des commandes : l'acompte en fait partie, il n'est pas retiré. La consigne n'est pas comptée, puisqu'elle se rend. Une commande pas encore pesée, ou sans plateau choisi, n'est comptée qu'une fois complète.</p>`}
 
 /* vue imprimer */
 function vPrint(){const os=printOrders();
