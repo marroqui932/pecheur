@@ -396,6 +396,16 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .phtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}.phtop .sync{margin:0}.lom{font-size:14px}
 .ph>div:first-child{flex:1}
 @media(min-width:1000px){.phtop{display:none}}
+/* choix du statut sur la ligne */
+.stbtn{border:0;background:color-mix(in srgb,var(--c) 14%,transparent);padding:6px 8px 6px 10px;border-radius:980px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;min-height:32px}
+.stbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
+.stbtn:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}.stbtn[aria-expanded]{box-shadow:0 0 0 2px var(--c)}
+.stpop{position:fixed;z-index:80;min-width:210px;padding:6px;border-radius:14px;background:var(--card);box-shadow:0 12px 40px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.08)}
+.stpop .sth{padding:6px 10px 6px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.stpop button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:500;text-align:left;cursor:pointer}
+.stpop button i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.stpop button svg{margin-left:auto;width:18px;height:18px;color:var(--acc)}
+.stpop button:hover,.stpop button:focus-visible{background:var(--fill);outline:0}.stpop button.on{font-weight:700}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -521,6 +531,7 @@ const ST={attente:'À préparer',froid:'Chambre froide',prepare:'Prêt',retire:'
 const SUIV={attente:'froid',froid:'prepare',prepare:'retire',retire:'prepare'}; // après « Retiré », le bouton annule le retrait
 // un sac n'a pas d'étape chambre froide : à préparer, prêt, retiré
 const SUIV_SAC={attente:'prepare',froid:'prepare',prepare:'retire',retire:'prepare'};
+const stList=o=>Object.keys(ST).filter(s=>!(o.mode==='EMBALLAGE'&&s==='froid'&&o.statut!=='froid'));
 const nextSt=o=>(o.mode==='EMBALLAGE'?SUIV_SAC:SUIV)[o.statut];
 const auCamion=o=>o.statut==='retire'||o.statut==='prepare'; // prête à remettre au client // plus rien à préparer
 const PLAT={P:3,G:5}; // prix facturé du plateau : petit ou moyen (même prix), grand
@@ -676,7 +687,7 @@ function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
  <span class="c-ct">${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${contentQ(o)||'<i>Contenu vide</i>'}</span>
  <span class="c-ac n">${t.ac?eur(t.ac):'—'}</span><span class="c-re n">${re}</span>
- <span class="c-st"><span class="etp s-${o.statut}"><i></i>${ST[o.statut]}</span></span>
+ <span class="c-st">${canWrite?`<button type="button" class="etp s-${o.statut} stbtn" data-stmenu="${o.id}" aria-haspopup="menu" title="Changer le statut"><i></i>${ST[o.statut]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:`<span class="etp s-${o.statut}"><i></i>${ST[o.statut]}</span>`}</span>
  <span class="c-act">${canWrite?`<button class="btn sm ${o.statut==='retire'?'out':'tint'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':ic('arrow')+nxt}</button>`:''}</span></div>`}
 function card(o){const t=totals(o);
  const money=t.paid?'<span class="pill paid">Payé</span>':t.n&&!t.miss?`<span>Reste <b class="num">${eur(t.reste)}</b></span>`:'';
@@ -915,7 +926,7 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  ${consOn(o)?`<div><label for="f_cm">Montant de la consigne (€)</label><input id="f_cm" data-k="consigneMontant" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(o.consigneMontant)}" ${ro}></div>`:''}
  <div class="sumbox" id="sumbox"></div></div>
  <div class="sec"><label for="f_n">Remarque</label><textarea id="f_n" data-k="notes" rows="2" ${ro} placeholder="Ex. homard 1 kg, huîtres ouvertes, rapporte son plateau inox…">${esc(o.notes)}</textarea></div>
- <div class="sec"><span class="lbl">Statut</span><div class="seg segw">${Object.keys(ST).filter(s=>!(isSac(o)&&s==='froid'&&o.statut!=='froid')).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
+ <div class="sec"><span class="lbl">Statut</span><div class="seg segw">${Object.keys(ST).filter(s=>stList({...o,mode:isSac(o)?'EMBALLAGE':o.mode}).includes(s)).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
  ${o.tel||o.id?`<div class="row">${o.tel?`<a class="btn out sm" href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a><a class="btn out sm" href="sms:${esc(o.tel.replace(/\s/g,''))}?&body=${encodeURIComponent(`Bonjour ${o.nom}, votre commande est prête au Pêcheur de l'Océan. À tout à l'heure !`)}">${ic('msg')}SMS « commande prête »</a>`:''}<button type="button" class="btn out sm" data-print1>${ic('print')}Imprimer le ticket</button>${o.id&&canWrite?`<button type="button" class="btn danger sm" data-delo style="margin-left:auto">${ic('trash')}Supprimer</button>`:''}</div>`:''}`;
  b.scrollTop=sc;refreshNum();$('#dSave').style.display=canWrite?'':'none';refreshSums()}
 function refreshNum(){const o=edit,n=String(o.num??'').trim();$('#dTitle').textContent=o.id?`Commande n° ${n}`:'Nouvelle commande';
@@ -980,7 +991,17 @@ function importCat(replace){const bt=writeBatch(fs);let n=0;
  bt.commit().then(()=>toast(`${n} produits importés`),fail)}
 
 /* événements */
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
+function stMenu(btn){const o=orders.find(x=>x.id===btn.dataset.stmenu);if(!o)return;closeSt();
+ const m=document.createElement('div');m.id='stpop';m.className='stpop';m.setAttribute('role','menu');
+ m.innerHTML=`<div class="sth">N° ${esc(o.num||'?')} · ${isSac(o)?'Sac':'Plateau'}</div>`+stList(o).map(s=>`<button type="button" role="menuitem" class="s-${s} ${o.statut===s?'on':''}" data-setst="${s}" data-oid="${o.id}"><i></i>${ST[s]}${o.statut===s?ic('check'):''}</button>`).join('');
+ document.body.append(m);const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+ let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
+ m.style.left=x+'px';m.style.top=y+'px';btn.setAttribute('aria-expanded','true');m.querySelector('.on,button')?.focus({preventScroll:true})}
+function closeSt(){document.getElementById('stpop')?.remove();document.querySelectorAll('[data-stmenu][aria-expanded]').forEach(b=>b.removeAttribute('aria-expanded'))}
+addEventListener('scroll',closeSt,{passive:true});addEventListener('resize',closeSt);
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!e.target.closest('#stpop,[data-stmenu]'))closeSt();if(!b)return;const d=b.dataset;
+ if(d.stmenu){e.stopPropagation();document.getElementById('stpop')&&b.getAttribute('aria-expanded')?closeSt():stMenu(b);return}
+ if(d.setst){const o=orders.find(x=>x.id===d.oid);closeSt();if(o&&o.statut!==d.setst){setStatus(o.id,d.setst);toast(`N° ${o.num||'?'} : ${ST[d.setst]}`)}return}
  if(d.next){const o=orders.find(x=>x.id===d.next);if(o)setStatus(o.id,nextSt(o));return}
  if(d.open&&!e.target.closest('button:not([data-open]),a')){openForm(orders.find(o=>o.id===d.open));return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
@@ -1029,6 +1050,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(edit&&t.dataset.k==='num'){refreshNum();return}
  const row=t.closest('.prow');if(row&&t.dataset.f)saveProd(row)});
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.getElementById('stpop')){closeSt();return}
  if(e.key==='Enter'&&(e.target.id==='f_poi'||e.target.closest?.('.poiadd input'))){e.preventDefault();e.target.id==='f_poi'?e.target.blur():e.target.closest('.poiadd').querySelector('[data-addpoi]').click();return}
  if(e.key==='Enter'&&e.target.dataset?.pz!=null){e.preventDefault();const a=$$('[data-pz]'),n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}
  if(e.key==='Enter'&&e.target.dataset?.f==='plu'){e.preventDefault();const l=()=>$$('[data-f=plu]'),i=l().indexOf(e.target)+1;if(!l()[i]){e.target.blur();return}
