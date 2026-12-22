@@ -519,7 +519,10 @@ const STEP={dz:.25,pc:1,g:50},DEF={dz:1,pc:1,g:250};
 // parcours d'une commande : pesée puis chambre froide, plateau fait puis camion, enfin remise au client
 const ST={attente:'À préparer',froid:'Chambre froide',prepare:'Camion',retire:'Retiré'};
 const SUIV={attente:'froid',froid:'prepare',prepare:'retire',retire:'prepare'}; // après « Retiré », le bouton annule le retrait
-const auCamion=o=>o.statut==='prepare'||o.statut==='retire'; // plus rien à préparer
+// un sac ne va pas au camion : il reste en chambre froide jusqu'au retrait
+const SUIV_SAC={attente:'froid',froid:'retire',prepare:'retire',retire:'froid'};
+const nextSt=o=>(o.mode==='EMBALLAGE'?SUIV_SAC:SUIV)[o.statut];
+const auCamion=o=>o.statut==='retire'||o.statut==='prepare'||(o.mode==='EMBALLAGE'&&o.statut==='froid'); // prête à remettre au client // plus rien à préparer
 const PLAT={P:3,G:5}; // prix facturé du plateau : petit ou moyen (même prix), grand
 const MODES={PLATEAU:'Plateau',EMBALLAGE:'Sac'};
 const OLD_IDS=['fdc3','fdc2','spe3','plates','crevr','bouquet','crevg','lang','tourteau','araignee','homard','bulots','bigor','palou','amandes','oursins','saumon','mayo','citron','pain'];
@@ -667,7 +670,7 @@ function orderTable(list,all){const parH=tri==='heure';list=trier(list,all);
 const typeTag=o=>isSac(o)?'<span class="mt sac">SAC</span>':!platSet(o)?'<span class="mt oub">PLATEAU ?</span>':platTxt(o)?'<span class="mt pla">PLATEAU</span>':'<span class="mt sp">SANS PLATEAU</span>';
 function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  const re=t.paid?'<span class="pill paid">Payé</span>':known?`<span class="mo">Reste </span><b>${t.est?'≈ ':''}${eur(t.reste)}</b>`:t.ac?`<span class="mo">Acompte ${eur(t.ac)}</span><span class="dko" style="color:var(--mute)">—</span>`:'<span style="color:var(--mute)">—</span>';
- const nxt=ST[SUIV[o.statut]];
+ const nxt=ST[nextSt(o)];
  return `<div class="orow ${o.statut}" data-open="${o.id}"><span class="c-no"><span class="nn"><small>N°</small>${esc(o.num||'?')}</span>${typeTag(o)}</span><span class="c-h">${esc(o.heure||'--:--')}${jour?`<small>${esc(J(o.jour).n)}</small>`:''}</span>
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
  <span class="c-ct">${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${contentQ(o)||'<i>Contenu vide</i>'}</span>
@@ -676,7 +679,7 @@ function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  <span class="c-act">${canWrite?`<button class="btn sm ${o.statut==='retire'?'out':'tint'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':ic('arrow')+nxt}</button>`:''}</span></div>`}
 function card(o){const t=totals(o);
  const money=t.paid?'<span class="pill paid">Payé</span>':t.n&&!t.miss?`<span>Reste <b class="num">${eur(t.reste)}</b></span>`:'';
- const nxt=ST[SUIV[o.statut]];
+ const nxt=ST[nextSt(o)];
  return `<article class="tk ${o.statut}" data-open="${o.id}">
  <div class="bd"><div class="r1"><span class="no">N° ${esc(o.num||'?')}</span><span class="time num">${esc(o.heure||'--:--')}</span><span class="sp"></span><span class="pill md ${o.mode==='EMBALLAGE'?'EMBALLAGE':'PLATEAU'}">${MODES[o.mode]||'Plateau'}</span><span class="pill st ${o.statut}">${ST[o.statut]}</span></div>
  <h3>${esc(o.nom||'Sans nom')}</h3>
@@ -911,7 +914,7 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  ${consOn(o)?`<div><label for="f_cm">Montant de la consigne (€)</label><input id="f_cm" data-k="consigneMontant" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(o.consigneMontant)}" ${ro}></div>`:''}
  <div class="sumbox" id="sumbox"></div></div>
  <div class="sec"><label for="f_n">Remarque</label><textarea id="f_n" data-k="notes" rows="2" ${ro} placeholder="Ex. homard 1 kg, huîtres ouvertes, rapporte son plateau inox…">${esc(o.notes)}</textarea></div>
- <div class="sec"><span class="lbl">Statut</span><div class="seg segw">${Object.keys(ST).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
+ <div class="sec"><span class="lbl">Statut</span><div class="seg segw">${Object.keys(ST).filter(s=>!(isSac(o)&&s==='prepare'&&o.statut!=='prepare')).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
  ${o.tel||o.id?`<div class="row">${o.tel?`<a class="btn out sm" href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a><a class="btn out sm" href="sms:${esc(o.tel.replace(/\s/g,''))}?&body=${encodeURIComponent(`Bonjour ${o.nom}, votre commande est prête au Pêcheur de l'Océan. À tout à l'heure !`)}">${ic('msg')}SMS « commande prête »</a>`:''}<button type="button" class="btn out sm" data-print1>${ic('print')}Imprimer le ticket</button>${o.id&&canWrite?`<button type="button" class="btn danger sm" data-delo style="margin-left:auto">${ic('trash')}Supprimer</button>`:''}</div>`:''}`;
  b.scrollTop=sc;refreshNum();$('#dSave').style.display=canWrite?'':'none';refreshSums()}
 function refreshNum(){const o=edit,n=String(o.num??'').trim();$('#dTitle').textContent=o.id?`Commande n° ${n}`:'Nouvelle commande';
@@ -977,7 +980,7 @@ function importCat(replace){const bt=writeBatch(fs);let n=0;
 
 /* événements */
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
- if(d.next){const o=orders.find(x=>x.id===d.next);if(o)setStatus(o.id,SUIV[o.statut]);return}
+ if(d.next){const o=orders.find(x=>x.id===d.next);if(o)setStatus(o.id,nextSt(o));return}
  if(d.open&&!e.target.closest('button:not([data-open]),a')){openForm(orders.find(o=>o.id===d.open));return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
