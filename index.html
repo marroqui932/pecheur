@@ -423,6 +423,9 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .vl.big{border-top:.5px solid var(--line);margin-top:6px;padding-top:10px}.vl.big span{color:var(--ink);font-weight:600}.vl.big b{font-size:22px;font-weight:800}.vl.ok b{color:var(--ok)}
 .vact{margin:0}
 @media(max-width:520px){.vgrid{grid-template-columns:1fr}.vno{font-size:40px}}
+.prow .pw[hidden]{display:none}
+@media(min-width:701px){.prow{grid-template-columns:84px minmax(0,1.7fr) auto minmax(0,1.2fr) 36px}}
+@media(max-width:700px){.prow{grid-template-areas:"n n x" "u p p" "k k k"}}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -604,20 +607,21 @@ const calib=p=>{const t=p?.nom||'',m=/(\d{1,3})\s*\/\s*(\d{1,3})/.exec(t),u=/\bU
 // poids d'une pièce : celui du calibre, sinon celui noté dans Produits
 const pdsPc=p=>calib(p)?Math.round(10000/calib(p))/10:+p?.poidsPc||0;
 const W=l=>pdsPc(prods[l.pid]);
-function grams(l){const q=+l.qte||0;if(l.unite==='g')return q;const w=W(l);return w?q*(l.unite==='dz'?12:1)*w:null}
-function pieces(l){const q=+l.qte||0;if(l.unite==='pc')return q;if(l.unite==='dz')return q*12;const w=W(l);return w?q/w:null}
+// pas d'estimation de poids pour l'instant : seul ce qui est commandé en grammes compte en grammes
+function grams(l){const q=+l.qte||0;return l.unite==='g'?q:null}
+function pieces(l){const q=+l.qte||0;if(l.unite==='pc')return q;if(l.unite==='dz')return q*12;return null}
 const auKg=l=>(prods[l.pid]?.prixPar||'')==='kg'; // article vendu au kilo : à peser
 const kg3=g=>nf(g/1000,3)+' kg';
 function linePrice(l){const p=prods[l.pid];const pr=p&&+p.prix;if(!pr)return null;
- if(p.prixPar==='kg'){const g=+l.poids||grams(l);return g==null?null:g/1000*pr}
+ if(p.prixPar==='kg'){const g=+l.poids;return g?g/1000*pr:null} // prix au kilo : seulement avec le poids exact pesé
  const pc=pieces(l);return pc==null?null:p.prixPar==='dz'?pc/12*pr:pc*pr}
 // commande simplement emballée dans un sac : ni plateau facturé, ni consigne
 const isSac=o=>o.mode==='EMBALLAGE',consOn=o=>!!o.consigne&&!isSac(o);
 const platSet=o=>isSac(o)||o.platP!=null||o.platG!=null; // false : taille pas encore choisie
 const platEur=o=>isSac(o)?0:(+o.platP||0)*PLAT.P+(+o.platG||0)*PLAT.G;
 const platTxt=o=>isSac(o)?'':[[+o.platP||0,'petit/moyen','petits/moyens'],[+o.platG||0,'grand','grands']].filter(x=>x[0]).map(([n,t,ts])=>n>1?`${n} ${ts} plateaux`:`1 ${t} plateau`).join(' + ');
-// prix estimé : article au kilo pas encore pesé (même commandé en grammes : on ne tombe jamais pile dessus)
-const estLine=l=>{const p=prods[l.pid];if(!p||!+p.prix)return false;return auKg(l)?!+l.poids:l.unite==='g'};
+// plus de prix estimé : un article au kilo n'a de prix qu'une fois pesé
+const estLine=l=>false;
 function totals(o){let t=0,miss=0;const ls=o.lignes||[];ls.forEach(l=>{const v=linePrice(l);v==null?miss++:t+=v});
  const fin=+String(o.prixFinal??'').replace(',','.')||0;if(fin){t=fin;miss=0}const n=ls.length||(fin?1:0),pest=!fin&&ls.some(estLine),pok=!!n&&!miss&&!pest,ps=platSet(o),est=pest||!ps,ok=pok&&ps;
  const cons=consOn(o)?(+o.consigneMontant||0):0,ac=+o.acompte||0,plat=platEur(o);return{t,miss,plat,fin,est,pest,pok,ps,ok,n,cons,ac,paid:!!o.paye,reste:o.paye?0:t+plat+cons-ac}}
@@ -734,11 +738,11 @@ function vPlanning(){
 function inventory(dv){const os=orders.filter(o=>dv==='all'||o.jour===dv),inv={};
  os.forEach(o=>(o.lignes||[]).forEach(l=>{const r=inv[l.pid]=inv[l.pid]||{dz:0,pc:0,g:0,ids:new Set(),nom:l.nom};r[l.unite]=(r[l.unite]||0)+(+l.qte||0);r.ids.add(o.id)}));return{os,inv}}
 // vendu au kilo, commandé à la pièce, poids d'une pièce connu : tout en kilos (les huîtres restent en douzaines)
-const invKg=(r,pid)=>{const p=prods[pid],w=pdsPc(p),n=(r.pc||0)+(r.dz||0)*12;return p&&p.cat!=='Huîtres'&&p.prixPar==='kg'&&w&&n?{n,w,g:(r.g||0)+n*w}:null};
+const invKg=()=>null; // pas de conversion en kilos estimés pour l'instant
 function invMain(r,pid){const k=invKg(r,pid);if(k)return '≈ '+kgs(k.g);const p=[];const oy=r.dz||(pid&&prods[pid]?.cat==='Huîtres');if(oy&&(r.dz||r.pc)){const n=Math.round((r.dz||0)*12+(r.pc||0)),w=Math.floor(n/12),m=n%12;p.push(w?w+' douz.'+(m?' + '+m+' pc':''):m+' pc')}else{if(r.pc)p.push(nf(r.pc,1)+' pc')}if(r.g)p.push(kgs(r.g));return p.join(' + ')||'—'}
 function invSub(r,pid){const k=invKg(r,pid);if(k)return `${nf(k.n,1)} pc × ${g1(k.w)}${r.g?' + '+kgs(r.g)+' commandés au poids':''}`;
  const w=pdsPc(prods[pid]),s=[];const oy=r.dz||prods[pid]?.cat==='Huîtres';if(oy&&(r.dz||r.pc))s.push(nf((r.dz||0)*12+(r.pc||0),0)+' huîtres au total');
- if(w&&(r.pc||r.dz))s.push('≈ '+kgs(r.g+(r.pc+r.dz*12)*w)+' au total');return s.join(' · ')}
+ return s.join(' · ')}
 function vPrep(){
  const {os,inv}=inventory(prepDay);
  const prepd=os.filter(o=>o.statut!=='attente').length,pct=os.length?Math.round(prepd/os.length*100):0;
@@ -751,7 +755,7 @@ function vPrep(){
  ${rows?`<div class="panel" style="overflow:hidden"><table class="tbl"><thead><tr><th>Produit</th><th class="n">À prévoir</th></tr></thead><tbody>${rows}</tbody></table></div>
  <div class="row" style="margin-top:14px"><button class="btn out" data-copyinv>${ic('copy')}Copier la liste pour l'envoyer</button></div>`
  :'<div class="empty"><b>Rien à prévoir pour l\'instant</b>Les quantités se calculent toutes seules à partir des commandes.</div>'}
- ${(n=>n?`<p class="sub" style="margin-top:14px">${n} produit${n>1?'s sont encore comptés':' est encore compté'} à la pièce : il manque le poids d'une pièce. <a href="#produits">Noter les poids</a></p>`:'')(aPeser(prepDay).filter(p=>!pdsPc(p)).length)}`}
+ `}
 function invText(dv){const {os,inv}=inventory(dv);let t=`Le Pêcheur de l'Océan · à prévoir pour ${jl(dv)} (${os.length} commandes)\n`;
  CATS.forEach(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]);if(!l.length)return;t+=`\n${c.toUpperCase()}\n`;l.forEach(p=>{const r=inv[p.id],s=invSub(r,p.id);t+=`• ${p.nom} : ${invMain(r,p.id)}${s?` (${s})`:''}\n`})});return t}
 
@@ -781,7 +785,7 @@ function vData(){
  const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Sorties de la balance, mais total du ticket pas noté',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
   ['Plateau pas choisi',o=>o.statut!=='retire'&&!platSet(o)],['Sans heure de retrait',o=>o.statut!=='retire'&&!o.heure],['Sans téléphone',o=>o.statut!=='retire'&&!String(o.tel||'').trim()],['Sans aucun produit',o=>!(o.lignes||[]).length]]
   .map(([l,f])=>[l,sortO(os.filter(f))]).filter(x=>x[1].length);
- const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix),sw=aPeser(dataDay).filter(p=>!pdsPc(p));
+ const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix),sw=[];
  const todoH=F.map(([l,a])=>`<div class="dtodo"><div><b>${l}</b><span class="no">${a.length}</span></div><div class="mini">${a.slice(0,8).map(o=>`<button class="${o.statut}" data-open="${o.id}"><i></i>N°${esc(o.num)} ${esc(o.nom)}</button>`).join('')}${a.length>8?`<span class="sub" style="margin:0;align-self:center">et ${a.length-8} de plus</span>`:''}</div></div>`).join('')
   +(sp.length?`<div class="dtodo"><div><b>Produits commandés sans prix</b><span class="no">${sp.length}</span></div><p class="sub" style="margin:0">${esc(sp.slice(0,8).map(id=>prods[id].nom).join(', '))}${sp.length>8?` et ${sp.length-8} de plus`:''}. <a href="#produits">Mettre les prix</a></p></div>`:'')
   +(sw.length?`<div class="dtodo"><div><b>Poids d'une pièce manquant</b><span class="no">${sw.length}</span></div><p class="sub" style="margin:0">${esc(sw.slice(0,8).map(p=>p.nom).join(', '))}${sw.length>8?` et ${sw.length-8} de plus`:''}. <a href="#produits">Noter les poids</a></p></div>`:'');
@@ -804,16 +808,16 @@ function vData(){
  <div class="kpis kd">${kpi(ch.length?ap+e0(ca):'—','de ventes prévues',ch.length?(ap?`dont ${e0(caSur)} sûrs · `:'')+manqueTxt:'mets les prix dans Produits')}${kpi(ch.length?ap+e0(ca/ch.length):'—','par commande en moyenne',pl(os.length,'commande')+' en tout')}${kpi(e0(enc),'déjà encaissés','acomptes et commandes payées')}${kpi(duOk.length?duAp+e0(du):nonP.length?'—':'0 €','à encaisser',nonP.length>duOk.length?`${pl(nonP.length-duOk.length,'commande')} sans montant en plus`:pl(nonP.length,'commande')+' à payer')}</div>
  <div class="dgrid">
  ${card('À compléter',todoH?'Touche une commande pour l\'ouvrir.':'',todoH?`<div class="dtl">${todoH}</div>`:'<p class="dok">Rien à compléter, tout est rempli.</p>','wide')}
- ${rows.length?card(top==='ca'?'Ce qui rapporte le plus':'Ce qui est le plus demandé',top==='ca'?'Ventes par produit, avec la quantité commandée. Estimation tant que ce n\'est pas pesé.':'Part des commandes qui contiennent ce produit.',`${totP?`<div class="seg dseg"><button data-dtop="ca" class="${top==='ca'?'on':''}">En euros</button><button data-dtop="nb" class="${top==='nb'?'on':''}">Le plus demandé</button></div>`:''}${dataBars(rows)}`):''}
+ ${rows.length?card(top==='ca'?'Ce qui rapporte le plus':'Ce qui est le plus demandé',top==='ca'?'Ventes par produit, avec la quantité commandée. Les articles au kilo comptent une fois pesés.':'Part des commandes qui contiennent ce produit.',`${totP?`<div class="seg dseg"><button data-dtop="ca" class="${top==='ca'?'on':''}">En euros</button><button data-dtop="nb" class="${top==='nb'?'on':''}">Le plus demandé</button></div>`:''}${dataBars(rows)}`):''}
  <div class="dcol">
  ${card('Plateaux et sacs à prévoir','',`<div class="dst"><div><b class="num">${nP}</b>petits / moyens</div><div><b class="num">${nG}</b>grands</div><div><b class="num">${nS}</b>en sac</div>${nQ?`<div class="q"><b class="num">${nQ}</b>à choisir</div>`:''}</div>`)}
  ${heures.length?card('Heures les plus chargées','Nombre de commandes à remettre.',dataBars(heures)):''}
  </div>
  ${dataDay==='all'&&jours.length>1?card('Jour par jour','',`<table class="tbl"><thead><tr><th>Jour</th><th class="n">Commandes</th><th class="n">Ventes</th><th class="n">Prêtes</th></tr></thead><tbody>${jours.map(({j,a})=>{const k=a.filter(o=>V(o)!=null),x=k.length<a.length||k.some(o=>!T.get(o).ok);return `<tr><td>${j.d} ${j.n}</td><td class="n">${a.length}</td><td class="n">${k.length?(x?'≈ ':'')+e0(sum(k,V)):'—'}</td><td class="n">${a.filter(auCamion).length}/${a.length}</td></tr>`}).join('')}</tbody></table>`):''}
  ${gros.length?card('Les plus grosses commandes','À préparer avec le plus d\'attention.',`<div class="dbig">${gros.map(o=>`<button data-open="${o.id}"><span>N°${esc(o.num)} <b>${esc(o.nom)}</b><small>${esc(jl(o.jour))}${o.heure?' · '+esc(o.heure):''}</small></span><b class="num">${T.get(o).ok?'':'≈ '}${eur(V(o))}</b></button>`).join('')}</div>`):''}
- ${P.pc.length||P.gn?card('Poids réels à la pesée','Calculé sur toutes tes pesées, tous jours confondus. En dessous de 10 pesées, la moyenne reste fragile.',`${P.pc.length?`<table class="tbl"><thead><tr><th>Produit</th><th class="n">Pesées</th><th class="n">1 pièce</th><th class="n hide">De … à …</th><th class="n">Catalogue</th></tr></thead><tbody>${P.pc.map(x=>`<tr><td>${esc(x.nom)}</td><td class="n">${x.n}</td><td class="n big">${nf(x.moy,0)} g</td><td class="n hide">${x.n>1?`${nf(x.min,0)} à ${nf(x.max,0)} g`:'—'}</td><td class="n">${pdsPc(prods[x.id])?nf(pdsPc(prods[x.id]),0)+' g':'—'}</td></tr>`).join('')}</tbody></table>`:''}${P.gn?`<p class="dfoot">Quand le client commande au poids, tu sers en moyenne <b>${Math.abs(P.ecart)<.0005?'pile le poids demandé':`${nf(Math.abs(P.ecart)*100,1)} % de ${P.ecart>0?'plus':'moins'}`}</b> (${pl(P.gn,'pesée')}).</p>`:''}`,'wide'):''}
+
  </div>
- <p class="sub" style="margin-top:14px">La consigne n'est pas comptée dans les ventes, puisqu'elle se rend. « ≈ » : il reste des articles à peser, des prix ou des plateaux à compléter.</p>`}
+ <p class="sub" style="margin-top:14px">La consigne n'est pas comptée dans les ventes, puisqu'elle se rend. Les commandes avec des articles pas encore pesés ne sont pas comptées dans les ventes. « ≈ » : plateau pas encore choisi.</p>`}
 
 /* vue imprimer */
 function vPrint(){const os=printOrders();
@@ -889,12 +893,12 @@ function vProduits(){
  const pl=plist(),hasOld=pl.some(p=>OLD_IDS.includes(p.id)),noPrice=pl.filter(p=>!(+p.prix)).length;
  if(!pl.length)return `<div class="empty"><b>Le catalogue est vide</b>J'ai repris les ${SEED.length} produits de ton ancienne application.<br><br>${canWrite?`<button class="btn pri" data-import>Importer le catalogue de la poissonnerie</button>`:''}</div>`;
  return `${hasOld&&canWrite?`<div class="note">Le catalogue contient encore les produits d'exemple. <button class="btn sm blue" data-import="replace" style="margin-left:6px">Les remplacer par le vrai catalogue (${SEED.length} produits)</button></div>`:''}
- <p class="sub">${noPrice?`${noPrice} produit(s) sans prix : les totaux des commandes ne seront calculés qu'une fois les prix renseignés. `:''}Le poids d'une pièce sert à estimer les prix et à compter la marchandise en kilos ; avec un calibre dans le nom (30/40, U10), il se remplit tout seul. Le PLU est le code de l'article sur la balance : Entrée passe au suivant, et la feuille des codes s'imprime depuis l'onglet Imprimer. Chaque modification est enregistrée dès que tu quittes le champ.</p>
+ <p class="sub">${noPrice?`${noPrice} produit(s) sans prix : les totaux des commandes ne seront calculés qu'une fois les prix renseignés. `:''}Les articles vendus au kilo prennent leur prix quand tu notes le poids pesé dans la commande. Le PLU est le code de l'article sur la balance : Entrée passe au suivant, et la feuille des codes s'imprime depuis l'onglet Imprimer. Chaque modification est enregistrée dès que tu quittes le champ.</p>
  ${[...CATS,...new Set(pl.map(p=>p.cat).filter(c=>!CATS.includes(c)))].map(c=>{const ps=pl.filter(p=>p.cat===c);return `<div class="panel pgroup"><h3>${esc(c)} <span style="color:var(--mute);font-size:13px;font-weight:600">${ps.length}</span></h3>
  ${ps.map(p=>`<div class="prow" data-pid="${p.id}"><div class="pk"><label>PLU</label><input data-f="plu" inputmode="numeric" enterkeyhint="next" maxlength="8" autocomplete="off" aria-label="PLU de ${esc(p.nom)}" value="${esc(p.plu||'')}" placeholder="—" ${canWrite?'':'disabled'}></div><div class="pn"><label>Nom</label><input data-f="nom" value="${esc(p.nom)}" ${canWrite?'':'disabled'}></div>
  <div class="pu"><label>Vendu en</label><div class="ugrp">${['dz','pc','g'].map(u=>`<button type="button" data-tu="${u}" class="${(p.unites||[]).includes(u)?'on':''}" ${canWrite?'':'disabled'} title="${ULONG[u]}">${UL[u]}</button>`).join('')}</div></div>
  <div class="pr"><label>Prix (€)</label><div class="pp"><input data-f="prix" type="number" step="0.01" min="0" inputmode="decimal" value="${+p.prix||''}" placeholder="—" ${canWrite?'':'disabled'}><select data-f="prixPar" ${canWrite?'':'disabled'}>${['kg','pc','dz'].map(u=>`<option value="${u}" ${(p.prixPar||'kg')===u?'selected':''}>/${u}</option>`).join('')}</select></div></div>
- <div class="pw"><label>1 pièce (g)</label><input data-f="poidsPc" type="number" step="any" min="0" inputmode="decimal" value="${pdsPc(p)||''}" placeholder="—" ${calib(p)?`disabled title="D'après le calibre : ${nf(calib(p),1)} au kilo"`:canWrite?'':'disabled'}></div>
+<div class="pw" hidden><label>1 pièce (g)</label><input data-f="poidsPc" type="number" step="any" min="0" inputmode="decimal" value="${pdsPc(p)||''}" placeholder="—" ${calib(p)?`disabled title="D'après le calibre : ${nf(calib(p),1)} au kilo"`:canWrite?'':'disabled'}></div>
  ${canWrite?`<button type="button" class="x" data-delp="${p.id}" aria-label="Supprimer ${esc(p.nom)}">${ic('trash')}</button>`:'<span></span>'}</div>`).join('')}
  ${canWrite&&c==='Poissons'?`<div class="poiadd"><input placeholder="Nom du poisson" list="dlpoi" autocomplete="off" aria-label="Nom du poisson"><datalist id="dlpoi">${listePoissons().map(p=>`<option value="${esc(p)}">`).join('')}</datalist><select aria-label="Type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select><button class="btn sm out" data-addpoi>+ Ajouter</button></div>`:canWrite?`<div style="padding:10px 16px"><button class="btn sm out" data-addp="${esc(c)}">+ Ajouter dans ${esc(c)}</button></div>`:''}</div>`}).join('')}`}
 
@@ -926,16 +930,16 @@ function drawView(){const o=orders.find(x=>x.id===pv);if(!o){closeForm(true);ret
  $('#dTitle').textContent='Aperçu de la commande';
  const st=canWrite?`<button type="button" class="etp s-${o.statut} stbtn" data-stmenu="${o.id}" aria-haspopup="menu"><i></i>${ST[o.statut]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:`<span class="etp s-${o.statut} stbtn"><i></i>${ST[o.statut]}</span>`;
  const plat=isSac(o)?'Emballage en sac, sans plateau':!platSet(o)?'<span class="vwarn">Taille du plateau pas choisie</span>':platTxt(o)||'Sans plateau facturé';
- const lig=ls.map(l=>{const v=linePrice(l),pe=auKg(l);return `<li><span class="q num">${esc(fmtQ(l.qte,l.unite))}</span><span class="n">${esc(pname(l))}${pe?`<small>${+l.poids?'pesé '+kg3(+l.poids):'à peser'}</small>`:''}</span><span class="p num">${v==null?'—':(estLine(l)?'≈ ':'')+eur(v)}</span></li>`}).join('');
+ const lig=ls.map(l=>{const v=linePrice(l),pe=auKg(l);return `<li><span class="q num">${esc(fmtQ(l.qte,l.unite))}</span><span class="n">${esc(pname(l))}${pe?`<small>${+l.poids?'pesé '+kg3(+l.poids):'à peser'}</small>`:''}</span><span class="p num">${v==null?(pe&&!+l.poids?'à peser':'—'):eur(v)}</span></li>`}).join('');
  const L=(a,b,c='')=>`<div class="vl ${c}"><span>${a}</span><b class="num">${b}</b></div>`;
  $('#dBody').innerHTML=`<div class="vhead"><div class="vno"><small>N°</small>${esc(o.num||'?')}</div><div class="vtags">${typeTag(o)}${st}</div></div>
  <div class="vcard vcli"><div><b>${esc(o.nom||'Sans nom')}</b><span class="num">${esc(tel||'Pas de téléphone')}</span></div>${tel?`<a class="btn tint sm" href="tel:${esc(tel.replace(/[^\d+]/g,''))}">${ic('phone')}Appeler</a>`:''}</div>
  <div class="vgrid"><div class="vcard"><small>Retrait</small><b>${esc(cap(jl(o.jour)))}</b><span class="num">${esc(o.heure||'Heure non précisée')}</span></div><div class="vcard"><small>${isSac(o)?'Sac':'Plateau'}</small><b>${plat}</b>${consOn(o)?`<span>Consigne ${eur(+o.consigneMontant||0)}</span>`:''}</div></div>
  <div class="vcard"><small>Contenu · ${pl(ls.length,'produit')}</small>${ls.length?`<ul class="vlist">${lig}</ul>`:'<p class="vvide">Contenu vide</p>'}</div>
  ${o.notes?`<div class="vcard vnote"><small>Remarque</small><p>${esc(o.notes)}</p></div>`:''}
- <div class="vcard vpay"><small>Paiement</small>${t.fin?L('Total du ticket',eur(t.fin)):L('Produits',(t.pest?'≈ ':'')+eur(t.t)+(t.miss?' + ?':''))}${t.plat?L('Plateau',eur(t.plat)):''}${t.cons?L('Consigne',eur(t.cons)):''}${t.ac?L('Acompte versé','− '+eur(t.ac)):''}${L(t.paid?'Payé':'Reste à payer',t.paid?'✓':(t.ok?'':'≈ ')+eur(t.reste),'big'+(t.paid?' ok':''))}</div>
+ <div class="vcard vpay"><small>Paiement</small>${t.fin?L('Total du ticket',eur(t.fin)):L('Produits',t.miss?(t.t?eur(t.t)+' + ':'')+pl(t.miss,'article')+' à peser':eur(t.t))}${t.plat?L('Plateau',eur(t.plat)):''}${t.cons?L('Consigne',eur(t.cons)):''}${t.ac?L('Acompte versé','− '+eur(t.ac)):''}${L(t.paid?'Payé':'Reste à payer',t.paid?'✓':t.miss||!t.n?'après pesée':(t.est?'≈ ':'')+eur(t.reste),'big'+(t.paid?' ok':''))}</div>
  <div class="row vact"><button type="button" class="btn out sm" data-printv>${ic('print')}Imprimer le ticket</button></div>`;
- $('#dTotL').textContent=t.paid?'Payé':'Reste à payer';$('#dTot').textContent=t.paid?'Déjà payé':(t.ok?'':'≈ ')+eur(t.reste);
+ $('#dTotL').textContent=t.paid?'Payé':'Reste à payer';$('#dTot').textContent=t.paid?'Déjà payé':t.miss||!t.n?'Après pesée':(t.est?'≈ ':'')+eur(t.reste);
  $('#dSave').style.display='none';$('#dEdit').hidden=!canWrite}
 render=(f=>function(){f();if(pv&&!edit&&$('#drawer').classList.contains('open'))drawView()})(render);
 function openForm(o){
@@ -973,7 +977,7 @@ function lineHTML(l,i,ro){const us=unitsOf(l.pid);if(!us.includes(l.unite))us.pu
  return `<div class="ln" data-li="${i}"><div class="nm">${esc(pname(l))}<small id="ls${i}">${lineSub(l)}</small></div>
  <div class="step"><button type="button" data-dec="${i}" ${ro} aria-label="Moins">−</button><input data-qi="${i}" inputmode="decimal" value="${String(l.qte).replace('.',',')}" ${ro} aria-label="Quantité">${us.length>1?`<select data-ui="${i}" ${ro} aria-label="Unité">${us.map(u=>`<option value="${u}" ${u===l.unite?'selected':''}>${UL[u]}</option>`).join('')}</select>`:`<span class="u">${UL[l.unite]}</span>`}<button type="button" data-inc="${i}" ${ro} aria-label="Plus">+</button></div>
  ${canWrite?`<button type="button" class="x" data-rml="${i}" aria-label="Retirer">${ic('trash')}</button>`:'<span></span>'}${auKg(l)?`<label class="pz">Poids pesé<input data-pz="${i}" inputmode="decimal" enterkeyhint="next" placeholder="0,000" value="${+l.poids?String(l.poids/1000).replace('.',','):''}" ${ro}><span>kg</span></label>`:''}</div>`}
-function lineSub(l){const s=[prods[l.pid]?.cat||''];const g=grams(l);if(+l.poids&&auKg(l))s.push('pesé '+kg3(l.poids));else if(l.unite==='dz')s.push(nf(l.qte*12,0)+' huîtres');else if(l.unite==='pc'&&prods[l.pid]?.cat==='Huîtres')s.push('= '+nf(l.qte/12,2)+' douz.');else if(l.unite!=='g'&&g!=null)s.push('≈ '+kgs(g));const pr=linePrice(l);if(pr!=null)s.push((estLine(l)?'≈ ':'')+eur(pr));return s.filter(Boolean).join(' · ')}
+function lineSub(l){const s=[prods[l.pid]?.cat||''];const g=grams(l);if(+l.poids&&auKg(l))s.push('pesé '+kg3(l.poids));else if(l.unite==='dz')s.push(nf(l.qte*12,0)+' huîtres');else if(l.unite==='pc'&&prods[l.pid]?.cat==='Huîtres')s.push('= '+nf(l.qte/12,2)+' douz.');else if(auKg(l))s.push('à peser');const pr=linePrice(l);if(pr!=null)s.push((estLine(l)?'≈ ':'')+eur(pr));return s.filter(Boolean).join(' · ')}
 function todo(o){const ls=o.lignes,sp=ls.filter(l=>!+prods[l.pid]?.prix).length,np=!platSet(o),ap=ls.filter(l=>auKg(l)&&!+l.poids).length,m=[];
  if(np)m.push('Plateau à choisir : petit/moyen, grand ou sans.');if(ap)m.push(`${ap} article${ap>1?'s':''} à peser.`);if(sp)m.push(`${sp} article${sp>1?'s':''} sans prix dans l'onglet Produits.`);return m.join(' ')||"Prix à compléter dans l'onglet Produits."}
 function refreshSums(){if(!edit)return;const t=totals(edit),sb=$('#sumbox');
