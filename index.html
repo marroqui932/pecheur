@@ -516,17 +516,18 @@ const CATS=['Huîtres','Crevettes','Crustacés','Coquillages','Poissons','Divers
 const POISSONS=['Bar','Cabillaud','Dorade','Églefin','Lieu','Lotte','Merlan','Saumon','Sole','Turbot'],TYPES=['Filet','Entier','Pavé','Dos','Darne'];
 const UL={dz:'douz.',pc:'pc',g:'g'},ULONG={dz:'douzaine',pc:'pièce',g:'gramme'};
 const STEP={dz:.25,pc:1,g:50},DEF={dz:1,pc:1,g:250};
-// parcours d'une commande : pesée puis chambre froide, plateau fait puis camion, enfin remise au client
-const ST={attente:'À préparer',froid:'Chambre froide',prepare:'Camion',retire:'Retiré'};
+// parcours d'une commande : plateau : pesée puis chambre froide, plateau fait (prêt), enfin remise au client ; sac : prêt dès qu'il est emballé
+const ST={attente:'À préparer',froid:'Chambre froide',prepare:'Prêt',retire:'Retiré'};
 const SUIV={attente:'froid',froid:'prepare',prepare:'retire',retire:'prepare'}; // après « Retiré », le bouton annule le retrait
-// un sac ne va pas au camion : il reste en chambre froide jusqu'au retrait
-const SUIV_SAC={attente:'froid',froid:'retire',prepare:'retire',retire:'froid'};
+// un sac n'a pas d'étape chambre froide : à préparer, prêt, retiré
+const SUIV_SAC={attente:'prepare',froid:'prepare',prepare:'retire',retire:'prepare'};
 const nextSt=o=>(o.mode==='EMBALLAGE'?SUIV_SAC:SUIV)[o.statut];
-const auCamion=o=>o.statut==='retire'||o.statut==='prepare'||(o.mode==='EMBALLAGE'&&o.statut==='froid'); // prête à remettre au client // plus rien à préparer
+const auCamion=o=>o.statut==='retire'||o.statut==='prepare'; // prête à remettre au client // plus rien à préparer
 const PLAT={P:3,G:5}; // prix facturé du plateau : petit ou moyen (même prix), grand
 const MODES={PLATEAU:'Plateau',EMBALLAGE:'Sac'};
 const OLD_IDS=['fdc3','fdc2','spe3','plates','crevr','bouquet','crevg','lang','tourteau','araignee','homard','bulots','bigor','palou','amandes','oursins','saumon','mayo','citron','pain'];
 const IC={
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
@@ -641,7 +642,7 @@ function vCommandes(){
  const done=ofDay.length?Math.round(ofDay.filter(auCamion).length/ofDay.length*100):0;
  return `${dayChips(np?'':day,'day')}
  ${manque.length?`<div class="note oubn"><span><b>${manque.length} commande${manque.length>1?'s':''} sans plateau choisi</b>${np?' · affichées ci-dessous, tous les jours':''}</span><button class="btn sm ${np?'out':'pri'}" data-noplat>${np?'Revenir au jour':'Voir'}</button></div>`:''}
- <div class="tiles" role="group" aria-label="Filtrer par statut">${Object.keys(ST).map(k=>`<button data-st="${k}" aria-pressed="${stat===k}" class="tile s-${k} ${stat===k?'on':''}"><span class="ti">${ic({attente:'clock',froid:'snow',prepare:'truck',retire:'check'}[k])}</span><b class="num">${c(k)}</b><span>${ST[k]}</span></button>`).join('')}</div>
+ <div class="tiles" role="group" aria-label="Filtrer par statut">${Object.keys(ST).map(k=>`<button data-st="${k}" aria-pressed="${stat===k}" class="tile s-${k} ${stat===k?'on':''}"><span class="ti">${ic({attente:'clock',froid:'snow',prepare:'check',retire:'user'}[k])}</span><b class="num">${c(k)}</b><span>${ST[k]}</span></button>`).join('')}</div>
  ${stat!=='tous'&&!qq&&!np?`<div class="filt">Seulement « ${ST[stat]} » · <button class="lien" data-st="tous">Tout afficher (${ofDay.length})</button></div>`:''}
  <div class="outils"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, article, téléphone ou n°" value="${esc(q)}"></label>
  <div class="seg genre" role="group" aria-label="Type de commande">${[['tous','Tout',jour.length],['plateau','Plateau',jour.length-nSac],['sac','Sac',nSac]].map(([k,l,n])=>`<button data-genre="${k}" aria-pressed="${genre===k}" class="${genre===k?'on':''}">${l}<small>${n}</small></button>`).join('')}</div></div>
@@ -693,7 +694,7 @@ function vPlanning(){
  os.forEach(o=>{const h=(o.heure||'').slice(0,2)||'?';(g[h]=g[h]||[]).push(o)});
  const hs=Object.keys(g).sort(),max=Math.max(1,...hs.map(h=>g[h].length));
  return `${dayChips(planDay,'pday')}
- <div class="legend"><span><i style="background:var(--sel)"></i>Commandes de l'heure</span><span><i style="background:var(--ok);border-radius:50%"></i>Camion</span><span><i style="background:var(--fro);border-radius:50%"></i>Chambre froide</span><span><i style="background:var(--amb);border-radius:50%"></i>À préparer</span></div>
+ <div class="legend"><span><i style="background:var(--sel)"></i>Commandes de l'heure</span><span><i style="background:var(--ok);border-radius:50%"></i>Prêt</span><span><i style="background:var(--fro);border-radius:50%"></i>Chambre froide</span><span><i style="background:var(--amb);border-radius:50%"></i>À préparer</span></div>
  ${hs.length?`<div class="hours">${hs.map(h=>{const a=g[h],rdy=a.filter(auCamion).length;
  return `<div class="hr"><div class="t num">${h==='?'?'?':h+'h'}<small>${a.length} cmd</small></div><div>
  <div class="row" style="justify-content:space-between;gap:6px"><b>${a.length} commande${a.length>1?'s':''}${a.some(isSac)?` dont ${a.filter(isSac).length} en sac`:''}</b><span>${a.length===max&&max>=3?'<span class="hot">Heure de pointe</span> · ':''}<span style="color:var(--mute);font-size:13px;font-weight:600">${rdy}/${a.length} prêtes</span></span></div>
@@ -914,7 +915,7 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  ${consOn(o)?`<div><label for="f_cm">Montant de la consigne (€)</label><input id="f_cm" data-k="consigneMontant" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(o.consigneMontant)}" ${ro}></div>`:''}
  <div class="sumbox" id="sumbox"></div></div>
  <div class="sec"><label for="f_n">Remarque</label><textarea id="f_n" data-k="notes" rows="2" ${ro} placeholder="Ex. homard 1 kg, huîtres ouvertes, rapporte son plateau inox…">${esc(o.notes)}</textarea></div>
- <div class="sec"><span class="lbl">Statut</span><div class="seg segw">${Object.keys(ST).filter(s=>!(isSac(o)&&s==='prepare'&&o.statut!=='prepare')).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
+ <div class="sec"><span class="lbl">Statut</span><div class="seg segw">${Object.keys(ST).filter(s=>!(isSac(o)&&s==='froid'&&o.statut!=='froid')).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
  ${o.tel||o.id?`<div class="row">${o.tel?`<a class="btn out sm" href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a><a class="btn out sm" href="sms:${esc(o.tel.replace(/\s/g,''))}?&body=${encodeURIComponent(`Bonjour ${o.nom}, votre commande est prête au Pêcheur de l'Océan. À tout à l'heure !`)}">${ic('msg')}SMS « commande prête »</a>`:''}<button type="button" class="btn out sm" data-print1>${ic('print')}Imprimer le ticket</button>${o.id&&canWrite?`<button type="button" class="btn danger sm" data-delo style="margin-left:auto">${ic('trash')}Supprimer</button>`:''}</div>`:''}`;
  b.scrollTop=sc;refreshNum();$('#dSave').style.display=canWrite?'':'none';refreshSums()}
 function refreshNum(){const o=edit,n=String(o.num??'').trim();$('#dTitle').textContent=o.id?`Commande n° ${n}`:'Nouvelle commande';
