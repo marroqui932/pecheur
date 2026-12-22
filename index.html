@@ -392,6 +392,14 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
  .c-h{font-size:14px;font-weight:600;color:var(--ink);align-self:center}
 }
 @media(max-width:700px){.orow{grid-template-columns:84px minmax(0,1fr) auto!important;grid-template-areas:"no cl cl" "no st st" "no ct ct" "h re act"}.c-st{justify-self:start;align-self:start}.c-cl b{white-space:normal}.c-no .mt{white-space:normal;text-align:center;max-width:76px}.c-re{white-space:normal;line-height:1.3}.c-no .nn{font-size:28px}.genre button{min-height:38px}}
+@media(max-width:700px){.ghead{flex-wrap:wrap;row-gap:3px}.ghead span{flex-basis:100%}}
+/* compte de consultation */
+.rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
+.roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
+body.ro .roside{display:block}
+body.ro :is(input,select,textarea):disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);background-color:var(--card2);border-color:transparent}
+body.ro .ugrp button:disabled,body.ro .days button:disabled,body.ro .seg button:disabled{opacity:1;cursor:default}
+body.ro .step button:disabled,body.ro .tog input:disabled{opacity:.35}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
  body{display:block!important;background:#fff}
@@ -469,7 +477,7 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 <aside class="side">
  <div class="brand"><img src="icon-192.png" alt=""><div><b>Le Pêcheur de l'Océan</b><small>Commandes des fêtes</small></div></div>
  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
- <div class="foot"><div class="sync"><i class="dot" id="dot"></i><span id="syncTxt">Connexion…</span></div><button class="btn out sm lo" data-logout hidden>Déconnexion</button></div>
+ <div class="foot"><div class="roside">Consultation seule<small>Tu peux tout voir et chercher, mais pas modifier.</small></div><div class="sync"><i class="dot" id="dot"></i><span id="syncTxt">Connexion…</span></div><button class="btn out sm lo" data-logout hidden>Déconnexion</button></div>
 </aside>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
@@ -612,7 +620,7 @@ function pageHead(V,ok,showNew){let s='';const n=d=>orders.filter(o=>d==='all'||
  else if(view==='imprimer')s='Bons, étiquettes et listes';
  else if(view==='produits')s=`${pl(Object.keys(prods).length,'produit')} au catalogue`;
  else if(view==='data')s=cap(jl(dataDay))}
- return `<header class="ph"><div><div class="sync"><i class="dot" id="dot2"></i><span id="syncTxt2"></span></div><h1>${V.t}</h1>${s?`<p>${esc(s)}</p>`:''}</div>${showNew?`<button class="btn pri new" data-new aria-label="Nouvelle commande">${ic('plus')}<span>Nouvelle commande</span></button>`:''}</header>`}
+ return `<header class="ph"><div><div class="sync"><i class="dot" id="dot2"></i><span id="syncTxt2"></span></div><h1>${V.t}${canWrite?'':'<span class="rotag">Consultation</span>'}</h1>${s?`<p>${esc(s)}</p>`:''}</div>${showNew?`<button class="btn pri new" data-new aria-label="Nouvelle commande">${ic('plus')}<span>Nouvelle commande</span></button>`:''}</header>`}
 function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${cur===v?'on':''}${n?'':' nul'}${c}" aria-pressed="${cur===v}" data-${attr}="${v}" title="${esc(tip)}"><small>${t}</small><b>${big}</b><span><em>${n}</em> cmd</span></button>`;
  return `<div class="jours" role="group" aria-label="Jour de retrait">${JOURS.map(j=>b(j.v,j.d.replace('.',''),j.n.split(' ')[0],orders.filter(o=>o.jour===j.v).length,`${j.d} ${j.n}`)).join('')}${all?b('all','Tous','Tout',orders.length,'Tous les jours',' tous'):''}</div>`}
 
@@ -1039,7 +1047,7 @@ if(!FIREBASE_CONFIG?.apiKey||FIREBASE_CONFIG.apiKey.startsWith('A_REMPLIR')){rou
 else{
  const app=initializeApp(FIREBASE_CONFIG);fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
  auth=getAuth(app);setPersistence(auth,browserLocalPersistence).catch(()=>{});route();
- onAuthStateChanged(auth,u=>{$('#login').classList.toggle('open',!u);$$('[data-logout]').forEach(b=>b.hidden=!u);
+ onAuthStateChanged(auth,u=>{canWrite=!u||!/@vue\.pecheur$/i.test(u.email||'');document.body.classList.toggle('ro',!canWrite);$('#login').classList.toggle('open',!u);$$('[data-logout]').forEach(b=>b.hidden=!u);
   if(u){listen()}else{unsubs.forEach(x=>x());unsubs=[];orders=[];prods={};loaded={p:false,o:false};sync('','Non connecté');render()}});
  $('#loginForm').addEventListener('submit',e=>{e.preventDefault();const er=$('#loginErr');er.textContent='';
   signInWithEmailAndPassword(auth,$('#l_mail').value.trim(),$('#l_pw').value).catch(x=>{er.textContent=/invalid|wrong|not-found/.test(x.code)?'E-mail ou mot de passe incorrect':x.code==='auth/too-many-requests'?'Trop d\'essais, patiente un peu':x.code==='auth/network-request-failed'?'Pas de réseau':'Connexion impossible ('+x.code+')'})});
