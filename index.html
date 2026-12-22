@@ -406,6 +406,23 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .stpop button i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .stpop button svg{margin-left:auto;width:18px;height:18px;color:var(--acc)}
 .stpop button:hover,.stpop button:focus-visible{background:var(--fill);outline:0}.stpop button.on{font-weight:700}
+/* aperçu de commande */
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0}
+.vno{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em}.vno small{font-size:16px;font-weight:600;color:var(--mute);margin-right:3px;letter-spacing:0}
+.vtags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.vtags .mt{font-size:13px;padding:4px 10px}
+.vcard{background:var(--card);border-radius:14px;padding:14px 16px}
+.vcard>small{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.vcard>b{display:block;font-size:17px;font-weight:600}.vcard>span{display:block;margin-top:2px;color:var(--mute);font-size:15px}
+.vcli{display:flex;align-items:center;justify-content:space-between;gap:12px}.vcli b{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em}.vcli span{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vwarn{color:#ff3b30}
+.vlist{list-style:none;margin:0;padding:0}.vlist li{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:baseline;padding:9px 0;border-top:.5px solid var(--line)}.vlist li:first-child{border-top:0;padding-top:2px}
+.vlist .q{font-weight:700}.vlist .n{font-size:15.5px}.vlist .n small{display:block;font-size:13px;color:var(--mute)}.vlist .p{color:var(--mute);font-size:15px}
+.vvide{margin:0;color:var(--mute)}.vnote p{margin:0;font-size:15.5px;white-space:pre-wrap}
+.vl{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15.5px}.vl span{color:var(--mute)}.vl b{font-weight:600}
+.vl.big{border-top:.5px solid var(--line);margin-top:6px;padding-top:10px}.vl.big span{color:var(--ink);font-weight:600}.vl.big b{font-size:22px;font-weight:800}.vl.ok b{color:var(--ok)}
+.vact{margin:0}
+@media(max-width:520px){.vgrid{grid-template-columns:1fr}.vno{font-size:40px}}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -499,7 +516,7 @@ body.ro .step button:disabled,body.ro .tog input:disabled{opacity:.35}
 <form class="drawer" id="drawer" autocomplete="off" aria-label="Fiche commande">
  <div class="dh"><h2 id="dTitle">Nouvelle commande</h2><button type="button" class="btn out sm" data-close>Fermer</button></div>
  <div class="db" id="dBody"></div>
- <div class="df"><div class="tot"><span id="dTotL">Reste à payer</span><b id="dTot" class="num">—</b></div><button type="submit" class="btn pri" id="dSave">Enregistrer</button></div>
+ <div class="df"><div class="tot"><span id="dTotL">Reste à payer</span><b id="dTot" class="num">—</b></div><button type="submit" class="btn pri" id="dSave">Enregistrer</button><button type="button" class="btn pri" id="dEdit" data-editv hidden>Modifier</button></div>
 </form>
 <div class="dlgw" id="dlgw"><div class="dlg" id="dlg"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -901,12 +918,33 @@ function choixPoisson(inForm){const a=t=>Object.entries(prods).some(([id,p])=>in
  ${formPoi||poiLibre?`<span class="lbl">2. Le type</span><div class="pchips">${TYPES.map(t=>`<button type="button" data-ftype="${t}" class="${a(t)?'has':''}">+ ${t}</button>`).join('')}</div>`:''}</div>`}
 
 /* fiche commande */
+/* aperçu d'une commande (clic sur la liste) ; « Modifier » ouvre le formulaire */
+let pv=null;
+function openView(o){if(!o)return;closeSt();pv=o.id;edit=null;drawView();$('#drawer').classList.add('open','view');$('#scrim').classList.add('open');document.body.style.overflow='hidden';$('#dBody').scrollTop=0}
+function drawView(){const o=orders.find(x=>x.id===pv);if(!o){closeForm(true);return}
+ const t=totals(o),ls=o.lignes||[],tel=String(o.tel||'').trim();
+ $('#dTitle').textContent='Aperçu de la commande';
+ const st=canWrite?`<button type="button" class="etp s-${o.statut} stbtn" data-stmenu="${o.id}" aria-haspopup="menu"><i></i>${ST[o.statut]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:`<span class="etp s-${o.statut} stbtn"><i></i>${ST[o.statut]}</span>`;
+ const plat=isSac(o)?'Emballage en sac, sans plateau':!platSet(o)?'<span class="vwarn">Taille du plateau pas choisie</span>':platTxt(o)||'Sans plateau facturé';
+ const lig=ls.map(l=>{const v=linePrice(l),pe=auKg(l);return `<li><span class="q num">${esc(fmtQ(l.qte,l.unite))}</span><span class="n">${esc(pname(l))}${pe?`<small>${+l.poids?'pesé '+kg3(+l.poids):'à peser'}</small>`:''}</span><span class="p num">${v==null?'—':(estLine(l)?'≈ ':'')+eur(v)}</span></li>`}).join('');
+ const L=(a,b,c='')=>`<div class="vl ${c}"><span>${a}</span><b class="num">${b}</b></div>`;
+ $('#dBody').innerHTML=`<div class="vhead"><div class="vno"><small>N°</small>${esc(o.num||'?')}</div><div class="vtags">${typeTag(o)}${st}</div></div>
+ <div class="vcard vcli"><div><b>${esc(o.nom||'Sans nom')}</b><span class="num">${esc(tel||'Pas de téléphone')}</span></div>${tel?`<a class="btn tint sm" href="tel:${esc(tel.replace(/[^\d+]/g,''))}">${ic('phone')}Appeler</a>`:''}</div>
+ <div class="vgrid"><div class="vcard"><small>Retrait</small><b>${esc(cap(jl(o.jour)))}</b><span class="num">${esc(o.heure||'Heure non précisée')}</span></div><div class="vcard"><small>${isSac(o)?'Sac':'Plateau'}</small><b>${plat}</b>${consOn(o)?`<span>Consigne ${eur(+o.consigneMontant||0)}</span>`:''}</div></div>
+ <div class="vcard"><small>Contenu · ${pl(ls.length,'produit')}</small>${ls.length?`<ul class="vlist">${lig}</ul>`:'<p class="vvide">Contenu vide</p>'}</div>
+ ${o.notes?`<div class="vcard vnote"><small>Remarque</small><p>${esc(o.notes)}</p></div>`:''}
+ <div class="vcard vpay"><small>Paiement</small>${t.fin?L('Total du ticket',eur(t.fin)):L('Produits',(t.pest?'≈ ':'')+eur(t.t)+(t.miss?' + ?':''))}${t.plat?L('Plateau',eur(t.plat)):''}${t.cons?L('Consigne',eur(t.cons)):''}${t.ac?L('Acompte versé','− '+eur(t.ac)):''}${L(t.paid?'Payé':'Reste à payer',t.paid?'✓':(t.ok?'':'≈ ')+eur(t.reste),'big'+(t.paid?' ok':''))}</div>
+ <div class="row vact"><button type="button" class="btn out sm" data-printv>${ic('print')}Imprimer le ticket</button></div>`;
+ $('#dTotL').textContent=t.paid?'Payé':'Reste à payer';$('#dTot').textContent=t.paid?'Déjà payé':(t.ok?'':'≈ ')+eur(t.reste);
+ $('#dSave').style.display='none';$('#dEdit').hidden=!canWrite}
+render=(f=>function(){f();if(pv&&!edit&&$('#drawer').classList.contains('open'))drawView()})(render);
 function openForm(o){
  edit=o?JSON.parse(JSON.stringify(o)):{num:'',nom:'',tel:'',jour:view==='planning'?planDay:day,heure:'',mode:'PLATEAU',lignes:[],acompte:'',paye:false,consigne:false,consigneMontant:'',notes:'',statut:'attente'};
  edit.mode=edit.mode||'PLATEAU';orig=JSON.parse(JSON.stringify(edit));dirty=false;formPoi='';poiLibre=false;formCat=edit.lignes[0]&&prods[edit.lignes[0].pid]?.cat||'Huîtres';
- drawForm();$('#drawer').classList.add('open');$('#scrim').classList.add('open');document.body.style.overflow='hidden';$('#dBody').scrollTop=0;
+ pv=null;$('#dEdit').hidden=true;$('#drawer').classList.remove('view');drawForm();$('#drawer').classList.add('open');$('#scrim').classList.add('open');document.body.style.overflow='hidden';$('#dBody').scrollTop=0;
  if(!o&&matchMedia('(min-width:700px)').matches)setTimeout(()=>$('#f_num')?.focus(),260)}
-function closeForm(force){if(!force&&dirty&&canWrite){confirmDlg('Fermer sans enregistrer les changements ?','Fermer',()=>closeForm(true));return}
+function closeForm(force){if(pv&&!edit){pv=null;$('#dEdit').hidden=true;$('#drawer').classList.remove('open','view');$('#scrim').classList.remove('open');document.body.style.overflow='';return}
+ pv=null;$('#dEdit').hidden=true;$('#drawer').classList.remove('view');if(!force&&dirty&&canWrite){confirmDlg('Fermer sans enregistrer les changements ?','Fermer',()=>closeForm(true));return}
  $('#drawer').classList.remove('open');$('#scrim').classList.remove('open');document.body.style.overflow='';edit=null;orig=null;dirty=false}
 function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.scrollTop;
  const inForm=new Set(o.lignes.map(l=>l.pid));
@@ -1003,7 +1041,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  if(d.stmenu){e.stopPropagation();document.getElementById('stpop')&&b.getAttribute('aria-expanded')?closeSt():stMenu(b);return}
  if(d.setst){const o=orders.find(x=>x.id===d.oid);closeSt();if(o&&o.statut!==d.setst){setStatus(o.id,d.setst);toast(`N° ${o.num||'?'} : ${ST[d.setst]}`)}return}
  if(d.next){const o=orders.find(x=>x.id===d.next);if(o)setStatus(o.id,nextSt(o));return}
- if(d.open&&!e.target.closest('button:not([data-open]),a')){openForm(orders.find(o=>o.id===d.open));return}
+ if(d.open&&!e.target.closest('button:not([data-open]),a')){openView(orders.find(o=>o.id===d.open));return}
+ if('editv' in d){const o=orders.find(x=>x.id===pv);if(o&&canWrite)openForm(o);return}
+ if('printv' in d){const o=orders.find(x=>x.id===pv);if(o){$('#printArea').innerHTML=`<div class="bons solo">${bonHTML(clean(o))}</div>`;setTimeout(()=>window.print(),60)}return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
  if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
@@ -1055,7 +1095,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.dataset?.pz!=null){e.preventDefault();const a=$$('[data-pz]'),n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}
  if(e.key==='Enter'&&e.target.dataset?.f==='plu'){e.preventDefault();const l=()=>$$('[data-f=plu]'),i=l().indexOf(e.target)+1;if(!l()[i]){e.target.blur();return}
   l()[i].focus();const n=l()[i];if(document.activeElement!==n)n.focus();n.select();return} // la liste a pu être redessinée entre-temps
- if(e.key==='Escape'){if($('#dlgw').classList.contains('open'))$('#dlgw').classList.remove('open');else if(edit)closeForm()}});
+ if(e.key==='Escape'){if($('#dlgw').classList.contains('open'))$('#dlgw').classList.remove('open');else if(edit||pv)closeForm()}});
 let pend=false;function soft(){const a=document.activeElement;if(a?.closest?.('#main .prow, #main .poiadd, #q')){pend=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.('#main .prow, #main .poiadd, #q')){pend=false;render()}},0));
 function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v.id===h)?h:'commandes';render();window.scrollTo(0,0);const a=$('#tabs .on'),n=$('#tabs');if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
