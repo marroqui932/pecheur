@@ -460,6 +460,9 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .pzt{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;font-size:15px}.pzt b{font-size:22px;font-variant-numeric:tabular-nums}
 .pzb{justify-content:flex-end;flex-wrap:wrap;gap:8px}
 @media (max-width:520px){.pz label{grid-template-columns:1fr auto;}.pz output{grid-column:2;margin-top:-4px}.pzb .btn{flex:1 1 auto}}
+/* suppression d'une commande, en bas du formulaire */
+.delsec{border-top:1px solid var(--line);padding-top:18px;margin-top:6px}.delsec .btn{width:100%;justify-content:center}
+.btn.dangerf{background:#d70015;color:#fff}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -1117,7 +1120,8 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  <div class="sumbox" id="sumbox"></div></div>
  <div class="sec"><label for="f_n">Remarque</label><textarea id="f_n" data-k="notes" rows="2" ${ro} placeholder="Ex. homard 1 kg, huîtres ouvertes, rapporte son plateau inox…">${esc(o.notes)}</textarea></div>
  <div class="sec"><span class="lbl">Statut</span><div class="seg segw">${Object.keys(ST).filter(s=>stList({...o,mode:isSac(o)?'EMBALLAGE':o.mode}).includes(s)).map(s=>`<button type="button" data-fstat="${s}" class="${o.statut===s?'on':''}" ${ro}>${ST[s]}</button>`).join('')}</div></div>
- ${o.tel||o.id?`<div class="row">${o.tel?`<a class="btn out sm" href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a><a class="btn out sm" href="sms:${esc(o.tel.replace(/\s/g,''))}?&body=${encodeURIComponent(`Bonjour ${o.nom}, votre commande est prête au Pêcheur de l'Océan. À tout à l'heure !`)}">${ic('msg')}SMS « commande prête »</a>`:''}<button type="button" class="btn out sm" data-print1>${ic('print')}Imprimer le ticket</button>${o.id&&canWrite?`<button type="button" class="btn danger sm" data-delo style="margin-left:auto">${ic('trash')}Supprimer</button>`:''}</div>`:''}`;
+ ${o.tel||o.id?`<div class="row">${o.tel?`<a class="btn out sm" href="tel:${esc(o.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a><a class="btn out sm" href="sms:${esc(o.tel.replace(/\s/g,''))}?&body=${encodeURIComponent(`Bonjour ${o.nom}, votre commande est prête au Pêcheur de l'Océan. À tout à l'heure !`)}">${ic('msg')}SMS « commande prête »</a>`:''}<button type="button" class="btn out sm" data-print1>${ic('print')}Imprimer le ticket</button></div>`:''}
+ ${o.id&&canWrite?`<div class="sec delsec"><button type="button" class="btn danger" data-delo>${ic('trash')}Supprimer la commande</button></div>`:''}`;
  b.scrollTop=sc;refreshNum();$('#dSave').style.display=canWrite?'':'none';refreshSums()}
 function refreshNum(){const o=edit,n=String(o.num??'').trim();$('#dTitle').textContent=o.id?`Commande n° ${n}`:'Nouvelle commande';
  $('#dupWarn').hidden=!(n&&orders.some(x=>x.id!==o.id&&String(x.num).trim()===n))}
@@ -1193,7 +1197,7 @@ function pesee(o,s){const ls=sansPoids(o);
    updateDoc(doc(fs,'commandes',o.id),{lignes:L,statut:s,maj:new Date().toISOString()}).catch(fail);
    const t=totals({...o,lignes:L});toast(`N° ${o.num||'?'} : ${ST[s]}`+(rest?` · ${rest} article${rest>1?'s':''} encore à peser`:t.paid?' · payé':` · reste ${eur(t.reste)}`))}}}
 function fail(e){console.error(e);toast(e?.code==='permission-denied'?'Accès refusé : reconnecte-toi':e?.code==='not-found'?'Cette commande a été supprimée sur un autre appareil':e?.code==='resource-exhausted'?'Limite gratuite du jour atteinte':'Échec de l\'enregistrement, réessaie')}
-function confirmDlg(txt,lbl,ok,no='Annuler'){$('#dlg').innerHTML=`<b>${esc(txt)}</b><div class="row" style="justify-content:flex-end"><button class="btn out" data-no>${esc(no)}</button><button class="btn pri" data-yes>${esc(lbl)}</button></div>`;$('#dlgw').classList.add('open');
+function confirmDlg(txt,lbl,ok,no='Annuler'){$('#dlg').innerHTML=`<b>${esc(txt)}</b><div class="row" style="justify-content:flex-end"><button class="btn out" data-no>${esc(no)}</button><button class="btn ${/^Supprimer/.test(lbl)?'dangerf':'pri'}" data-yes>${esc(lbl)}</button></div>`;$('#dlgw').classList.add('open');
  $('#dlg').onclick=e=>{if(e.target.closest('[data-no]'))$('#dlgw').classList.remove('open');if(e.target.closest('[data-yes]')){$('#dlgw').classList.remove('open');ok()}}}
 function saveProd(row){const id=row.dataset.pid,p=prods[id];if(!p)return;const v=f=>row.querySelector(`[data-f=${f}]`).value,plu=v('plu').replace(/\D/g,'').replace(/^0+/,'');
  const d={...p,nom:v('nom').trim()||p.nom,prix:+String(v('prix')).replace(',','.')||0,prixPar:v('prixPar'),...(plu||p.plu?{plu}:{}),poidsPc:calib(p)?+p.poidsPc||0:+v('poidsPc')||0,unites:$$(`[data-pid="${id}"] [data-tu].on`).map(b=>b.dataset.tu)};
@@ -1245,7 +1249,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  else if(d.inc!=null&&edit){bump(+d.inc,1)}else if(d.dec!=null&&edit){bump(+d.dec,-1)}
  else if(d.rml!=null&&edit){edit.lignes.splice(+d.rml,1);dirty=true;drawForm()}
  else if(d.plat&&edit){const k=d.plat[0];edit.platP=+edit.platP||0;edit.platG=+edit.platG||0;if(k==='0')edit.platP=edit.platG=0;else edit['plat'+k]=Math.max(0,edit['plat'+k]+(d.plat[1]==='+'?1:-1));dirty=true;drawForm()}
- else if('delo' in d&&edit){const o=edit;confirmDlg(`Supprimer la commande n° ${o.num} (${o.nom}) ?`,'Supprimer',()=>{deleteDoc(doc(fs,'commandes',o.id)).catch(fail);closeForm(true);toast('Commande supprimée')})}
+ else if('delo' in d&&edit){const o=edit;confirmDlg(`Supprimer la commande n° ${o.num} (${o.nom}) ? Elle sera effacée pour tout le monde, sans retour possible.`,'Supprimer',()=>{deleteDoc(doc(fs,'commandes',o.id)).catch(fail);closeForm(true);toast('Commande supprimée')})}
  else if(d.tu){b.classList.toggle('on');saveProd(b.closest('.prow'))}
  else if(d.addp){const id='p'+Date.now().toString(36);setDoc(doc(fs,'produits',id),{nom:'Nouveau produit',cat:d.addp,prix:0,prixPar:'kg',poidsPc:0,unites:['pc','g'],ordre:999}).catch(fail)}
  else if(d.delp){const p=prods[d.delp];confirmDlg(`Supprimer « ${p.nom} » du catalogue ?`,'Supprimer',()=>deleteDoc(doc(fs,'produits',d.delp)).catch(fail))}
