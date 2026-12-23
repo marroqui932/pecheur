@@ -41,7 +41,7 @@ Ouvre le site dans Safari, puis touche Partager > « Sur l'écran d'accueil ». 
 ## Bon à savoir
 - Ouvre le site une première fois avec du réseau sur chaque appareil : ensuite il s'ouvre aussi sans réseau (`sw.js`). Sans réseau, tu peux consulter et modifier les commandes : les changements partent au retour du réseau.
 - Onglet Commandes, tout en bas : « Sauvegarder les commandes (Excel) » enregistre un fichier CSV avec toutes les commandes.
-- Statuts d'un plateau : À préparer, Chambre froide (pesée), Prêt (plateau fait), Retiré. D'un sac : À préparer, Prêt (emballé), Retiré. Imprimer, « Plateaux pour l'écailler » : les plateaux qui restent à faire, par heure.
+- Statuts d'un plateau : À préparer, À assembler (pesé, en attente de l'écailler), Prêt (plateau fait), Retiré. D'un sac : À préparer, Prêt (emballé), Retiré. Imprimer, « Plateaux pour l'écailler » : les plateaux qui restent à faire, par heure.
 - Poissons : dans la commande, choisis le poisson, le type (filet, entier, pavé, dos, darne), puis la quantité en pièces ou en grammes. Chaque poisson et type a son prix dans Produits.
 - Poids d'une pièce : le calibre du nom est utilisé, au milieu (30/40 = 35 au kilo, U10 = 7,5 au kilo). Sans calibre, il se note dans Produits, « 1 pièce (g) ».
 - Codes PLU de la balance : ils se notent dans Produits, et la feuille s'imprime depuis Imprimer, « Codes PLU de la balance ».

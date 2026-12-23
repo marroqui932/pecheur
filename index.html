@@ -597,10 +597,10 @@ const CATS=['Huîtres','Crevettes','Crustacés','Coquillages','Poissons','Divers
 const POISSONS=['Bar','Cabillaud','Dorade','Églefin','Lieu','Lotte','Merlan','Saumon','Sole','Turbot'],TYPES=['Filet','Entier','Pavé','Dos','Darne'];
 const UL={dz:'douz.',pc:'pc',g:'g'},ULONG={dz:'douzaine',pc:'pièce',g:'gramme'};
 const STEP={dz:.25,pc:1,g:50},DEF={dz:1,pc:1,g:250};
-// parcours d'une commande : plateau : pesée puis chambre froide, plateau fait (prêt), enfin remise au client ; sac : prêt dès qu'il est emballé
-const ST={attente:'À préparer',froid:'Chambre froide',prepare:'Prêt',retire:'Retiré'};
+// parcours d'une commande : plateau : pesée puis à assembler (statut interne « froid »), plateau fait (prêt), enfin remise au client ; sac : prêt dès qu'il est emballé
+const ST={attente:'À préparer',froid:'À assembler',prepare:'Prêt',retire:'Retiré'};
 const SUIV={attente:'froid',froid:'prepare',prepare:'retire',retire:'prepare'}; // après « Retiré », le bouton annule le retrait
-// un sac n'a pas d'étape chambre froide : à préparer, prêt, retiré
+// un sac n'a pas d'étape « à assembler » : à préparer, prêt, retiré
 const SUIV_SAC={attente:'prepare',froid:'prepare',prepare:'retire',retire:'prepare'};
 const stList=o=>Object.keys(ST).filter(s=>!(o.mode==='EMBALLAGE'&&s==='froid'&&o.statut!=='froid'));
 const nextSt=o=>(o.mode==='EMBALLAGE'?SUIV_SAC:SUIV)[o.statut];
@@ -725,7 +725,7 @@ function vCommandes(){
  const done=ofDay.length?Math.round(ofDay.filter(auCamion).length/ofDay.length*100):0;
  return `${dayChips(np?'':day,'day')}
  ${manque.length?`<div class="note oubn"><span><b>${manque.length} commande${manque.length>1?'s':''} sans plateau choisi</b>${np?' · affichées ci-dessous, tous les jours':''}</span><button class="btn sm ${np?'out':'pri'}" data-noplat>${np?'Revenir au jour':'Voir'}</button></div>`:''}
- <div class="tiles" role="group" aria-label="Filtrer par statut">${Object.keys(ST).map(k=>`<button data-st="${k}" aria-pressed="${stat===k}" class="tile s-${k} ${stat===k?'on':''}"><span class="ti">${ic({attente:'clock',froid:'snow',prepare:'check',retire:'user'}[k])}</span><b class="num">${c(k)}</b><span>${ST[k]}</span></button>`).join('')}</div>
+ <div class="tiles" role="group" aria-label="Filtrer par statut">${Object.keys(ST).map(k=>`<button data-st="${k}" aria-pressed="${stat===k}" class="tile s-${k} ${stat===k?'on':''}"><span class="ti">${ic({attente:'clock',froid:'box',prepare:'check',retire:'user'}[k])}</span><b class="num">${c(k)}</b><span>${ST[k]}</span></button>`).join('')}</div>
  ${stat!=='tous'&&!qq&&!np?`<div class="filt">Seulement « ${ST[stat]} » · <button class="lien" data-st="tous">Tout afficher (${ofDay.length})</button></div>`:''}
  <div class="outils"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, article, téléphone ou n°" value="${esc(q)}"></label>
  <div class="seg genre" role="group" aria-label="Type de commande">${[['tous','Tout',jour.length],['plateau','Plateau',jour.length-nSac],['sac','Sac',nSac]].map(([k,l,n])=>`<button data-genre="${k}" aria-pressed="${genre===k}" class="${genre===k?'on':''}">${l}<small>${n}</small></button>`).join('')}</div></div>
@@ -777,7 +777,7 @@ function vPlanning(){
  os.forEach(o=>{const h=(o.heure||'').slice(0,2)||'?';(g[h]=g[h]||[]).push(o)});
  const hs=Object.keys(g).sort(),max=Math.max(1,...hs.map(h=>g[h].length));
  return `${dayChips(planDay,'pday')}
- <div class="legend"><span><i style="background:var(--sel)"></i>Commandes de l'heure</span><span><i style="background:var(--ok);border-radius:50%"></i>Prêt</span><span><i style="background:var(--fro);border-radius:50%"></i>Chambre froide</span><span><i style="background:var(--amb);border-radius:50%"></i>À préparer</span></div>
+ <div class="legend"><span><i style="background:var(--sel)"></i>Commandes de l'heure</span><span><i style="background:var(--ok);border-radius:50%"></i>Prêt</span><span><i style="background:var(--fro);border-radius:50%"></i>À assembler</span><span><i style="background:var(--amb);border-radius:50%"></i>À préparer</span></div>
  ${hs.length?`<div class="hours">${hs.map(h=>{const a=g[h],rdy=a.filter(auCamion).length;
  return `<div class="hr"><div class="t num">${h==='?'?'?':h+'h'}<small>${a.length} cmd</small></div><div>
  <div class="row" style="justify-content:space-between;gap:6px"><b>${a.length} commande${a.length>1?'s':''}${a.some(isSac)?` dont ${a.filter(isSac).length} en sac`:''}</b><span>${a.length===max&&max>=3?'<span class="hot">Heure de pointe</span> · ':''}<span style="color:var(--mute);font-size:13px;font-weight:600">${rdy}/${a.length} prêtes</span></span></div>
@@ -854,7 +854,7 @@ function vData(){
  // 2. où on en est
  const SK=Object.keys(ST),cnt=s=>os.filter(o=>o.statut===s).length,okN=os.filter(auCamion).length;
  const parJour=tout?JOURS.map(j=>({j,a:orders.filter(o=>o.jour===j.v)})).filter(x=>x.a.length):[];
- const avance=card('Où on en est',`Le chemin des commandes : à préparer, chambre froide (plateaux seulement), prête, retirée. <b>${Math.round(okN/os.length*100)} %</b> sont prêtes ou déjà retirées.`,
+ const avance=card('Où on en est',`Le chemin des commandes : à préparer, à assembler (plateaux seulement), prête, retirée. <b>${Math.round(okN/os.length*100)} %</b> sont prêtes ou déjà retirées.`,
   stackBar(SK.map(s=>({v:cnt(s),l:ST[s],c:'s-'+s,tip:`${ST[s]} : ${pl(cnt(s),'commande')}`})),os.length)
   +(parJour.length>1?`<div class="sjours">${parJour.map(({j,a})=>`<div class="sj"><span>${j.d} ${j.n}</span><div class="sbar sm">${SK.map(s=>{const n=a.filter(o=>o.statut===s).length;return n?`<i class="s-${s}" style="flex:${n}" data-tip="${esc(j.d+' '+j.n+' · '+ST[s]+' : '+n)}"></i>`:''}).join('')}</div><b class="num">${a.filter(auCamion).length}/${a.length}</b></div>`).join('')}</div><p class="dnote">À droite : commandes prêtes ou retirées sur le total du jour.</p>`:''),'wide');
 
