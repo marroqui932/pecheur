@@ -717,18 +717,18 @@ function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${
 /* vue commandes */
 let genre='tous'; // filtre de la liste : tous, plateau ou sac
 function vCommandes(){
- const jour=orders.filter(o=>o.jour===day),nSac=jour.filter(isSac).length,ofDay=jour.filter(o=>genre==='tous'||isSac(o)===(genre==='sac')),qq=q.trim().toLowerCase().replace(/\s/g,'');
+ const stOf=o=>o.statut||'attente',jour=orders.filter(o=>o.jour===day),jourSt=jour.filter(o=>stat==='tous'||stOf(o)===stat),nSac=jourSt.filter(isSac).length,ofDay=jour.filter(o=>genre==='tous'||isSac(o)===(genre==='sac')),qq=q.trim().toLowerCase().replace(/\s/g,'');
  const manque=orders.filter(o=>!platSet(o)&&o.statut!=='retire');if(!manque.length)noplat=false;const np=noplat&&!qq;
- let list=np?manque:qq?orders.filter(o=>trouve(o,q)):ofDay.filter(o=>(stat==='tous'||o.statut===stat));
+ let list=np?manque:qq?orders.filter(o=>trouve(o,q)):ofDay.filter(o=>(stat==='tous'||stOf(o)===stat));
  list=sortO(list);
- const c=s=>ofDay.filter(o=>o.statut===s).length,acs=ofDay.reduce((a,o)=>a+(+o.acompte||0),0);
+ const c=s=>ofDay.filter(o=>stOf(o)===s).length,acs=ofDay.reduce((a,o)=>a+(+o.acompte||0),0);
  const done=ofDay.length?Math.round(ofDay.filter(auCamion).length/ofDay.length*100):0;
  return `${dayChips(np?'':day,'day')}
  ${manque.length?`<div class="note oubn"><span><b>${manque.length} commande${manque.length>1?'s':''} sans plateau choisi</b>${np?' · affichées ci-dessous, tous les jours':''}</span><button class="btn sm ${np?'out':'pri'}" data-noplat>${np?'Revenir au jour':'Voir'}</button></div>`:''}
  <div class="tiles" role="group" aria-label="Filtrer par statut">${Object.keys(ST).map(k=>`<button data-st="${k}" aria-pressed="${stat===k}" class="tile s-${k} ${stat===k?'on':''}"><span class="ti">${ic({attente:'clock',froid:'box',prepare:'check',retire:'user'}[k])}</span><b class="num">${c(k)}</b><span>${ST[k]}</span></button>`).join('')}</div>
  ${stat!=='tous'&&!qq&&!np?`<div class="filt">Seulement « ${ST[stat]} » · <button class="lien" data-st="tous">Tout afficher (${ofDay.length})</button></div>`:''}
  <div class="outils"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="q" type="search" placeholder="Nom, article, téléphone ou n°" value="${esc(q)}"></label>
- <div class="seg genre" role="group" aria-label="Type de commande">${[['tous','Tout',jour.length],['plateau','Plateau',jour.length-nSac],['sac','Sac',nSac]].map(([k,l,n])=>`<button data-genre="${k}" aria-pressed="${genre===k}" class="${genre===k?'on':''}">${l}<small>${n}</small></button>`).join('')}</div></div>
+ <div class="seg genre" role="group" aria-label="Type de commande">${[['tous','Tout',jourSt.length],['plateau','Plateau',jourSt.length-nSac],['sac','Sac',nSac]].map(([k,l,n])=>`<button data-genre="${k}" aria-pressed="${genre===k}" class="${genre===k?'on':''}">${l}<small>${n}</small></button>`).join('')}</div></div>
  ${qq?`<p class="sub">${list.length} résultat(s) sur tous les jours</p>`:''}
  ${list.length?orderTable(list,!!qq||np):emptyOrders(jour,qq)}
  ${orders.length?`<div class="pied"><span>Acomptes ${genre==='tous'?'du jour':'de cette sélection'} : <b>${eur(acs).replace(',00','')}</b></span><button class="btn out" data-export>${ic('down')}Sauvegarder les ${orders.length} commandes (Excel)</button></div>`:''}`}
