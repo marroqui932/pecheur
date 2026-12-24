@@ -483,6 +483,7 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .cam.ok .cb{background:var(--ok);border-color:var(--ok)}
 .cam.ok .cn,.cam.ok .cc b{opacity:.6}
 .camraz{text-align:center;margin-top:16px}
+.camq{margin:0 0 12px}.camq .search{flex:1}
 @media print{.camtop,.camlist{display:none}}
 /* imprimer : seulement les commandes ajoutées après */
 .depuis{display:grid;gap:10px;padding:14px 16px;margin:0 0 16px}
@@ -744,11 +745,11 @@ function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${
  return `<div class="jours" role="group" aria-label="Jour de retrait">${JOURS.map(j=>b(j.v,j.d.replace('.',''),j.n.split(' ')[0],orders.filter(o=>o.jour===j.v).length,`${j.d} ${j.n}`)).join('')}${all?b('all','Tous','Tout',orders.length,'Tous les jours',' tous'):''}</div>`}
 
 /* vue camion : cocher les commandes au fur et à mesure qu'on les charge */
-let camDay='2026-12-24',camGenre='sac',camCache=false;
+let camDay='2026-12-24',camGenre='sac',camCache=false,camQ='';
 const camList=()=>sortO(orders.filter(o=>o.jour===camDay&&(camGenre==='tous'||isSac(o)===(camGenre==='sac'))));
 function vCamion(){const tout=camList(),n=tout.length,k=tout.filter(o=>o.camion).length,reste=n-k,
   jo=orders.filter(o=>o.jour===camDay),ns=jo.filter(isSac).length,
-  list=camCache?tout.filter(o=>!o.camion):tout,pct=n?Math.round(k/n*100):0;
+  cq=camQ.trim(),list=cq?sortO(orders.filter(o=>o.jour===camDay&&trouve(o,cq))):camCache?tout.filter(o=>!o.camion):tout,pct=n?Math.round(k/n*100):0;
  const ligne=o=>{const pret=auCamion(o),ls=o.lignes||[];
   return `<button type="button" class="cam${o.camion?' ok':''}" data-cam="${o.id}" aria-pressed="${!!o.camion}" ${canWrite?'':'disabled'}>
   <span class="cb">${o.camion?ic('check'):''}</span>
@@ -760,7 +761,10 @@ function vCamion(){const tout=camList(),n=tout.length,k=tout.filter(o=>o.camion)
  <p>${!n?'Aucune commande pour ce choix.':reste?`Il en reste <b>${reste}</b> à charger.`:'<b>Tout est dans le camion.</b>'} Touche une ligne pour la cocher ou la décocher.</p>
  <div class="camf"><div class="seg" role="group" aria-label="Type">${[['sac','Sacs',ns],['plateau','Plateaux',jo.length-ns],['tous','Tout',jo.length]].map(([v,l,c])=>`<button data-cmg="${v}" aria-pressed="${camGenre===v}" class="${camGenre===v?'on':''}">${l}<small>${c}</small></button>`).join('')}</div>
  <button type="button" class="btn out sm" data-cmcache>${camCache?'Montrer tout':'Cacher ceux chargés'}</button></div></div>
- ${list.length?`<div class="camlist">${list.map(ligne).join('')}</div>`:n?'<div class="empty"><b>Tout est chargé</b>Touche « Montrer tout » pour revoir la liste.</div>':''}
+ <div class="outils camq"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="cq" type="search" placeholder="Nom, article, téléphone ou n°" value="${esc(camQ)}"></label></div>
+ ${cq?`<p class="sub">${list.length} résultat${list.length>1?'s':''} le ${esc(jl(camDay))}, sacs et plateaux</p>`:''}
+ ${cq&&!list.length?'<div class="empty"><b>Aucune commande ne correspond</b>Vérifie le nom ou le numéro.</div>':''}
+ ${list.length?`<div class="camlist">${list.map(ligne).join('')}</div>`:n&&!cq?'<div class="empty"><b>Tout est chargé</b>Touche « Montrer tout » pour revoir la liste.</div>':''}
  ${canWrite&&k?`<p class="sub camraz"><button type="button" class="lien" data-camraz>Tout décocher</button> pour recommencer le chargement de ce choix.</p>`:''}`}
 
 /* vue commandes */
@@ -1316,6 +1320,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
 $('#scrim').addEventListener('click',()=>closeForm());
 $('#drawer').addEventListener('submit',e=>{e.preventDefault();if(canWrite)save()});
 document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='cq'){camQ=t.value;const p=t.selectionStart;render();const n=$('#cq');n.focus();try{n.setSelectionRange(p,p)}catch(_){}return}
  if(t.id==='q'){q=t.value;const p=t.selectionStart;render();const n=$('#q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}return}
  if(!edit||!t.closest('#drawer'))return;if(t.id==='f_poi'){formPoi=t.value;return}dirty=true;
  if(t.dataset.qi!=null){edit.lignes[+t.dataset.qi].qte=+t.value.replace(',','.')||0;refreshSums();return}
