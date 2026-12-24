@@ -727,13 +727,22 @@ const unitsOf=pid=>{const p=prods[pid];let u=p?.unites&&p.unites.length?[...p.un
 
 /* navigation */
 function buildNav(){const h=VIEWS.map(v=>`<a href="#${v.id}" data-v="${v.id}">${ic(v.i)}<span>${v.l}</span></a>`).join('');$('#tabs').innerHTML=h;$('#tabbar').innerHTML=h}
+// redessine la page sans toucher à la case de recherche en cours de saisie :
+// sur téléphone, remplacer la case remet le clavier sur les lettres à chaque chiffre tapé
+function majPage(m,html){const a=document.activeElement,id=a&&(a.id==='q'||a.id==='cq')?a.id:null,keep=id&&m.querySelector('#'+id)?.closest('.outils');
+ if(!keep||keep.parentNode!==m){m.innerHTML=html;return}
+ const t=document.createElement('div');t.innerHTML=html;const nk=t.querySelector('#'+id)?.closest('.outils');
+ if(!nk||nk.parentNode!==t){m.innerHTML=html;return}
+ [...nk.children].forEach((c,i)=>{const o=keep.children[i];if(o&&!o.contains(a))o.replaceWith(c.cloneNode(true))});
+ const av=[],ap=[];let vu=false;[...t.children].forEach(c=>{if(c===nk){vu=true;return}(vu?ap:av).push(c)});
+ [...m.children].forEach(c=>{if(c!==keep)c.remove()});keep.before(...av);keep.after(...ap)}
 function render(){
  $$('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
  const V=VIEWS.find(v=>v.id===view),m=$('#main');
  const showNew=canWrite&&loaded.o&&(view==='commandes'||view==='planning');
  if(!fs){return}
  if(!loaded.o||!loaded.p){m.innerHTML=pageHead(V,false,false)+'<div class="empty"><b>Chargement…</b>Récupération des commandes</div>';sync(...SY);return}
- m.innerHTML=pageHead(V,true,showNew)+{commandes:vCommandes,camion:vCamion,planning:vPlanning,preparation:vPrep,imprimer:vPrint,produits:vProduits,data:vData}[view]();
+ majPage(m,pageHead(V,true,showNew)+{commandes:vCommandes,camion:vCamion,planning:vPlanning,preparation:vPrep,imprimer:vPrint,produits:vProduits,data:vData}[view]());
  sync(...SY);
  const jo=$('.jours'),jn=$('.jours .on');if(jo&&jn&&jo.scrollWidth>jo.clientWidth)jo.scrollLeft=jn.offsetLeft-jo.offsetLeft-jo.clientWidth/2+jn.offsetWidth/2;
 }
@@ -754,6 +763,8 @@ function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${
 /* vue camion : cocher les commandes au fur et à mesure qu'on les charge */
 let camDay='2026-12-24',camGenre='sac',camCache=false,camQ='',camBac=null,lastBac=+localStorage.getItem('lastBac')||0;
 const bacsDu=()=>[...new Set(orders.filter(o=>o.jour===camDay&&o.camion&&o.bac).map(o=>+o.bac))].sort((a,b)=>a-b);
+// après un cochage depuis la recherche : vider la case et la garder prête pour le numéro suivant
+const suiteCam=()=>{if(!camQ.trim())return;camQ='';render();const n=$('#cq');if(n)n.focus()};
 const majCam=(o,d)=>updateDoc(doc(fs,'commandes',o.id),{...d,maj:new Date().toISOString()}).catch(fail);
 function bacDlg(o){const bs=bacsDu(),nv=(bs.length?Math.max(...bs):0)+1,v=o.camion&&o.bac?+o.bac:lastBac||'';
  $('#dlg').innerHTML=`<b>N° ${esc(o.num||'?')} · ${esc(o.nom||'')}</b><p class="pzh">${o.camion?'Ce sac est chargé. Change le bac ou décoche-le.':'Dans quel bac tu le mets ?'}</p>
@@ -762,7 +773,7 @@ function bacDlg(o){const bs=bacsDu(),nv=(bs.length?Math.max(...bs):0)+1,v=o.cami
  <div class="row pzb">${o.camion?'<button class="btn out" data-unc>Décocher</button>':''}<button class="btn out" data-no>Annuler</button><button class="btn pri" data-yes>${o.camion?'Changer':'Dans le camion'}</button></div>`;
  $('#dlgw').classList.add('open');const n=$('#bacn');setTimeout(()=>{n.focus();n.select()},50);
  const fin=()=>$('#dlgw').classList.remove('open');
- const ok=()=>{const b=parseInt(n.value.replace(/\D/g,''),10);if(!b){n.classList.add('bad');n.focus();return}lastBac=b;localStorage.setItem('lastBac',b);fin();majCam(o,{camion:true,bac:b});toast(`N° ${o.num||'?'} → bac ${b}`)};
+ const ok=()=>{const b=parseInt(n.value.replace(/\D/g,''),10);if(!b){n.classList.add('bad');n.focus();return}lastBac=b;localStorage.setItem('lastBac',b);fin();majCam(o,{camion:true,bac:b});toast(`N° ${o.num||'?'} → bac ${b}`);suiteCam()};
  n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};n.oninput=()=>n.classList.remove('bad');
  $('#dlg').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.bk){n.value=t.dataset.bk;ok()}else if(t.hasAttribute('data-unc')){fin();majCam(o,{camion:false,bac:null})}else if(t.hasAttribute('data-no'))fin();else if(t.hasAttribute('data-yes'))ok()}}
 const camList=()=>sortO(orders.filter(o=>o.jour===camDay&&(camGenre==='tous'||isSac(o)===(camGenre==='sac'))));
@@ -1310,7 +1321,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  if('printv' in d){const o=orders.find(x=>x.id===pv);if(o){$('#printArea').innerHTML=`<div class="bons solo">${bonHTML(clean(o))}</div>`;setTimeout(()=>window.print(),60)}return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
- if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.cmday){camDay=d.cmday;render()}else if(d.cmg){camGenre=d.cmg;render()}else if(d.cmcache!=null){camCache=!camCache;render()}else if(d.bacf){camBac=camBac===+d.bacf?null:+d.bacf;render()}else if(d.cam&&canWrite){const o=orders.find(x=>x.id===d.cam);if(!o)return;if(isSac(o))bacDlg(o);else majCam(o,{camion:!o.camion})}else if(d.camraz!=null&&canWrite){const c=camList().filter(o=>o.camion);confirmDlg(c.length>1?`Décocher les ${c.length} commandes déjà cochées ?`:'Décocher la commande déjà cochée ?','Tout décocher',()=>c.forEach(o=>majCam(o,{camion:false,bac:null})))}else if(d.pdep0!=null){printDepuis='';localStorage.removeItem('printDepuis');render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
+ if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.cmday){camDay=d.cmday;render()}else if(d.cmg){camGenre=d.cmg;render()}else if(d.cmcache!=null){camCache=!camCache;render()}else if(d.bacf){camBac=camBac===+d.bacf?null:+d.bacf;render()}else if(d.cam&&canWrite){const o=orders.find(x=>x.id===d.cam);if(!o)return;if(isSac(o))bacDlg(o);else{majCam(o,{camion:!o.camion});suiteCam()}}else if(d.camraz!=null&&canWrite){const c=camList().filter(o=>o.camion);confirmDlg(c.length>1?`Décocher les ${c.length} commandes déjà cochées ?`:'Décocher la commande déjà cochée ?','Tout décocher',()=>c.forEach(o=>majCam(o,{camion:false,bac:null})))}else if(d.pdep0!=null){printDepuis='';localStorage.removeItem('printDepuis');render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
  else if(d.genre){genre=d.genre;noplat=false;q='';render()}
  else if(d.st){noplat=false;stat=stat===d.st?'tous':d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
  else if('new' in d){openForm(null)}
@@ -1341,8 +1352,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
 $('#scrim').addEventListener('click',()=>closeForm());
 $('#drawer').addEventListener('submit',e=>{e.preventDefault();if(canWrite)save()});
 document.addEventListener('input',e=>{const t=e.target;
- if(t.id==='cq'){camQ=t.value;const p=t.selectionStart;render();const n=$('#cq');n.focus();try{n.setSelectionRange(p,p)}catch(_){}return}
- if(t.id==='q'){q=t.value;const p=t.selectionStart;render();const n=$('#q');n.focus();try{n.setSelectionRange(p,p)}catch(_){}return}
+ if(t.id==='cq'){camQ=t.value;render();return}
+ if(t.id==='q'){q=t.value;render();return}
  if(!edit||!t.closest('#drawer'))return;if(t.id==='f_poi'){formPoi=t.value;return}dirty=true;
  if(t.dataset.qi!=null){edit.lignes[+t.dataset.qi].qte=+t.value.replace(',','.')||0;refreshSums();return}
  // poids en kilos (0,485) ; un nombre entier à partir de 20 est forcément en grammes (485)
