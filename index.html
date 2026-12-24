@@ -50,7 +50,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 /* barre latérale (ordinateur) et barre d'onglets (téléphone) */
 .side{display:none}
 .tabs a,.tabbar a{text-decoration:none}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:light-dark(rgb(250 250 252/.86),rgb(22 22 24/.86));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:light-dark(rgb(250 250 252/.86),rgb(22 22 24/.86));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0 4px;color:var(--mute2);font-size:10px;font-weight:500;letter-spacing:-.01em}
 .tabbar a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabbar a svg{width:24px;height:24px;stroke-width:1.8}
@@ -463,6 +463,27 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 /* suppression d'une commande, en bas du formulaire */
 .delsec{border-top:1px solid var(--line);padding-top:18px;margin-top:6px}.delsec .btn{width:100%;justify-content:center}
 .btn.dangerf{background:#d70015;color:#fff}
+/* camion */
+.camtop{padding:16px;margin:0 0 14px;display:grid;gap:10px}
+.camn{display:flex;align-items:baseline;gap:8px}.camn b{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.03em}.camn span{font-size:17px;color:var(--mute)}
+.cbar{height:10px;border-radius:6px;background:var(--fill);overflow:hidden}.cbar i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .3s}
+.camtop p{margin:0}
+.camf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.camf .seg small{margin-left:5px;color:var(--mute);font-size:12px}
+.camlist{display:grid;gap:8px}
+.cam{display:grid;grid-template-columns:44px auto 1fr;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:72px;cursor:pointer}
+.cam:disabled{cursor:default}
+.cam .cb{width:40px;height:40px;border-radius:10px;border:2.5px solid var(--mute);display:grid;place-items:center}
+.cam .cb svg{width:28px;height:28px;stroke-width:3;color:#fff}
+.cam .cn{font-size:30px;font-weight:700;letter-spacing:-.02em;min-width:2.6ch}.cam .cn small{font-size:13px;font-weight:500;color:var(--mute);margin-right:2px}
+.cam .cc{display:grid;gap:2px;min-width:0}.cam .cc b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cam .cc small{color:var(--mute);font-size:13.5px;white-space:normal}
+@media(max-width:480px){.cam{gap:10px;padding:10px 12px;grid-template-columns:40px auto minmax(0,1fr)}.cam .cn{font-size:24px}}
+.cam .np{font-style:normal;font-weight:600;color:#c2500a}
+.cam.ok{background:light-dark(#eaf8ee,#16301f);border-color:var(--ok)}
+.cam.ok .cb{background:var(--ok);border-color:var(--ok)}
+.cam.ok .cn,.cam.ok .cc b{opacity:.6}
+.camraz{text-align:center;margin-top:16px}
+@media print{.camtop,.camlist{display:none}}
 /* imprimer : seulement les commandes ajoutées après */
 .depuis{display:grid;gap:10px;padding:14px 16px;margin:0 0 16px}
 .depuis.on{box-shadow:0 0 0 2px var(--acc) inset}
@@ -636,7 +657,7 @@ const IC={
  msg:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>',
  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'};
 const ic=(k,s='')=>`<svg class="i" viewBox="0 0 24 24" ${s}>${IC[k]}</svg>`;
-const VIEWS=[{id:'commandes',l:'Commandes',i:'list',t:'Commandes'},{id:'planning',l:'Planning',i:'clock',t:'Planning'},{id:'preparation',l:'Marchandise',i:'box',t:'Marchandise à prévoir'},{id:'imprimer',l:'Imprimer',i:'print',t:'Imprimer'},{id:'produits',l:'Produits',i:'fish',t:'Produits'},{id:'data',l:'Data',i:'chart',t:'Data'}];
+const VIEWS=[{id:'commandes',l:'Commandes',i:'list',t:'Commandes'},{id:'camion',l:'Camion',i:'truck',t:'Chargement du camion'},{id:'planning',l:'Planning',i:'clock',t:'Planning'},{id:'preparation',l:'Marchandise',i:'box',t:'Marchandise à prévoir'},{id:'imprimer',l:'Imprimer',i:'print',t:'Imprimer'},{id:'produits',l:'Produits',i:'fish',t:'Produits'},{id:'data',l:'Data',i:'chart',t:'Data'}];
 
 let db=null,fs=null,auth=null,canWrite=true,prods={},orders=[],loaded={p:false,o:false},unsubs=[];
 let view='commandes',day='2026-12-24',stat='tous',mode='tous',q='',planDay=day,prepDay='all',printDay=day,printMode='tous';
@@ -704,7 +725,7 @@ function render(){
  const showNew=canWrite&&loaded.o&&(view==='commandes'||view==='planning');
  if(!fs){return}
  if(!loaded.o||!loaded.p){m.innerHTML=pageHead(V,false,false)+'<div class="empty"><b>Chargement…</b>Récupération des commandes</div>';sync(...SY);return}
- m.innerHTML=pageHead(V,true,showNew)+{commandes:vCommandes,planning:vPlanning,preparation:vPrep,imprimer:vPrint,produits:vProduits,data:vData}[view]();
+ m.innerHTML=pageHead(V,true,showNew)+{commandes:vCommandes,camion:vCamion,planning:vPlanning,preparation:vPrep,imprimer:vPrint,produits:vProduits,data:vData}[view]();
  sync(...SY);
  const jo=$('.jours'),jn=$('.jours .on');if(jo&&jn&&jo.scrollWidth>jo.clientWidth)jo.scrollLeft=jn.offsetLeft-jo.offsetLeft-jo.clientWidth/2+jn.offsetWidth/2;
 }
@@ -712,6 +733,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // en-tête de chaque page : grand titre, ligne de résumé, bouton principal
 function pageHead(V,ok,showNew){let s='';const n=d=>orders.filter(o=>d==='all'||o.jour===d);
  if(ok){if(view==='commandes'){const a=n(day),p=a.filter(auCamion).length;s=`${cap(jl(day))} · ${pl(a.length,'commande')}${a.length?` · ${p} prête${p>1?'s':''}`:''}`}
+ else if(view==='camion'){const c=camList();s=`${cap(jl(camDay))} · ${c.filter(o=>o.camion).length} / ${c.length} dans le camion`}
  else if(view==='planning')s=`${cap(jl(planDay))} · ${pl(n(planDay).length,'retrait')}`;
  else if(view==='preparation')s=`${cap(jl(prepDay))} · ${pl(n(prepDay).length,'commande')}`;
  else if(view==='imprimer')s='Bons, étiquettes et listes';
@@ -720,6 +742,26 @@ function pageHead(V,ok,showNew){let s='';const n=d=>orders.filter(o=>d==='all'||
  return `<header class="ph"><div><div class="phtop"><div class="sync"><i class="dot" id="dot2"></i><span id="syncTxt2"></span></div><button type="button" class="lien lom" data-logout>Se déconnecter</button></div><h1>${V.t}${canWrite?'':'<span class="rotag">Consultation</span>'}</h1>${s?`<p>${esc(s)}</p>`:''}</div>${showNew?`<button class="btn pri new" data-new aria-label="Nouvelle commande">${ic('plus')}<span>Nouvelle commande</span></button>`:''}</header>`}
 function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${cur===v?'on':''}${n?'':' nul'}${c}" aria-pressed="${cur===v}" data-${attr}="${v}" title="${esc(tip)}"><small>${t}</small><b>${big}</b><span><em>${n}</em> cmd</span></button>`;
  return `<div class="jours" role="group" aria-label="Jour de retrait">${JOURS.map(j=>b(j.v,j.d.replace('.',''),j.n.split(' ')[0],orders.filter(o=>o.jour===j.v).length,`${j.d} ${j.n}`)).join('')}${all?b('all','Tous','Tout',orders.length,'Tous les jours',' tous'):''}</div>`}
+
+/* vue camion : cocher les commandes au fur et à mesure qu'on les charge */
+let camDay='2026-12-24',camGenre='sac',camCache=false;
+const camList=()=>sortO(orders.filter(o=>o.jour===camDay&&(camGenre==='tous'||isSac(o)===(camGenre==='sac'))));
+function vCamion(){const tout=camList(),n=tout.length,k=tout.filter(o=>o.camion).length,reste=n-k,
+  jo=orders.filter(o=>o.jour===camDay),ns=jo.filter(isSac).length,
+  list=camCache?tout.filter(o=>!o.camion):tout,pct=n?Math.round(k/n*100):0;
+ const ligne=o=>{const pret=auCamion(o),ls=o.lignes||[];
+  return `<button type="button" class="cam${o.camion?' ok':''}" data-cam="${o.id}" aria-pressed="${!!o.camion}" ${canWrite?'':'disabled'}>
+  <span class="cb">${o.camion?ic('check'):''}</span>
+  <span class="cn"><small>N°</small>${esc(o.num||'?')}</span>
+  <span class="cc"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.heure||'--:--')} · ${isSac(o)?'Sac':'Plateau'} · ${ls.length} article${ls.length>1?'s':''}${pret?'':` · <em class="np">${esc(ST[o.statut]||'À préparer')}</em>`}</small></span></button>`};
+ return `${dayChips(camDay,'cmday')}
+ <div class="panel camtop"><div class="camn"><b>${k}</b><span>/ ${n} dans le camion</span></div>
+ <div class="cbar"><i style="width:${pct}%"></i></div>
+ <p>${!n?'Aucune commande pour ce choix.':reste?`Il en reste <b>${reste}</b> à charger.`:'<b>Tout est dans le camion.</b>'} Touche une ligne pour la cocher ou la décocher.</p>
+ <div class="camf"><div class="seg" role="group" aria-label="Type">${[['sac','Sacs',ns],['plateau','Plateaux',jo.length-ns],['tous','Tout',jo.length]].map(([v,l,c])=>`<button data-cmg="${v}" aria-pressed="${camGenre===v}" class="${camGenre===v?'on':''}">${l}<small>${c}</small></button>`).join('')}</div>
+ <button type="button" class="btn out sm" data-cmcache>${camCache?'Montrer tout':'Cacher ceux chargés'}</button></div></div>
+ ${list.length?`<div class="camlist">${list.map(ligne).join('')}</div>`:n?'<div class="empty"><b>Tout est chargé</b>Touche « Montrer tout » pour revoir la liste.</div>':''}
+ ${canWrite&&k?`<p class="sub camraz"><button type="button" class="lien" data-camraz>Tout décocher</button> pour recommencer le chargement de ce choix.</p>`:''}`}
 
 /* vue commandes */
 let genre='tous'; // filtre de la liste : tous, plateau ou sac
@@ -1243,7 +1285,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  if('printv' in d){const o=orders.find(x=>x.id===pv);if(o){$('#printArea').innerHTML=`<div class="bons solo">${bonHTML(clean(o))}</div>`;setTimeout(()=>window.print(),60)}return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
- if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.pdep0!=null){printDepuis='';localStorage.removeItem('printDepuis');render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
+ if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.cmday){camDay=d.cmday;render()}else if(d.cmg){camGenre=d.cmg;render()}else if(d.cmcache!=null){camCache=!camCache;render()}else if(d.cam&&canWrite){const o=orders.find(x=>x.id===d.cam);if(o)updateDoc(doc(fs,'commandes',o.id),{camion:!o.camion,maj:new Date().toISOString()}).catch(fail)}else if(d.camraz!=null&&canWrite){const c=camList().filter(o=>o.camion);confirmDlg(c.length>1?`Décocher les ${c.length} commandes déjà cochées ?`:'Décocher la commande déjà cochée ?','Tout décocher',()=>c.forEach(o=>updateDoc(doc(fs,'commandes',o.id),{camion:false,maj:new Date().toISOString()}).catch(fail)))}else if(d.pdep0!=null){printDepuis='';localStorage.removeItem('printDepuis');render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
  else if(d.genre){genre=d.genre;noplat=false;q='';render()}
  else if(d.st){noplat=false;stat=stat===d.st?'tous':d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
  else if('new' in d){openForm(null)}
