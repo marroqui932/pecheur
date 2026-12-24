@@ -1230,7 +1230,7 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  ${o.id&&canWrite?`<div class="sec delsec"><button type="button" class="btn danger" data-delo>${ic('trash')}Supprimer la commande</button></div>`:''}`;
  b.scrollTop=sc;refreshNum();$('#dSave').style.display=canWrite?'':'none';refreshSums()}
 function refreshNum(){const o=edit,n=String(o.num??'').trim();$('#dTitle').textContent=o.id?`Commande n° ${n}`:'Nouvelle commande';
- $('#dupWarn').hidden=!(n&&orders.some(x=>x.id!==o.id&&String(x.num).trim()===n))}
+ const dup=n&&orders.find(x=>x.id!==o.id&&x.jour===o.jour&&String(x.num).trim()===n);$('#dupWarn').hidden=!dup;if(dup)$('#dupWarn').textContent=`Attention : le n° ${n} existe déjà ce jour-là (${dup.nom||'sans nom'}).`}
 function lineHTML(l,i,ro){const us=unitsOf(l.pid);if(!us.includes(l.unite))us.push(l.unite);const p=prods[l.pid];
  return `<div class="ln" data-li="${i}"><div class="nm">${esc(pname(l))}<small id="ls${i}">${lineSub(l)}</small></div>
  <div class="step"><button type="button" data-dec="${i}" ${ro} aria-label="Moins">−</button><input data-qi="${i}" inputmode="decimal" value="${String(l.qte).replace('.',',')}" ${ro} aria-label="Quantité">${us.length>1?`<select data-ui="${i}" ${ro} aria-label="Unité">${us.map(u=>`<option value="${u}" ${u===l.unite?'selected':''}>${UL[u]}</option>`).join('')}</select>`:`<span class="u">${UL[l.unite]}</span>`}<button type="button" data-inc="${i}" ${ro} aria-label="Plus">+</button></div>
