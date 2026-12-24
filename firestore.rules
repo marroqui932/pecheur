@@ -1,15 +1,26 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+    // Les comptes de consultation ont un e-mail qui finit par @vue.pecheur
+    // (par exemple equipe@vue.pecheur).
+    function consultation() {
+      return request.auth.token.email is string
+          && request.auth.token.email.lower().matches('.*@vue[.]pecheur');
+    }
+
     // Seules les personnes connectées (comptes créés dans Firebase Authentication)
-    // peuvent lire les commandes et les produits.
-    // Les comptes de consultation, dont l'e-mail finit par @vue.pecheur
-    // (par exemple equipe@vue.pecheur), voient tout mais ne peuvent rien modifier.
+    // peuvent lire. Les comptes normaux peuvent tout modifier.
     match /{document=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null
-                   && request.auth.token.email is string
-                   && !request.auth.token.email.lower().matches('.*@vue[.]pecheur');
+      allow read: if connecte();
+      allow write: if connecte() && !consultation();
+    }
+
+    // Les comptes de consultation peuvent seulement changer le statut d'une commande.
+    match /commandes/{id} {
+      allow update: if connecte() && consultation()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'maj'])
+                    && request.resource.data.statut in ['attente', 'froid', 'prepare', 'retire'];
     }
   }
 }

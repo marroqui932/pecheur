@@ -597,7 +597,7 @@ body.ro .step button:disabled,body.ro .tog input:disabled{opacity:.35}
 <aside class="side">
  <div class="brand"><img src="icon-192.png" alt=""><div><b>Le Pêcheur de l'Océan</b><small>Commandes des fêtes</small></div></div>
  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
- <div class="foot"><div class="roside">Consultation seule<small>Tu peux tout voir et chercher, mais pas modifier.</small></div><div class="sync"><i class="dot" id="dot"></i><span id="syncTxt">Connexion…</span></div><button class="btn out sm lo" data-logout hidden>Déconnexion</button></div>
+ <div class="foot"><div class="roside">Consultation seule<small>Tu peux tout voir et chercher, et changer le statut des commandes. Le reste ne se modifie pas.</small></div><div class="sync"><i class="dot" id="dot"></i><span id="syncTxt">Connexion…</span></div><button class="btn out sm lo" data-logout hidden>Déconnexion</button></div>
 </aside>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
@@ -667,7 +667,7 @@ const IC={
 const ic=(k,s='')=>`<svg class="i" viewBox="0 0 24 24" ${s}>${IC[k]}</svg>`;
 const VIEWS=[{id:'commandes',l:'Commandes',i:'list',t:'Commandes'},{id:'camion',l:'Camion',i:'truck',t:'Chargement du camion'},{id:'planning',l:'Planning',i:'clock',t:'Planning'},{id:'preparation',l:'Marchandise',i:'box',t:'Marchandise à prévoir'},{id:'imprimer',l:'Imprimer',i:'print',t:'Imprimer'},{id:'produits',l:'Produits',i:'fish',t:'Produits'},{id:'data',l:'Data',i:'chart',t:'Data'}];
 
-let db=null,fs=null,auth=null,canWrite=true,prods={},orders=[],loaded={p:false,o:false},unsubs=[];
+let db=null,fs=null,auth=null,canWrite=true,canSt=true,prods={},orders=[],loaded={p:false,o:false},unsubs=[];
 let view='commandes',day='2026-12-24',stat='tous',mode='tous',q='',planDay=day,prepDay='all',printDay=day,printMode='tous';
 let tri='heure',sens=1; // tri de la liste des commandes : colonne, 1 croissant ou -1 décroissant
 let dataDay='all',dataTop='ca'; // onglet Data : jour affiché, classement des produits
@@ -833,8 +833,8 @@ function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  <span class="c-cl"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.tel||'')}</small></span>
  <span class="c-ct">${consOn(o)||o.notes?`<span class="cnote">${consOn(o)?'Consigne':'Remarque'} · </span>`:''}${contentQ(o)||'<i>Contenu vide</i>'}</span>
  <span class="c-ac n">${t.ac?eur(t.ac):'—'}</span><span class="c-re n">${re}</span>
- <span class="c-st">${canWrite?`<button type="button" class="etp s-${o.statut} stbtn" data-stmenu="${o.id}" aria-haspopup="menu" title="Changer le statut"><i></i>${ST[o.statut]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:`<span class="etp s-${o.statut}"><i></i>${ST[o.statut]}</span>`}</span>
- <span class="c-act">${canWrite?`<button class="btn sm ${o.statut==='retire'?'out':'tint'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':ic('arrow')+nxt}</button>`:''}</span></div>`}
+ <span class="c-st">${canSt?`<button type="button" class="etp s-${o.statut} stbtn" data-stmenu="${o.id}" aria-haspopup="menu" title="Changer le statut"><i></i>${ST[o.statut]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:`<span class="etp s-${o.statut}"><i></i>${ST[o.statut]}</span>`}</span>
+ <span class="c-act">${canSt?`<button class="btn sm ${o.statut==='retire'?'out':'tint'}" data-next="${o.id}">${o.statut==='retire'?'Annuler':ic('arrow')+nxt}</button>`:''}</span></div>`}
 function card(o){const t=totals(o);
  const money=t.paid?'<span class="pill paid">Payé</span>':t.n&&!t.miss?`<span>Reste <b class="num">${eur(t.reste)}</b></span>`:'';
  const nxt=ST[nextSt(o)];
@@ -843,7 +843,7 @@ function card(o){const t=totals(o);
  <h3>${esc(o.nom||'Sans nom')}</h3>
  <p class="ct">${esc(contentTxt(o))||'<i>Contenu vide</i>'}</p>
  <div class="r3">${t.ac?`<span>Acompte <b class="num">${eur(t.ac)}</b></span>`:''}${money}${o.consigne?'<span class="flag">Consigne</span>':''}${o.notes?'<span class="flag">Remarque</span>':''}
- ${canWrite?`<button class="btn sm ${o.statut==='attente'?'blue':'out'}" data-next="${o.id}">${o.statut==='retire'?'Annuler retrait':'→ '+nxt}</button>`:''}</div></div></article>`}
+ ${canSt?`<button class="btn sm ${o.statut==='attente'?'blue':'out'}" data-next="${o.id}">${o.statut==='retire'?'Annuler retrait':'→ '+nxt}</button>`:''}</div></div></article>`}
 
 /* vue planning */
 function vPlanning(){
@@ -1158,7 +1158,7 @@ function openView(o){if(!o)return;closeSt();pv=o.id;edit=null;drawView();$('#dra
 function drawView(){const o=orders.find(x=>x.id===pv);if(!o){closeForm(true);return}
  const t=totals(o),ls=o.lignes||[],tel=String(o.tel||'').trim();
  $('#dTitle').textContent='Aperçu de la commande';
- const st=canWrite?`<button type="button" class="etp s-${o.statut} stbtn" data-stmenu="${o.id}" aria-haspopup="menu"><i></i>${ST[o.statut]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:`<span class="etp s-${o.statut} stbtn"><i></i>${ST[o.statut]}</span>`;
+ const st=canSt?`<button type="button" class="etp s-${o.statut} stbtn" data-stmenu="${o.id}" aria-haspopup="menu"><i></i>${ST[o.statut]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:`<span class="etp s-${o.statut} stbtn"><i></i>${ST[o.statut]}</span>`;
  const plat=isSac(o)?'Emballage en sac, sans plateau':!platSet(o)?'<span class="vwarn">Taille du plateau pas choisie</span>':platTxt(o)||'Sans plateau facturé';
  const lig=ls.map(l=>{const v=linePrice(l),pe=auKg(l);return `<li><span class="q num">${esc(fmtQ(l.qte,l.unite))}</span><span class="n">${esc(pname(l))}${pe?`<small>${+l.poids?'pesé '+kg3(+l.poids):'à peser'}</small>`:''}</span><span class="p num">${v==null?(pe&&!+l.poids?'à peser':'—'):eur(v)}</span></li>`}).join('');
  const L=(a,b,c='')=>`<div class="vl ${c}"><span>${a}</span><b class="num">${b}</b></div>`;
@@ -1253,7 +1253,7 @@ function save(ok){const o=edit;if(!fs||!o)return;
 function setStatus(id,s){updateDoc(doc(fs,'commandes',id),{statut:s,maj:new Date().toISOString()}).catch(fail)}
 /* changement de statut : s'il reste des articles au kilo pas pesés, demander d'abord les poids */
 const sansPoids=o=>(o.lignes||[]).map((l,i)=>({l,i})).filter(x=>auKg(x.l)&&!+x.l.poids);
-function stChange(o,s){if(s==='attente'||!sansPoids(o).length){setStatus(o.id,s);toast(`N° ${o.num||'?'} : ${ST[s]}`);return}pesee(o,s)}
+function stChange(o,s){if(!canSt)return;if(!canWrite||s==='attente'||!sansPoids(o).length){setStatus(o.id,s);toast(`N° ${o.num||'?'} : ${ST[s]}`);return}pesee(o,s)}
 // "0,485" ou "0.485" = kilos ; un nombre entier au-dessus de 15 (la balance va jusqu'à 15 kg) = grammes
 const lirePoids=v=>{v=String(v).trim().replace(/\s/g,'').replace(',','.');if(!v||!/^\d*\.?\d*$/.test(v))return 0;const n=+v;return !n?0:(!v.includes('.')&&n>15)?Math.round(n):Math.round(n*1000)};
 function pesee(o,s){const ls=sansPoids(o);
@@ -1382,7 +1382,7 @@ if(!FIREBASE_CONFIG?.apiKey||FIREBASE_CONFIG.apiKey.startsWith('A_REMPLIR')){rou
 else{
  const app=initializeApp(FIREBASE_CONFIG);fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
  auth=getAuth(app);setPersistence(auth,browserLocalPersistence).catch(()=>{});route();
- onAuthStateChanged(auth,u=>{canWrite=!u||!/@vue\.pecheur$/i.test(u.email||'');document.body.classList.toggle('ro',!canWrite);$('#login').classList.toggle('open',!u);$$('[data-logout]').forEach(b=>b.hidden=!u);
+ onAuthStateChanged(auth,u=>{canWrite=!u||!/@vue\.pecheur$/i.test(u.email||'');canSt=!!u;document.body.classList.toggle('ro',!canWrite);$('#login').classList.toggle('open',!u);$$('[data-logout]').forEach(b=>b.hidden=!u);
   if(u){listen()}else{unsubs.forEach(x=>x());unsubs=[];orders=[];prods={};loaded={p:false,o:false};sync('','Non connecté');render()}});
  $('#loginForm').addEventListener('submit',e=>{e.preventDefault();const er=$('#loginErr');er.textContent='';
   signInWithEmailAndPassword(auth,$('#l_mail').value.trim(),$('#l_pw').value).catch(x=>{er.textContent=/invalid|wrong|not-found/.test(x.code)?'E-mail ou mot de passe incorrect':x.code==='auth/too-many-requests'?'Trop d\'essais, patiente un peu':x.code==='auth/network-request-failed'?'Pas de réseau':'Connexion impossible ('+x.code+')'})});

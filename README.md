@@ -31,9 +31,9 @@ Hébergement : GitHub Pages. Données : Firebase (Firestore + Authentication).
 2. Onglet Produits : « Importer le catalogue de la poissonnerie » (44 produits repris de l'ancienne application), puis renseigne les prix et le poids moyen d'une pièce.
 
 ## Comptes de consultation pour les employés
-Un compte dont l'e-mail finit par `@vue.pecheur` voit tout (commandes, planning, recherche, impressions) mais ne peut rien modifier. C'est bloqué aussi dans la base de données, pas seulement à l'écran.
+Un compte dont l'e-mail finit par `@vue.pecheur` voit tout (commandes, planning, recherche, impressions) et peut changer le statut des commandes, mais rien d'autre. C'est bloqué aussi dans la base de données, pas seulement à l'écran.
 1. Firebase > Authentication > Utilisateurs > « Ajouter un utilisateur » : par exemple `equipe@vue.pecheur` avec un mot de passe. L'e-mail n'a pas besoin d'exister.
-2. Firestore Database > Règles : remplace tout par le contenu de `firestore.rules`, puis « Publier » (une seule fois).
+2. Firestore Database > Règles : remplace tout par le contenu de `firestore.rules`, puis « Publier » (à refaire chaque fois que ce fichier change).
 
 ## Installer sur l'iPhone
 Ouvre le site dans Safari, puis touche Partager > « Sur l'écran d'accueil ». L'app s'ouvre en plein écran avec son icône.
