@@ -35,6 +35,11 @@ Un compte dont l'e-mail finit par `@vue.pecheur` voit tout (commandes, planning,
 1. Firebase > Authentication > Utilisateurs > « Ajouter un utilisateur » : par exemple `equipe@vue.pecheur` avec un mot de passe. L'e-mail n'a pas besoin d'exister.
 2. Firestore Database > Règles : remplace tout par le contenu de `firestore.rules`, puis « Publier » (à refaire chaque fois que ce fichier change).
 
+## Bouton « Appeler »
+Le bouton **Appeler** (en bas à gauche sur ordinateur, en haut sur téléphone) fait sonner tous les autres appareils où le site est ouvert, avec un message si on en écrit un. Le téléphone affiche un grand écran rouge et sonne jusqu'à ce qu'on appuie sur **OK** ou **J'arrive** (« J'arrive » prévient l'appareil qui a appelé).
+Sur iPhone : le site doit être ouvert et l'écran allumé, et il faut avoir touché l'écran une fois depuis l'ouverture (sinon Safari bloque le son). Un iPhone ne peut pas vibrer depuis un site.
+Il faut que les règles de `firestore.rules` soient publiées dans Firebase (elles autorisent la collection `alertes`).
+
 ## Installer sur l'iPhone
 Ouvre le site dans Safari, puis touche Partager > « Sur l'écran d'accueil ». L'app s'ouvre en plein écran avec son icône.
 

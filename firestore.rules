@@ -16,6 +16,11 @@ service cloud.firestore {
       allow write: if connecte() && !consultation();
     }
 
+    // Le bouton « Appeler » : tout compte connecté peut faire sonner les autres appareils.
+    match /alertes/{id} {
+      allow write: if connecte();
+    }
+
     // Les comptes de consultation peuvent seulement changer le statut d'une commande.
     match /commandes/{id} {
       allow update: if connecte() && consultation()

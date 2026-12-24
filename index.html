@@ -499,6 +499,17 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .depuis .dl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .depuis input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:40px}
 .depuis .dres{margin:0;line-height:1.5}
+/* appel entre appareils */
+.phr{display:flex;gap:16px}.apb{margin-bottom:8px}
+.apw{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;background:#d70015;color:#fff;text-align:center}
+.apw.open{display:flex;animation:apf 1s steps(2) infinite}.apw.rep{background:#248a3d;animation:none}
+@keyframes apf{50%{background:#a00010}}
+.apc{display:grid;gap:12px;justify-items:center;max-width:420px}.apic svg{width:72px;height:72px;stroke:#fff}
+.apc b{font-size:30px;font-weight:700;line-height:1.2}.apc p{margin:0;font-size:22px;font-weight:500}.apc small{font-size:15px;opacity:.85}
+.apbt{gap:12px;margin-top:14px}.apbt .btn{min-width:130px;font-size:18px;padding:14px 22px}.apbt .out{background:transparent;color:#fff;border-color:#fff}.apbt .pri{background:#fff;color:#d70015}
+.apw.rep [data-aprep]{display:none}
+.apch{display:flex;flex-wrap:wrap;gap:8px}
+#apmsg{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--fill);color:var(--ink);width:100%;box-sizing:border-box}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -597,7 +608,7 @@ body.ro .step button:disabled,body.ro .tog input:disabled{opacity:.35}
 <aside class="side">
  <div class="brand"><img src="icon-192.png" alt=""><div><b>Le Pêcheur de l'Océan</b><small>Commandes des fêtes</small></div></div>
  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
- <div class="foot"><div class="roside">Consultation seule<small>Tu peux tout voir et chercher, et changer le statut des commandes. Le reste ne se modifie pas.</small></div><div class="sync"><i class="dot" id="dot"></i><span id="syncTxt">Connexion…</span></div><button class="btn out sm lo" data-logout hidden>Déconnexion</button></div>
+ <div class="foot"><div class="roside">Consultation seule<small>Tu peux tout voir et chercher, et changer le statut des commandes. Le reste ne se modifie pas.</small></div><div class="sync"><i class="dot" id="dot"></i><span id="syncTxt">Connexion…</span></div><button class="btn pri sm apb" data-appel hidden>Appeler</button><button class="btn out sm lo" data-logout hidden>Déconnexion</button></div>
 </aside>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
@@ -610,6 +621,7 @@ body.ro .step button:disabled,body.ro .tog input:disabled{opacity:.35}
 </form>
 <div class="dlgw" id="dlgw"><div class="dlg" id="dlg"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="apw" id="apw" role="alertdialog" aria-live="assertive"><div class="apc"><div class="apic" id="apic"></div><b id="apt"></b><p id="apm"></p><small id="aph"></small><div class="row apbt"><button class="btn out" data-apok>OK</button><button class="btn pri" data-aprep>J'arrive</button></div></div></div>
 
 <div class="login" id="login"><form id="loginForm">
  <img src="icon-192.png" alt="">
@@ -650,6 +662,7 @@ const IC={
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
  snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>',
+ bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0"/>',
  truck:'<path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4.2l3.3 3.6v2.9H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -756,7 +769,7 @@ function pageHead(V,ok,showNew){let s='';const n=d=>orders.filter(o=>d==='all'||
  else if(view==='imprimer')s='Bons, étiquettes et listes';
  else if(view==='produits')s=`${pl(Object.keys(prods).length,'produit')} au catalogue`;
  else if(view==='data')s=cap(jl(dataDay))}
- return `<header class="ph"><div><div class="phtop"><div class="sync"><i class="dot" id="dot2"></i><span id="syncTxt2"></span></div><button type="button" class="lien lom" data-logout>Se déconnecter</button></div><h1>${V.t}${canWrite?'':'<span class="rotag">Consultation</span>'}</h1>${s?`<p>${esc(s)}</p>`:''}</div>${showNew?`<button class="btn pri new" data-new aria-label="Nouvelle commande">${ic('plus')}<span>Nouvelle commande</span></button>`:''}</header>`}
+ return `<header class="ph"><div><div class="phtop"><div class="sync"><i class="dot" id="dot2"></i><span id="syncTxt2"></span></div><span class="phr"><button type="button" class="lien lom" data-appel ${canSt?'':'hidden'}>Appeler</button><button type="button" class="lien lom" data-logout>Se déconnecter</button></span></div><h1>${V.t}${canWrite?'':'<span class="rotag">Consultation</span>'}</h1>${s?`<p>${esc(s)}</p>`:''}</div>${showNew?`<button class="btn pri new" data-new aria-label="Nouvelle commande">${ic('plus')}<span>Nouvelle commande</span></button>`:''}</header>`}
 function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${cur===v?'on':''}${n?'':' nul'}${c}" aria-pressed="${cur===v}" data-${attr}="${v}" title="${esc(tip)}"><small>${t}</small><b>${big}</b><span><em>${n}</em> cmd</span></button>`;
  return `<div class="jours" role="group" aria-label="Jour de retrait">${JOURS.map(j=>b(j.v,j.d.replace('.',''),j.n.split(' ')[0],orders.filter(o=>o.jour===j.v).length,`${j.d} ${j.n}`)).join('')}${all?b('all','Tous','Tout',orders.length,'Tous les jours',' tous'):''}</div>`}
 
@@ -1312,9 +1325,32 @@ function stMenu(btn){const o=orders.find(x=>x.id===btn.dataset.stmenu);if(!o)ret
  m.style.left=x+'px';m.style.top=y+'px';btn.setAttribute('aria-expanded','true');m.querySelector('.on,button')?.focus({preventScroll:true})}
 function closeSt(){document.getElementById('stpop')?.remove();document.querySelectorAll('[data-stmenu][aria-expanded]').forEach(b=>b.removeAttribute('aria-expanded'))}
 addEventListener('scroll',closeSt,{passive:true});addEventListener('resize',closeSt);
-// petite vibration à chaque bouton : Android (vibrate) ; iPhone (astuce de l'interrupteur, iOS 18+)
-function vibre(){try{if(navigator.vibrate){navigator.vibrate(15);return}const l=document.createElement('label');l.ariaHidden='true';l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();l.remove()}catch(_){}}
-document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('button,a[href],[data-open]'))vibre()},true);
+// ===== Appel entre appareils : un appareil appuie sur « Appeler », les autres sonnent =====
+const monAppareil=localStorage.getItem('appareil')||(()=>{const v=Math.random().toString(36).slice(2,10);localStorage.setItem('appareil',v);return v})();
+let apCtx=null,apBip=null,apVu=null,apEcoute=null,apLock=null;
+// iPhone : le son ne marche qu'après un premier toucher, donc on prépare le son au premier toucher
+function prepSon(){try{if(navigator.audioSession)navigator.audioSession.type='playback';apCtx=apCtx||new (window.AudioContext||window.webkitAudioContext)();if(apCtx.state!=='running')apCtx.resume();const o=apCtx.createOscillator(),g=apCtx.createGain();g.gain.value=0;o.connect(g).connect(apCtx.destination);o.start();o.stop(apCtx.currentTime+.02)}catch(_){}
+ garderEcran()}
+function garderEcran(){if(!matchMedia('(pointer:coarse)').matches||!navigator.wakeLock||apLock||document.visibilityState!=='visible')return;navigator.wakeLock.request('screen').then(l=>{apLock=l;l.addEventListener('release',()=>apLock=null)}).catch(()=>{})}
+document.addEventListener('pointerdown',prepSon,{capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){garderEcran();if(apCtx&&apCtx.state!=='running')apCtx.resume().catch(()=>{})}});
+function bip(fort){if(!apCtx)return;try{const t=apCtx.currentTime;[0,.28,.56].slice(0,fort?3:2).forEach((d,k)=>{const o=apCtx.createOscillator(),g=apCtx.createGain();o.type='square';o.frequency.value=k%2?660:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.22);o.connect(g).connect(apCtx.destination);o.start(t+d);o.stop(t+d+.25)})}catch(_){}}
+function stopAppel(){clearInterval(apBip);apBip=null;$('#apw').classList.remove('open','rep');document.title=document.title.replace(/^🔔 /,'')}
+function montreAppel(a){const rep=a.type==='rep';$('#apic').innerHTML=ic('bell');$('#apt').textContent=rep?'J\'arrive !':'On t\'appelle !';$('#apm').textContent=a.msg||'';$('#aph').textContent=new Date(a.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ const w=$('#apw');w.classList.toggle('rep',rep);w.classList.add('open');if(!/^🔔 /.test(document.title))document.title='🔔 '+document.title;
+ try{navigator.vibrate?.(rep?[200]:[400,200,400,200,400])}catch(_){}
+ clearInterval(apBip);bip(!rep);if(rep){setTimeout(stopAppel,4000);return}let n=0;apBip=setInterval(()=>{if(++n>=20)return clearInterval(apBip);bip(true);try{navigator.vibrate?.([400,200,400])}catch(_){}},2000)}
+function ecouteAppel(){if(apEcoute||!fs)return;apEcoute=onSnapshot(collection(fs,'alertes'),s=>{const d=s.docs.find(x=>x.id==='appel'),a=d?d.data():{id:''};
+ if(apVu===null){apVu=a.id;return}if(!d)return;if(a.id===apVu)return;apVu=a.id;if(a.de===monAppareil||Date.now()-(a.t||0)>5*60e3)return;montreAppel(a)},e=>console.warn('appel',e))}
+function envoyerAppel(msg,type='appel'){const a={id:monAppareil+'-'+Date.now(),de:monAppareil,type,msg:msg||'',t:Date.now()};apVu=a.id;
+ return setDoc(doc(fs,'alertes','appel'),a).then(()=>toast(type==='rep'?'Réponse envoyée':'Ça sonne sur les autres appareils')).catch(e=>{fail(e)})}
+function appelDlg(){$('#dlg').innerHTML=`<b>Faire sonner les autres appareils</b><p class="pzh">Le téléphone sonne et affiche ton message, si le site y est ouvert.</p>
+ <input id="apmsg" placeholder="Message (facultatif)" enterkeyhint="send" autocomplete="off">
+ <div class="apch">${['Viens vite','Client au comptoir','Viens au camion','Besoin d\'aide'].map(m=>`<button type="button" class="btn out sm" data-apm="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+ <div class="row pzb"><button class="btn out" data-no>Annuler</button><button class="btn pri" data-yes>Faire sonner</button></div>`;
+ $('#dlgw').classList.add('open');const n=$('#apmsg');setTimeout(()=>n.focus(),50);const fin=()=>$('#dlgw').classList.remove('open');
+ const go=m=>{fin();envoyerAppel(m.trim())};n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go(n.value)}};
+ $('#dlg').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.apm)go(t.dataset.apm);else if(t.hasAttribute('data-no'))fin();else if(t.hasAttribute('data-yes'))go(n.value)}}
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!e.target.closest('#stpop,[data-stmenu]'))closeSt();if(!b)return;const d=b.dataset;
  if(d.stmenu){e.stopPropagation();document.getElementById('stpop')&&b.getAttribute('aria-expanded')?closeSt():stMenu(b);return}
  if(d.setst){const o=orders.find(x=>x.id===d.oid);closeSt();if(o&&o.statut!==d.setst)stChange(o,d.setst);return}
@@ -1329,6 +1365,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  else if(d.st){noplat=false;stat=stat===d.st?'tous':d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
  else if('new' in d){openForm(null)}
  else if('close' in d){closeForm()}
+ else if('appel' in d){appelDlg()}
+ else if('apok' in d){stopAppel()}
+ else if('aprep' in d){stopAppel();envoyerAppel('','rep')}
  else if('logout' in d){confirmDlg('Se déconnecter de cet appareil ?','Déconnexion',()=>signOut(auth))}
  else if(d.fjour&&edit){edit.jour=d.fjour;dirty=true;drawForm()}
  else if(d.fmode&&edit){edit.mode=d.fmode;dirty=true;drawForm()}
@@ -1396,7 +1435,7 @@ if(!FIREBASE_CONFIG?.apiKey||FIREBASE_CONFIG.apiKey.startsWith('A_REMPLIR')){rou
 else{
  const app=initializeApp(FIREBASE_CONFIG);fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
  auth=getAuth(app);setPersistence(auth,browserLocalPersistence).catch(()=>{});route();
- onAuthStateChanged(auth,u=>{canWrite=!u||!/@vue\.pecheur$/i.test(u.email||'');canSt=!!u;document.body.classList.toggle('ro',!canWrite);$('#login').classList.toggle('open',!u);$$('[data-logout]').forEach(b=>b.hidden=!u);
+ onAuthStateChanged(auth,u=>{canWrite=!u||!/@vue\.pecheur$/i.test(u.email||'');canSt=!!u;document.body.classList.toggle('ro',!canWrite);$('#login').classList.toggle('open',!u);$$('[data-logout],[data-appel]').forEach(b=>b.hidden=!u);if(u)ecouteAppel();else if(apEcoute){apEcoute();apEcoute=null;apVu=null}
   if(u){listen()}else{unsubs.forEach(x=>x());unsubs=[];orders=[];prods={};loaded={p:false,o:false};sync('','Non connecté');render()}});
  $('#loginForm').addEventListener('submit',e=>{e.preventDefault();const er=$('#loginErr');er.textContent='';
   signInWithEmailAndPassword(auth,$('#l_mail').value.trim(),$('#l_pw').value).catch(x=>{er.textContent=/invalid|wrong|not-found/.test(x.code)?'E-mail ou mot de passe incorrect':x.code==='auth/too-many-requests'?'Trop d\'essais, patiente un peu':x.code==='auth/network-request-failed'?'Pas de réseau':'Connexion impossible ('+x.code+')'})});
