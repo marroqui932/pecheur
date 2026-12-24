@@ -1312,6 +1312,9 @@ function stMenu(btn){const o=orders.find(x=>x.id===btn.dataset.stmenu);if(!o)ret
  m.style.left=x+'px';m.style.top=y+'px';btn.setAttribute('aria-expanded','true');m.querySelector('.on,button')?.focus({preventScroll:true})}
 function closeSt(){document.getElementById('stpop')?.remove();document.querySelectorAll('[data-stmenu][aria-expanded]').forEach(b=>b.removeAttribute('aria-expanded'))}
 addEventListener('scroll',closeSt,{passive:true});addEventListener('resize',closeSt);
+// petite vibration à chaque bouton : Android (vibrate) ; iPhone (astuce de l'interrupteur, iOS 18+)
+function vibre(){try{if(navigator.vibrate){navigator.vibrate(15);return}const l=document.createElement('label');l.ariaHidden='true';l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();l.remove()}catch(_){}}
+document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('button,a[href],[data-open]'))vibre()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!e.target.closest('#stpop,[data-stmenu]'))closeSt();if(!b)return;const d=b.dataset;
  if(d.stmenu){e.stopPropagation();document.getElementById('stpop')&&b.getAttribute('aria-expanded')?closeSt():stMenu(b);return}
  if(d.setst){const o=orders.find(x=>x.id===d.oid);closeSt();if(o&&o.statut!==d.setst)stChange(o,d.setst);return}
