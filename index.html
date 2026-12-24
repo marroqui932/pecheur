@@ -370,6 +370,7 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 
 /* infos importantes bien visibles : n°, sac ou plateau, nombres */
 .mt{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.35;white-space:nowrap;color:#fff;vertical-align:1px}
+.mt.bact{background:var(--ink);color:var(--card);margin-right:4px}
 .mt.pla{background:light-dark(#ececfb,#26254d);color:light-dark(#4b49c4,#9d9bff)}.mt.sac{background:light-dark(#9a7146,#ac8e68)}.mt.oub{background:#ff3b30}.mt.sp{background:var(--fill2);color:var(--ink)}
 .cpla{color:light-dark(#5856d6,#7d7aff)}.csac{color:light-dark(#8a6236,#c4a27a)}
 .c-no{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
@@ -477,13 +478,19 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .cam .cb svg{width:28px;height:28px;stroke-width:3;color:#fff}
 .cam .cn{font-size:30px;font-weight:700;letter-spacing:-.02em;min-width:2.6ch}.cam .cn small{font-size:13px;font-weight:500;color:var(--mute);margin-right:2px}
 .cam .cc{display:grid;gap:2px;min-width:0}.cam .cc b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cam .cc small{color:var(--mute);font-size:13.5px;white-space:normal}
-@media(max-width:480px){.cam{gap:10px;padding:10px 12px;grid-template-columns:40px auto minmax(0,1fr)}.cam .cn{font-size:24px}}
+@media(max-width:480px){.cam{gap:10px;padding:10px 12px;grid-template-columns:40px auto minmax(0,1fr) auto}.cam .cn{font-size:24px}.cbac{font-size:22px;min-width:44px;padding:5px 8px}}
 .cam .np{font-style:normal;font-weight:600;color:#c2500a}
 .cam.ok{background:light-dark(#eaf8ee,#16301f);border-color:var(--ok)}
 .cam.ok .cb{background:var(--ok);border-color:var(--ok)}
 .cam.ok .cn,.cam.ok .cc b{opacity:.6}
 .camraz{text-align:center;margin-top:16px}
 .camq{margin:0 0 12px}.camq .search{flex:1}
+.cam{grid-template-columns:44px auto minmax(0,1fr) auto}
+.cbac{display:grid;justify-items:center;line-height:1;padding:6px 10px;border-radius:10px;background:var(--ink);color:var(--card);font-size:26px;font-weight:700;min-width:52px}.cbac small{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.bacs{display:flex;gap:8px;overflow-x:auto;align-items:center;margin:0 0 12px;padding-bottom:2px}.bacs>span{color:var(--mute);font-size:14px;white-space:nowrap}
+.bacs button{display:grid;gap:1px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 12px;white-space:nowrap;cursor:pointer}.bacs button small{color:var(--mute);font-size:12px}.bacs button.on{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc) inset}
+.bacin{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600}.bacin input{flex:1;min-width:0;font:inherit;font-size:34px;font-weight:700;text-align:center;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--fill);color:var(--ink)}.bacin input.bad{border-color:#ff3b30}
+.bacch{display:flex;flex-wrap:wrap;gap:8px}.bacch .on{border-color:var(--acc);color:var(--acc)}
 @media print{.camtop,.camlist{display:none}}
 /* imprimer : seulement les commandes ajoutées après */
 .depuis{display:grid;gap:10px;padding:14px 16px;margin:0 0 16px}
@@ -745,22 +752,36 @@ function dayChips(cur,attr,all){const b=(v,t,big,n,tip,c='')=>`<button class="${
  return `<div class="jours" role="group" aria-label="Jour de retrait">${JOURS.map(j=>b(j.v,j.d.replace('.',''),j.n.split(' ')[0],orders.filter(o=>o.jour===j.v).length,`${j.d} ${j.n}`)).join('')}${all?b('all','Tous','Tout',orders.length,'Tous les jours',' tous'):''}</div>`}
 
 /* vue camion : cocher les commandes au fur et à mesure qu'on les charge */
-let camDay='2026-12-24',camGenre='sac',camCache=false,camQ='';
+let camDay='2026-12-24',camGenre='sac',camCache=false,camQ='',camBac=null,lastBac=+localStorage.getItem('lastBac')||0;
+const bacsDu=()=>[...new Set(orders.filter(o=>o.jour===camDay&&o.camion&&o.bac).map(o=>+o.bac))].sort((a,b)=>a-b);
+const majCam=(o,d)=>updateDoc(doc(fs,'commandes',o.id),{...d,maj:new Date().toISOString()}).catch(fail);
+function bacDlg(o){const bs=bacsDu(),nv=(bs.length?Math.max(...bs):0)+1,v=o.camion&&o.bac?+o.bac:lastBac||'';
+ $('#dlg').innerHTML=`<b>N° ${esc(o.num||'?')} · ${esc(o.nom||'')}</b><p class="pzh">${o.camion?'Ce sac est chargé. Change le bac ou décoche-le.':'Dans quel bac tu le mets ?'}</p>
+ <label class="bacin"><span>Bac n°</span><input id="bacn" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${v}"></label>
+ <div class="bacch">${bs.map(b=>`<button type="button" class="btn out sm${b===v?' on':''}" data-bk="${b}">Bac ${b}</button>`).join('')}<button type="button" class="btn out sm" data-bk="${nv}">+ Nouveau bac (${nv})</button></div>
+ <div class="row pzb">${o.camion?'<button class="btn out" data-unc>Décocher</button>':''}<button class="btn out" data-no>Annuler</button><button class="btn pri" data-yes>${o.camion?'Changer':'Dans le camion'}</button></div>`;
+ $('#dlgw').classList.add('open');const n=$('#bacn');setTimeout(()=>{n.focus();n.select()},50);
+ const fin=()=>$('#dlgw').classList.remove('open');
+ const ok=()=>{const b=parseInt(n.value.replace(/\D/g,''),10);if(!b){n.classList.add('bad');n.focus();return}lastBac=b;localStorage.setItem('lastBac',b);fin();majCam(o,{camion:true,bac:b});toast(`N° ${o.num||'?'} → bac ${b}`)};
+ n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};n.oninput=()=>n.classList.remove('bad');
+ $('#dlg').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.bk){n.value=t.dataset.bk;ok()}else if(t.hasAttribute('data-unc')){fin();majCam(o,{camion:false,bac:null})}else if(t.hasAttribute('data-no'))fin();else if(t.hasAttribute('data-yes'))ok()}}
 const camList=()=>sortO(orders.filter(o=>o.jour===camDay&&(camGenre==='tous'||isSac(o)===(camGenre==='sac'))));
 function vCamion(){const tout=camList(),n=tout.length,k=tout.filter(o=>o.camion).length,reste=n-k,
   jo=orders.filter(o=>o.jour===camDay),ns=jo.filter(isSac).length,
-  cq=camQ.trim(),list=cq?sortO(orders.filter(o=>o.jour===camDay&&trouve(o,cq))):camCache?tout.filter(o=>!o.camion):tout,pct=n?Math.round(k/n*100):0;
+  cq=camQ.trim(),bs=bacsDu(),fb=bs.includes(camBac)?camBac:null,list=cq?sortO(orders.filter(o=>o.jour===camDay&&trouve(o,cq))):fb?sortO(orders.filter(o=>o.jour===camDay&&o.camion&&+o.bac===fb)):camCache?tout.filter(o=>!o.camion):tout,pct=n?Math.round(k/n*100):0;
  const ligne=o=>{const pret=auCamion(o),ls=o.lignes||[];
   return `<button type="button" class="cam${o.camion?' ok':''}" data-cam="${o.id}" aria-pressed="${!!o.camion}" ${canWrite?'':'disabled'}>
   <span class="cb">${o.camion?ic('check'):''}</span>
   <span class="cn"><small>N°</small>${esc(o.num||'?')}</span>
-  <span class="cc"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.heure||'--:--')} · ${isSac(o)?'Sac':'Plateau'} · ${ls.length} article${ls.length>1?'s':''}${pret?'':` · <em class="np">${esc(ST[o.statut]||'À préparer')}</em>`}</small></span></button>`};
+  <span class="cc"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.heure||'--:--')} · ${isSac(o)?'Sac':'Plateau'} · ${ls.length} article${ls.length>1?'s':''}${pret?'':` · <em class="np">${esc(ST[o.statut]||'À préparer')}</em>`}</small></span>${o.camion&&o.bac?`<span class="cbac"><small>Bac</small>${esc(o.bac)}</span>`:''}</button>`};
  return `${dayChips(camDay,'cmday')}
  <div class="panel camtop"><div class="camn"><b>${k}</b><span>/ ${n} dans le camion</span></div>
  <div class="cbar"><i style="width:${pct}%"></i></div>
  <p>${!n?'Aucune commande pour ce choix.':reste?`Il en reste <b>${reste}</b> à charger.`:'<b>Tout est dans le camion.</b>'} Touche une ligne pour la cocher ou la décocher.</p>
  <div class="camf"><div class="seg" role="group" aria-label="Type">${[['sac','Sacs',ns],['plateau','Plateaux',jo.length-ns],['tous','Tout',jo.length]].map(([v,l,c])=>`<button data-cmg="${v}" aria-pressed="${camGenre===v}" class="${camGenre===v?'on':''}">${l}<small>${c}</small></button>`).join('')}</div>
  <button type="button" class="btn out sm" data-cmcache>${camCache?'Montrer tout':'Cacher ceux chargés'}</button></div></div>
+ ${bs.length?`<div class="bacs" role="group" aria-label="Bacs"><span>Par bac :</span>${bs.map(b=>{const c=orders.filter(o=>o.jour===camDay&&o.camion&&+o.bac===b).length;return `<button type="button" data-bacf="${b}" aria-pressed="${fb===b}" class="${fb===b?'on':''}"><b>Bac ${b}</b><small>${c} commande${c>1?'s':''}</small></button>`}).join('')}</div>`:''}
+ ${fb&&!cq?`<div class="filt">Seulement le bac ${fb} · <button class="lien" data-bacf="${fb}">Tout afficher</button></div>`:''}
  <div class="outils camq"><label class="search"><span class="sr" hidden>Chercher</span>${ic('search')}<input id="cq" type="search" placeholder="Nom, article, téléphone ou n°" value="${esc(camQ)}"></label></div>
  ${cq?`<p class="sub">${list.length} résultat${list.length>1?'s':''} le ${esc(jl(camDay))}, sacs et plateaux</p>`:''}
  ${cq&&!list.length?'<div class="empty"><b>Aucune commande ne correspond</b>Vérifie le nom ou le numéro.</div>':''}
@@ -804,7 +825,7 @@ function orderTable(list,all){const parH=tri==='heure';list=trier(list,all);
  const g=[];list.forEach(o=>{const k=(all?o.jour+' ':'')+((o.heure||'').slice(0,2)||'?');let G=g[g.length-1];if(!G||G.k!==k){G={k,o:[],j:o.jour,h:(o.heure||'').slice(0,2)};g.push(G)}G.o.push(o)});
  return `<div class="trim"><label for="tris">Trier par</label><select id="tris">${Object.entries(TRIS).map(([k,l])=>`<option value="${k}" ${tri===k?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn out sm" data-tri="${tri}" aria-label="Inverser l'ordre">${sens>0?'▲':'▼'}</button></div><div class="olist"><div class="ohead">${th('num')}${th('heure')}${th('nom')}<span>Contenu</span>${th('acompte','n')}${th('reste','n')}${th('statut')}<span></span></div>
  ${!parH?list.map(o=>row(o,all)).join(''):g.map(G=>{return `<div class="ghead">${all?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}<span><b>${G.o.length}</b> commande${G.o.length>1?'s':''} · <b class="cpla">${G.o.filter(o=>!isSac(o)).length}</b> plateau${G.o.filter(o=>!isSac(o)).length>1?'x':''} · <b class="csac">${G.o.filter(isSac).length}</b> sac${G.o.filter(isSac).length>1?'s':''} · <b>${G.o.filter(auCamion).length}</b> prête${G.o.filter(auCamion).length>1?'s':''}</span></div>`+G.o.map(o=>row(o)).join('')}).join('')}</div>`}
-const typeTag=o=>isSac(o)?'<span class="mt sac">SAC</span>':!platSet(o)?'<span class="mt oub">PLATEAU ?</span>':platTxt(o)?'<span class="mt pla">PLATEAU</span>':'<span class="mt sp">SANS PLATEAU</span>';
+const typeTag=o=>(o.camion&&o.bac?`<span class="mt bact">BAC ${esc(o.bac)}</span>`:'')+(isSac(o)?'<span class="mt sac">SAC</span>':!platSet(o)?'<span class="mt oub">PLATEAU ?</span>':platTxt(o)?'<span class="mt pla">PLATEAU</span>':'<span class="mt sp">SANS PLATEAU</span>');
 function row(o,jour){const t=totals(o),known=t.n&&!t.miss;
  const re=t.paid?'<span class="pill paid">Payé</span>':known?`<span class="mo">Reste </span><b>${t.est?'≈ ':''}${eur(t.reste)}</b>`:t.ac?`<span class="mo">Acompte ${eur(t.ac)}</span><span class="dko" style="color:var(--mute)">—</span>`:'<span style="color:var(--mute)">—</span>';
  const nxt=ST[nextSt(o)];
@@ -1289,7 +1310,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  if('printv' in d){const o=orders.find(x=>x.id===pv);if(o){$('#printArea').innerHTML=`<div class="bons solo">${bonHTML(clean(o))}</div>`;setTimeout(()=>window.print(),60)}return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
- if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.cmday){camDay=d.cmday;render()}else if(d.cmg){camGenre=d.cmg;render()}else if(d.cmcache!=null){camCache=!camCache;render()}else if(d.cam&&canWrite){const o=orders.find(x=>x.id===d.cam);if(o)updateDoc(doc(fs,'commandes',o.id),{camion:!o.camion,maj:new Date().toISOString()}).catch(fail)}else if(d.camraz!=null&&canWrite){const c=camList().filter(o=>o.camion);confirmDlg(c.length>1?`Décocher les ${c.length} commandes déjà cochées ?`:'Décocher la commande déjà cochée ?','Tout décocher',()=>c.forEach(o=>updateDoc(doc(fs,'commandes',o.id),{camion:false,maj:new Date().toISOString()}).catch(fail)))}else if(d.pdep0!=null){printDepuis='';localStorage.removeItem('printDepuis');render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
+ if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.cmday){camDay=d.cmday;render()}else if(d.cmg){camGenre=d.cmg;render()}else if(d.cmcache!=null){camCache=!camCache;render()}else if(d.bacf){camBac=camBac===+d.bacf?null:+d.bacf;render()}else if(d.cam&&canWrite){const o=orders.find(x=>x.id===d.cam);if(!o)return;if(isSac(o))bacDlg(o);else majCam(o,{camion:!o.camion})}else if(d.camraz!=null&&canWrite){const c=camList().filter(o=>o.camion);confirmDlg(c.length>1?`Décocher les ${c.length} commandes déjà cochées ?`:'Décocher la commande déjà cochée ?','Tout décocher',()=>c.forEach(o=>majCam(o,{camion:false,bac:null})))}else if(d.pdep0!=null){printDepuis='';localStorage.removeItem('printDepuis');render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
  else if(d.genre){genre=d.genre;noplat=false;q='';render()}
  else if(d.st){noplat=false;stat=stat===d.st?'tous':d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
  else if('new' in d){openForm(null)}
