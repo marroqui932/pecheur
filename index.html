@@ -463,6 +463,13 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 /* suppression d'une commande, en bas du formulaire */
 .delsec{border-top:1px solid var(--line);padding-top:18px;margin-top:6px}.delsec .btn{width:100%;justify-content:center}
 .btn.dangerf{background:#d70015;color:#fff}
+/* imprimer : seulement les commandes ajoutées après */
+.depuis{display:grid;gap:10px;padding:14px 16px;margin:0 0 16px}
+.depuis.on{box-shadow:0 0 0 2px var(--acc) inset}
+.depuis label{display:grid;gap:2px}.depuis label small{color:var(--mute)}
+.depuis .dl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.depuis input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:40px}
+.depuis .dres{margin:0;line-height:1.5}
 /* compte de consultation */
 .rotag{display:inline-block;margin-left:12px;vertical-align:6px;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0}
 .roside{display:none;padding:10px 12px;border-radius:10px;background:var(--card);font-size:13.5px;font-weight:600}.roside small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mute)}
@@ -966,6 +973,9 @@ function vData(){
 function vPrint(){const os=printOrders();
  return `<p class="sub">Choisis le jour, puis ce que tu veux imprimer. Sur iPhone, sélectionne ton imprimante AirPrint ou « Enregistrer dans Fichiers » en PDF.</p>
  ${dayChips(printDay,'prtday',true)}
+ <div class="panel depuis${printDepuis?' on':''}"><label for="pdep"><b>Seulement les commandes ajoutées après</b><small>Pour réimprimer juste les nouvelles. Laisse vide pour tout imprimer.</small></label>
+ <div class="dl"><input id="pdep" type="datetime-local" value="${esc(printDepuis)}">${printDepuis?'<button type="button" class="btn out sm" data-pdep0>Tout imprimer</button>':''}</div>
+ ${printDepuis?`<p class="dres">${os.length?`<b>${pl(os.length,'commande')}</b> à imprimer : ${os.map(o=>`N° ${esc(o.num||'?')} ${esc(o.nom||'')}`).join(' · ')}`:'<b>Aucune commande</b> ajoutée après cette heure pour ce jour.'}</p>`:''}</div>
  <div class="pcards">
  <div class="panel pcard"><div class="ic">${ic('tag')}</div><b>Bons pour les sacs</b><p>Un bon par commande, 6 par page A4 : grand n° de ticket, heure, contenu, remarque et reste à payer. À découper et glisser dans chaque sac.</p><button class="btn blue" data-print="bons" ${os.length?'':'disabled'}>${ic('print')}Imprimer ${os.length} bon${os.length>1?'s':''}</button></div>
  <div class="panel pcard"><div class="ic">${ic('tag')}</div><b>Étiquettes à plastifier (A6)</b><p>4 étiquettes par page A4, à découper sur les pointillés et à glisser dans des pochettes A6. Numéro et nom en très gros, puis heure, téléphone, contenu et reste à payer.</p><button class="btn blue" data-print="etiq" ${os.length?'':'disabled'}>${ic('print')}Imprimer ${os.length} étiquette${os.length>1?'s':''}</button></div>
@@ -976,7 +986,9 @@ function vPrint(){const os=printOrders();
  <div class="panel pcard"><div class="ic">${ic('tag')}</div><b>Codes PLU de la balance</b><p>Les articles présents dans au moins une commande, avec leur code et leur prix, une couleur par catégorie. Les codes se notent dans Produits ; s'il en manque, une case vide permet de l'écrire à la main.</p><button class="btn blue" data-print="plu" ${orders.length?'':'disabled'}>${ic('print')}Imprimer les codes</button></div></div>`}
 const aFaire=os=>os.filter(o=>!isSac(o)&&!auCamion(o));
 const sacsAFaire=os=>os.filter(o=>isSac(o)&&!auCamion(o)); // sacs pas encore prêts
-const printOrders=()=>sortO(orders.filter(o=>(printDay==='all'||o.jour===printDay)));
+let printDepuis=localStorage.getItem('printDepuis')||''; // n'imprimer que les commandes ajoutées après cette date (vide = toutes)
+const ajouteeApres=o=>!printDepuis||(o.cree&&new Date(o.cree)>=new Date(printDepuis));
+const printOrders=()=>sortO(orders.filter(o=>(printDay==='all'||o.jour===printDay)&&ajouteeApres(o)));
 // détail au kilo sur le ticket : 0,485 kg × 40,00 €/kg
 const kgDetail=l=>{const g=+l.poids,p=+prods[l.pid]?.prix;return auKg(l)&&g&&p?` <small>${kg3(g)} × ${eur(p)}/kg</small>`:''};
 function bonHTML(o){const t=totals(o);return `<div class="bon"><div class="bh"><span class="n"><small>N°</small> ${esc(o.num)}</span><span class="w"><b>${esc(o.heure||'--:--')}</b>${esc(J(o.jour).d+' '+J(o.jour).n)}${isSac(o)?'<br><span class="md">SAC</span>':''}</span></div>
@@ -1231,7 +1243,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
  if('printv' in d){const o=orders.find(x=>x.id===pv);if(o){$('#printArea').innerHTML=`<div class="bons solo">${bonHTML(clean(o))}</div>`;setTimeout(()=>window.print(),60)}return}
  if(d.tri){if(tri===d.tri)sens=-sens;else{tri=d.tri;sens=1}render();return}
  if('noplat' in d){noplat=!noplat;q='';render();return}
- if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
+ if(d.day){noplat=false;day=d.day;q='';render()}else if(d.pday){planDay=d.pday;render()}else if(d.prday){prepDay=d.prday;render()}else if(d.prtday){printDay=d.prtday;render()}else if(d.pdep0!=null){printDepuis='';localStorage.removeItem('printDepuis');render()}else if(d.dtday){dataDay=d.dtday;render()}else if(d.dtop){dataTop=d.dtop;render()}
  else if(d.genre){genre=d.genre;noplat=false;q='';render()}
  else if(d.st){noplat=false;stat=stat===d.st?'tous':d.st;render()}else if(d.mode){mode=d.mode;render()}else if(d.pmode){printMode=d.pmode;render()}
  else if('new' in d){openForm(null)}
@@ -1271,6 +1283,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.type==='checkbox')drawForm();else if(k==='prixFinal'||k==='acompte'||k==='consigneMontant')refreshSums()});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='tris'){tri=t.value;sens=1;render();return}
+ if(t.id==='pdep'){printDepuis=t.value;localStorage.setItem('printDepuis',printDepuis);render();return}
  if(edit&&t.dataset.ui!=null){edit.lignes[+t.dataset.ui].unite=t.value;dirty=true;drawForm();return}
  if(edit&&t.dataset.k==='num'){refreshNum();return}
  const row=t.closest('.prow');if(row&&t.dataset.f)saveProd(row)});
