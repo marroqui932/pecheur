@@ -499,6 +499,8 @@ mark{background:light-dark(#fff0a8,#5c4b00);color:var(--ink);border-radius:3px;p
 .depuis .dl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .depuis input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:40px}
 .depuis .dres{margin:0;line-height:1.5}
+/* camion : déjà retiré */
+.cam.dej{opacity:.6}.cam .dj{font-style:normal;color:var(--mute);font-weight:600}
 /* appel entre appareils */
 .phr{display:flex;gap:16px}.apb{margin-bottom:8px}
 .apw{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;background:#d70015;color:#fff;text-align:center}
@@ -790,18 +792,18 @@ function bacDlg(o){const bs=bacsDu(),nv=(bs.length?Math.max(...bs):0)+1,v=o.cami
  n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};n.oninput=()=>n.classList.remove('bad');
  $('#dlg').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.bk){n.value=t.dataset.bk;ok()}else if(t.hasAttribute('data-unc')){fin();majCam(o,{camion:false,bac:null})}else if(t.hasAttribute('data-no'))fin();else if(t.hasAttribute('data-yes'))ok()}}
 const camList=()=>sortO(orders.filter(o=>o.jour===camDay&&(camGenre==='tous'||isSac(o)===(camGenre==='sac'))));
-function vCamion(){const tout=camList(),n=tout.length,k=tout.filter(o=>o.camion).length,reste=n-k,
+function vCamion(){const tous=camList(),dej=o=>!o.camion&&o.statut==='retire',partis=tous.filter(dej),tout=tous.filter(o=>!dej(o)),n=tout.length,k=tout.filter(o=>o.camion).length,reste=n-k,
   jo=orders.filter(o=>o.jour===camDay),ns=jo.filter(isSac).length,
   cq=camQ.trim(),bs=bacsDu(),fb=bs.includes(camBac)?camBac:null,list=cq?sortO(orders.filter(o=>o.jour===camDay&&trouve(o,cq))):fb?sortO(orders.filter(o=>o.jour===camDay&&o.camion&&+o.bac===fb)):camCache?tout.filter(o=>!o.camion):tout,pct=n?Math.round(k/n*100):0;
- const ligne=o=>{const pret=auCamion(o),ls=o.lignes||[];
-  return `<button type="button" class="cam${o.camion?' ok':''}" data-cam="${o.id}" aria-pressed="${!!o.camion}" ${canWrite?'':'disabled'}>
+ const ligne=o=>{const pret=auCamion(o),ls=o.lignes||[],dj=dej(o);
+  return `<button type="button" class="cam${o.camion?' ok':''}${dj?' dej':''}" data-cam="${o.id}" aria-pressed="${!!o.camion}" ${canWrite?'':'disabled'}>
   <span class="cb">${o.camion?ic('check'):''}</span>
   <span class="cn"><small>N°</small>${esc(o.num||'?')}</span>
-  <span class="cc"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.heure||'--:--')} · ${isSac(o)?'Sac':'Plateau'} · ${ls.length} article${ls.length>1?'s':''}${pret?'':` · <em class="np">${esc(ST[o.statut]||'À préparer')}</em>`}</small></span>${o.camion&&o.bac?`<span class="cbac"><small>Bac</small>${esc(o.bac)}</span>`:''}</button>`};
+  <span class="cc"><b>${esc(o.nom||'Sans nom')}</b><small>${esc(o.heure||'--:--')} · ${isSac(o)?'Sac':'Plateau'} · ${ls.length} article${ls.length>1?'s':''}${dj?' · <em class="dj">Déjà retiré par le client</em>':pret?'':` · <em class="np">${esc(ST[o.statut]||'À préparer')}</em>`}</small></span>${o.camion&&o.bac?`<span class="cbac"><small>Bac</small>${esc(o.bac)}</span>`:''}</button>`};
  return `${dayChips(camDay,'cmday')}
  <div class="panel camtop"><div class="camn"><b>${k}</b><span>/ ${n} dans le camion</span></div>
  <div class="cbar"><i style="width:${pct}%"></i></div>
- <p>${!n?'Aucune commande pour ce choix.':reste?`Il en reste <b>${reste}</b> à charger.`:'<b>Tout est dans le camion.</b>'} Touche une ligne pour la cocher ou la décocher.</p>
+ <p>${!n?'Aucune commande pour ce choix.':reste?`Il en reste <b>${reste}</b> à charger.`:'<b>Tout est dans le camion.</b>'}${partis.length?` ${partis.length===1?'1 commande déjà retirée par le client n\'est pas comptée':`${partis.length} commandes déjà retirées par les clients ne sont pas comptées`}.`:''} Touche une ligne pour la cocher ou la décocher.</p>
  <div class="camf"><div class="seg" role="group" aria-label="Type">${[['sac','Sacs',ns],['plateau','Plateaux',jo.length-ns],['tous','Tout',jo.length]].map(([v,l,c])=>`<button data-cmg="${v}" aria-pressed="${camGenre===v}" class="${camGenre===v?'on':''}">${l}<small>${c}</small></button>`).join('')}</div>
  <button type="button" class="btn out sm" data-cmcache>${camCache?'Montrer tout':'Cacher ceux chargés'}</button></div></div>
  ${bs.length?`<div class="bacs" role="group" aria-label="Bacs"><span>Par bac :</span>${bs.map(b=>{const c=orders.filter(o=>o.jour===camDay&&o.camion&&+o.bac===b).length;return `<button type="button" data-bacf="${b}" aria-pressed="${fb===b}" class="${fb===b?'on':''}"><b>Bac ${b}</b><small>${c} commande${c>1?'s':''}</small></button>`}).join('')}</div>`:''}
@@ -810,6 +812,7 @@ function vCamion(){const tout=camList(),n=tout.length,k=tout.filter(o=>o.camion)
  ${cq?`<p class="sub">${list.length} résultat${list.length>1?'s':''} le ${esc(jl(camDay))}, sacs et plateaux</p>`:''}
  ${cq&&!list.length?'<div class="empty"><b>Aucune commande ne correspond</b>Vérifie le nom ou le numéro.</div>':''}
  ${list.length?`<div class="camlist">${list.map(ligne).join('')}</div>`:n&&!cq?'<div class="empty"><b>Tout est chargé</b>Touche « Montrer tout » pour revoir la liste.</div>':''}
+ ${!cq&&!fb&&!camCache&&partis.length?`<p class="sub">Déjà retiré par le client, pas besoin de charger :</p><div class="camlist">${sortO(partis).map(ligne).join('')}</div>`:''}
  ${canWrite&&k?`<p class="sub camraz"><button type="button" class="lien" data-camraz>Tout décocher</button> pour recommencer le chargement de ce choix.</p>`:''}`}
 
 /* vue commandes */
