@@ -560,6 +560,17 @@ body.ro .step button:disabled,body.ro .tog input:disabled{opacity:.35}
  #printArea .inv li i{width:12px;height:12px;border:1.4px solid #6b7c8c;border-radius:3px}
  #printArea .inv li b{font-weight:600}#printArea .inv li small{display:block;font-size:11px;color:#555;white-space:normal}
  #printArea .inv li strong{font-size:14.5px;font-weight:800;text-align:right;white-space:nowrap}
+ #printArea .inv .tot.t2{grid-template-columns:repeat(2,1fr)}
+ #printArea .invt{width:100%;border-collapse:collapse;font-size:13px}
+ #printArea .invt th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#555;padding:4px 8px;border-bottom:2px solid #111}
+ #printArea .invt td{padding:5px 8px;border-bottom:1px solid #d5dde4;vertical-align:middle;white-space:nowrap}
+ #printArea .invt tr{break-inside:avoid}
+ #printArea .invt .ck{width:14px;padding-left:2px;padding-right:2px}#printArea .invt .ck i{display:block;width:12px;height:12px;border:1.4px solid #6b7c8c;border-radius:3px}
+ #printArea .invt .pn{white-space:normal;width:38%}#printArea .invt .pn b{font-weight:700;font-size:13.5px}
+ #printArea .invt small{display:block;font-size:11px;color:#555;font-weight:400}
+ #printArea .invt .tt{text-align:right}#printArea .invt td.tt{font-size:15px;font-weight:800}
+ #printArea .invt tr.cat td{padding:12px 0 4px;border-bottom:2px solid var(--n);color:var(--n);font-size:15px;font-weight:800;break-after:avoid}
+ #printArea .invt tr.cat em{font-style:normal;font-weight:500;font-size:11px;color:#555;margin-left:8px}
  #printArea .tb{font-size:12.5px}#printArea .tb th{background:none;border:0;border-bottom:1.5px solid var(--n);color:#555;font-size:11px;font-weight:600;padding:3px 7px}#printArea .tb th.r{text-align:right}
  #printArea .tb td{border:0;border-bottom:1px solid #d5dde4;padding:5px 7px;vertical-align:middle}#printArea .tb tr{break-inside:avoid;page-break-inside:avoid}
  #printArea .tb small{display:block;font-size:11px;color:#555;font-weight:500}#printArea .tb .ck{width:14px;padding-right:2px}#printArea .tb .ck i{display:block;width:13px;height:13px;border:1.4px solid #6b7c8c;border-radius:3px}
@@ -642,7 +653,7 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersist
 {
 const SEED=[["huit-fines-de-claire-n3", "Fines de claire n°3", "Huîtres", ["dz", "pc"]], ["huit-fines-de-claire-label-rouge", "Fines de claire Label Rouge", "Huîtres", ["dz", "pc"]], ["huit-fines-de-claire-n2", "Fines de claire n°2", "Huîtres", ["dz", "pc"]], ["huit-speciale-n3", "Spéciale n°3", "Huîtres", ["dz", "pc"]], ["huit-bretonne-legris-n3", "Bretonne Legris n°3", "Huîtres", ["dz", "pc"]], ["huit-normande-n3", "Normande n°3", "Huîtres", ["dz", "pc"]], ["huit-isigny-n3", "Isigny n°3", "Huîtres", ["dz", "pc"]], ["huit-gillardeau-n3", "Gillardeau n°3", "Huîtres", ["dz", "pc"]], ["huit-gillardeau-n2", "Gillardeau n°2", "Huîtres", ["dz", "pc"]], ["huit-plate-n2", "Plate n°2", "Huîtres", ["dz", "pc"]], ["huit-belon", "Belon", "Huîtres", ["dz", "pc"]], ["huit-cancale", "Cancale", "Huîtres", ["dz", "pc"]], ["huit-saint-vaast", "Saint-Vaast", "Huîtres", ["dz", "pc"]], ["huit-pousse-en-claire", "Pousse en claire", "Huîtres", ["dz", "pc"]], ["crev-grises", "Grises", "Crevettes", ["pc", "g"]], ["crev-madagascar-30-40", "Madagascar 30/40", "Crevettes", ["pc", "g"]], ["crev-madagascar-20-30", "Madagascar 20/30", "Crevettes", ["pc", "g"]], ["crev-gambas-sauvages", "Gambas sauvages", "Crevettes", ["pc", "g"]], ["crev-equateur-30-40", "Équateur 30/40", "Crevettes", ["pc", "g"]], ["crev-equateur-20-30", "Équateur 20/30", "Crevettes", ["pc", "g"]], ["crev-bouquet-breton", "Bouquet breton", "Crevettes", ["pc", "g"]], ["crev-majestueuses", "Majestueuses", "Crevettes", ["pc", "g"]], ["crus-langoustines", "Langoustines", "Crustacés", ["pc"]], ["crus-langoustes", "Langoustes", "Crustacés", ["pc"]], ["crus-pinces-de-crabe", "Pinces de crabe", "Crustacés", ["pc"]], ["crus-tourteaux", "Tourteaux", "Crustacés", ["pc"]], ["crus-homards", "Homards", "Crustacés", ["pc"]], ["crus-pattes-de-king-crab", "Pattes de King Crab", "Crustacés", ["pc"]], ["coqu-bulots", "Bulots", "Coquillages", ["g", "pc"]], ["coqu-bigorneaux", "Bigorneaux", "Coquillages", ["g", "pc"]], ["coqu-palourdes", "Palourdes", "Coquillages", ["g", "pc"]], ["coqu-coques", "Coques", "Coquillages", ["g", "pc"]], ["coqu-amandes", "Amandes", "Coquillages", ["g", "pc"]], ["coqu-moules", "Moules", "Coquillages", ["g", "pc"]], ["coqu-praires", "Praires", "Coquillages", ["g", "pc"]], ["coqu-oursins", "Oursins", "Coquillages", ["g", "pc"]], ["dive-noix-de-saint-jacques", "Noix de Saint-Jacques", "Divers", ["pc", "g"]], ["dive-aioli", "Aïoli", "Divers", ["pc", "g"]], ["dive-mayonnaise", "Mayonnaise", "Divers", ["pc", "g"]], ["dive-citron", "Citron", "Divers", ["pc", "g"]], ["dive-salade-de-crabe", "Salade de crabe", "Divers", ["pc", "g"]], ["dive-vinaigre-echalote", "Vinaigre échalote", "Divers", ["pc", "g"]], ["dive-tranches-de-saumon-fume", "Tranches de saumon fumé", "Divers", ["pc", "g"]], ["dive-paquet-de-blinis", "Paquet de blinis", "Divers", ["pc", "g"]]];
 
-const JOURS=[{v:'2026-12-24',d:'Jeu.',n:'24 déc.'},{v:'2026-12-25',d:'Ven.',n:'25 déc.'},{v:'2026-12-26',d:'Sam.',n:'26 déc.'},{v:'2026-12-28',d:'Lun.',n:'28 déc.'},{v:'2026-12-31',d:'Jeu.',n:'31 déc.'},{v:'2027-01-01',d:'Ven.',n:'1er janv.'}];
+const JOURS=[{v:'2026-12-24',d:'Jeu.',n:'24 déc.'},{v:'2026-12-31',d:'Jeu.',n:'31 déc.'}];
 const CATS=['Huîtres','Crevettes','Crustacés','Coquillages','Poissons','Divers'];
 const POISSONS=['Bar','Cabillaud','Dorade','Églefin','Lieu','Lotte','Merlan','Saumon','Sole','Turbot'],TYPES=['Filet','Entier','Pavé','Dos','Darne'];
 const UL={dz:'douz.',pc:'pc',g:'g'},ULONG={dz:'douzaine',pc:'pièce',g:'gramme'};
@@ -1137,13 +1148,22 @@ function printHTML(kind){const os=printOrders();let body='';
   <ul>${(o.lignes||[]).map(l=>`<li><b>${esc(fmtQ(l.qte,l.unite))}</b> ${esc(pname(l))}</li>`).join('')}</ul>${o.notes?`<div class="erq">${esc(o.notes)}</div>`:''}
   <div class="epay">${t.paid?`<span>${consOn(o)?'Consigne'+(t.cons?' '+eur(t.cons):''):''}</span><b>DÉJÀ PAYÉ</b>`:`<span>${consOn(o)?'Consigne'+(t.cons?' '+eur(t.cons):'')+' · ':''}${t.ac?'Acompte '+eur(t.ac)+' · ':''}Reste</span><b>${resteTxt(t)}</b>`}</div></div>`}).join('')}</div>`).join('')}
  if(kind==='prep'){const {os,inv}=inventory(printDay), // le jour choisi en haut (ou tous les jours)
-  ids=Object.keys(inv),som=f=>os.reduce((n,o)=>n+f(o),0),nP=som(o=>isSac(o)?0:+o.platP||0),nG=som(o=>isSac(o)?0:+o.platG||0);
-  const nH=ids.filter(id=>prods[id]?.cat==='Huîtres').reduce((n,id)=>n+(inv[id].pc||0)+(inv[id].dz||0)*12,0);
-  const lig=id=>{const r=inv[id],n=invNote(r),q=invMain(r)+(n?' · '+n:''),d=invSub(r);return `<li><i></i><span><b>${esc(prods[id]?.nom||r.nom||'?')}</b>${d?`<small>${esc(d)}</small>`:''}</span><strong>${esc(q)}</strong></li>`};
-  const bloc=(c,l)=>l.length?`<section><h2>${esc(c)}<em>${l.length} produit${l.length>1?'s':''}</em></h2><ul>${l.map(lig).join('')}</ul></section>`:'';
-  return `<div class="inv">${docTete('Marchandise à prévoir',ids.some(id=>inv[id].kg>inv[id].pese)?' · ≈ poids estimé, prévoir un peu de marge':'')}
-  ${docTot([[os.filter(o=>!isSac(o)).length,'plateaux'],[os.filter(isSac).length,'sacs'],[nf(nH,0),'huîtres'],...(nP||nG?[[nP,'petits / moyens'],[nG,'grands']]:[])])}
-  <div class="cols">${CATS.map(c=>bloc(c,plist().filter(p=>p.cat===c&&inv[p.id]).map(p=>p.id))).join('')}${bloc('Autres',ids.filter(id=>!CATS.includes(prods[id]?.cat)))}</div></div>`}
+  ids=Object.keys(inv),nPl=os.filter(o=>!isSac(o)).length,nSa=os.filter(isSac).length;
+  const dzTxt=r=>{const n=Math.round((r.dz||0)*12+(r.pc||0)),w=Math.floor(n/12),m=n%12;return n?(w?w+' douz.'+(m?' + '+m+' pc':''):m+' pc'):''};
+  // ce qui a été commandé, tel quel : pièces et/ou grammes
+  const cmdTxt=r=>r.mode==='dz'?[dzTxt(r),r.g?kgs(r.g):''].filter(Boolean).join(' + '):[r.pc?nf(r.pc,1)+' pc':'',r.g?kg1(r.g)+' au poids':''].filter(Boolean).join(' + ')||'—';
+  const peseTxt=r=>r.mode==='dz'||!r.pese?'—':kg1(r.pese)+(r.pese>=r.kg&&!r.sansPds?' (tout)':'');
+  // total à prévoir : kg pour ce qui se vend au poids, pièces sinon (avec le poids estimé en dessous)
+  const totTxt=r=>{if(r.mode==='dz')return [dzTxt(r),r.g?kgs(r.g):''].filter(Boolean).join(' + ')||'—';
+   if(r.mode==='pc')return `${r.pc?nf(r.pc,1)+' pc':''}${r.g?(r.pc?' + ':'')+kgs(r.g):''}`+(r.auKg&&r.kg&&!r.sansPds?`<small>≈ ${kg1(r.kg)}</small>`:'');
+   const ex=r.pese>=r.kg&&!r.sansPds;return (r.kg?(ex?'':'≈ ')+kg1(r.kg):'')+(r.sansPds?(r.kg?' + ':'')+nf(r.sansPds,1)+' pc':'')||'—'};
+  const sous=r=>r.mode!=='dz'&&r.pm&&(r.mode==='kg'||r.auKg)?`≈ ${gpc(r.pm.w)} · ${r.pm.src}`:'';
+  const lig=id=>{const r=inv[id],sb=sous(r);return `<tr><td class="ck"><i></i></td><td class="pn"><b>${esc(prods[id]?.nom||r.nom||'?')}</b>${sb?`<small>${esc(sb)}</small>`:''}</td><td>${esc(cmdTxt(r))}</td><td>${esc(peseTxt(r))}</td><td class="tt">${totTxt(r)}</td></tr>`};
+  const bloc=(c,l)=>l.length?`<tbody><tr class="cat"><td colspan="5">${esc(c)}<em>${l.length} produit${l.length>1?'s':''}</em></td></tr>${l.map(lig).join('')}</tbody>`:'';
+  return `<div class="inv">${docTete('Marchandise à prévoir',' · ≈ = poids estimé, prévoir un peu de marge')}
+  <div class="tot t2"><div><b>${nPl}</b><span>plateaux</span></div><div><b>${nSa}</b><span>sacs</span></div></div>
+  <table class="invt"><thead><tr><th></th><th>Produit</th><th>Commandé</th><th>Déjà pesé</th><th class="tt">À prévoir</th></tr></thead>
+  ${CATS.map(c=>bloc(c,plist().filter(p=>p.cat===c&&inv[p.id]).map(p=>p.id))).join('')}${bloc('Autres',ids.filter(id=>!CATS.includes(prods[id]?.cat)))}</table></div>`}
  if(kind==='retraits'){const g=[];os.slice().sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')||(+a.num||0)-(+b.num||0)).forEach(o=>{const h=(o.heure||'').slice(0,2),k=o.jour+h;if(g.at(-1)?.k!==k)g.push({k,h,j:o.jour,o:[]});g.at(-1).o.push(o)});
   const np=os.filter(o=>!o.paye).length;
   return `<div class="inv">${docTete('Liste des retraits','')}${docTot([[os.length,'commandes'],[os.length-np,'déjà payées'],[np,'à encaisser'],[os.filter(consOn).length,'avec consigne']])}
