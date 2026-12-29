@@ -1142,7 +1142,7 @@ function printHTML(kind){const os=printOrders();let body='';
   const lig=id=>{const r=inv[id],n=invNote(r),q=invMain(r)+(n?' · '+n:''),d=invSub(r);return `<li><i></i><span><b>${esc(prods[id]?.nom||r.nom||'?')}</b>${d?`<small>${esc(d)}</small>`:''}</span><strong>${esc(q)}</strong></li>`};
   const bloc=(c,l)=>l.length?`<section><h2>${esc(c)}<em>${l.length} produit${l.length>1?'s':''}</em></h2><ul>${l.map(lig).join('')}</ul></section>`:'';
   return `<div class="inv">${docTete('Marchandise à prévoir',ids.some(id=>inv[id].kg>inv[id].pese)?' · ≈ poids estimé, prévoir un peu de marge':'')}
-  ${docTot([[os.length,'commandes'],[nf(nH,0),'huîtres'],[nP,'plateaux petits / moyens'],[nG,'grands plateaux']])}
+  ${docTot([[os.filter(o=>!isSac(o)).length,'plateaux'],[os.filter(isSac).length,'sacs'],[nf(nH,0),'huîtres'],...(nP||nG?[[nP,'petits / moyens'],[nG,'grands']]:[])])}
   <div class="cols">${CATS.map(c=>bloc(c,plist().filter(p=>p.cat===c&&inv[p.id]).map(p=>p.id))).join('')}${bloc('Autres',ids.filter(id=>!CATS.includes(prods[id]?.cat)))}</div></div>`}
  if(kind==='retraits'){const g=[];os.slice().sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')||(+a.num||0)-(+b.num||0)).forEach(o=>{const h=(o.heure||'').slice(0,2),k=o.jour+h;if(g.at(-1)?.k!==k)g.push({k,h,j:o.jour,o:[]});g.at(-1).o.push(o)});
   const np=os.filter(o=>!o.paye).length;
