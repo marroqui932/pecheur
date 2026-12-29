@@ -837,7 +837,8 @@ function emptyOrders(ofDay,qq){
  if(qq||ofDay.length)return '<div class="empty"><b>Aucune commande ne correspond</b>Change les filtres ou la recherche.</div>';
  return `<div class="empty"><b>Aucune commande le ${esc(jl(day))}</b>${canWrite?'Touche « + Nouvelle commande » pour recopier un ticket du carnet.':''}${Object.keys(prods).length?'':'<br><br><a class="btn blue" href="#produits">Commencer par le catalogue</a>'}</div>`}
 const TRIS={num:'N°',heure:'Heure',nom:'Client',acompte:'Acompte',reste:'Reste',statut:'Statut'};
-function triVal(o){if(tri==='num')return /^\d+$/.test(String(o.num).trim())?+o.num:null;if(tri==='nom')return o.nom||null;if(tri==='acompte')return +o.acompte||0;
+function triVal(o){if(tri==='num')return String(o.num??'').trim().toLowerCase()||null; // 1, 2… puis e1, e2… dans l'ordre
+ if(tri==='nom')return o.nom||null;if(tri==='acompte')return +o.acompte||0;
  if(tri==='statut')return Object.keys(ST).indexOf(o.statut);if(tri==='reste'){const t=totals(o);return t.paid?0:t.n&&!t.miss?t.reste:null}
  return o.heure||null}
 function trier(list,all){const parJour=(a,b)=>all?(a.jour||'').localeCompare(b.jour||''):0;
@@ -845,7 +846,7 @@ function trier(list,all){const parJour=(a,b)=>all?(a.jour||'').localeCompare(b.j
  return sortO(list).sort((a,b)=>{const x=v.get(a),y=v.get(b);let c=0;
   if(tri==='heure'){c=parJour(a,b);if(c)return c*sens}
   if(x===null||y===null){if(x!==y)return x===null?1:-1} // valeur inconnue : toujours à la fin
-  else c=typeof x==='string'?x.localeCompare(y,'fr'):x-y;
+  else c=typeof x==='string'?x.localeCompare(y,'fr',{numeric:true}):x-y;
   return c*sens||parJour(a,b)})}
 const th=(k,c='')=>`<span class="${c}"><button type="button" class="th ${tri===k?'on':''}" data-tri="${k}" title="Trier par ${TRIS[k]}">${TRIS[k]}<i>${tri===k?(sens>0?'▲':'▼'):''}</i></button></span>`;
 function orderTable(list,all){const parH=tri==='heure';list=trier(list,all);
@@ -887,19 +888,46 @@ function vPlanning(){
  :`<div class="empty"><b>Aucun retrait prévu le ${esc(jl(planDay))}</b>Les commandes apparaîtront ici, regroupées par heure.</div>`}`}
 
 /* vue marchandise */
-function inventory(dv){const os=orders.filter(o=>dv==='all'||o.jour===dv),inv={};
- os.forEach(o=>(o.lignes||[]).forEach(l=>{const r=inv[l.pid]=inv[l.pid]||{dz:0,pc:0,g:0,ids:new Set(),nom:l.nom};r[l.unite]=(r[l.unite]||0)+(+l.qte||0);r.ids.add(o.id)}));return{os,inv}}
-// vendu au kilo, commandé à la pièce, poids d'une pièce connu : tout en kilos (les huîtres restent en douzaines)
-const invKg=()=>null; // pas de conversion en kilos estimés pour l'instant
-function invMain(r,pid){const k=invKg(r,pid);if(k)return '≈ '+kgs(k.g);const p=[];const oy=r.dz||(pid&&prods[pid]?.cat==='Huîtres');if(oy&&(r.dz||r.pc)){const n=Math.round((r.dz||0)*12+(r.pc||0)),w=Math.floor(n/12),m=n%12;p.push(w?w+' douz.'+(m?' + '+m+' pc':''):m+' pc')}else{if(r.pc)p.push(nf(r.pc,1)+' pc')}if(r.g)p.push(kgs(r.g));return p.join(' + ')||'—'}
-function invSub(r,pid){const k=invKg(r,pid);if(k)return `${nf(k.n,1)} pc × ${g1(k.w)}${r.g?' + '+kgs(r.g)+' commandés au poids':''}`;
- const w=pdsPc(prods[pid]),s=[];const oy=r.dz||prods[pid]?.cat==='Huîtres';if(oy&&(r.dz||r.pc))s.push(nf((r.dz||0)*12+(r.pc||0),0)+' huîtres au total');
+// poids moyen d'une pièce quand il n'y a encore aucune pesée (moyennes des pesées des fêtes 2026)
+const REPLI={'dive-noix-de-saint-jacques':26,'crus-langoustines':71,'crev-gambas-sauvages':127,'crev-equateur-20-30':36,'crev-madagascar-20-30':36,'crev-madagascar-30-40':31,'crev-majestueuses':37,'coqu-bulots':18,'crus-pinces-de-crabe':135,'crus-homards':466,'crus-langoustes':485,'crus-tourteaux':590,'coqu-oursins':80,'coqu-praires':45,'pmxxcdei9':172,'dive-tranches-de-saumon-fume':68,'poi-pave-de-saumon':188,'coqu-moules':32,'pmxxbj9bt':112,'poi-filet-de-bar':155,'poi-dorade-entiere':740,'poi-bar-entier':1320,'poi-turbot-entier':1275,'coqu-bigorneaux':4,'coqu-palourdes':12,'coqu-amandes':20,'crev-grises':3,'crev-gambas-crues':50};
+// erreurs de saisie connues : pas prises pour calculer le poids moyen (n° de commande, produit)
+const HORS=[['945','crev-gambas-crues'],['108','dive-tranches-de-saumon-fume']];
+const horsCalc=(o,l)=>HORS.some(([n,id])=>String(o.num).trim()===n&&l.pid===id);
+// poids moyen d'une pièce : d'après les pesées (sans celles à plus de ×2 ou ÷2 de la médiane), sinon le catalogue, sinon le repli
+function poidsMoyens(){const by={},res={};
+ orders.forEach(o=>(o.lignes||[]).forEach(l=>{const q=+l.qte,w=+l.poids;if(l.unite==='pc'&&q>0&&w>0&&!horsCalc(o,l))(by[l.pid]=by[l.pid]||[]).push([q,w])}));
+ Object.keys({...prods,...by}).forEach(id=>{const a=by[id]||[];let w=0,n=0;
+  if(a.length){const r=a.map(([q,g])=>g/q).sort((x,y)=>x-y),h=r.length>>1,m=r.length%2?r[h]:(r[h-1]+r[h])/2,k=a.filter(([q,g])=>g/q<=m*2&&g/q>=m/2),Q=k.reduce((t,x)=>t+x[0],0);if(Q){w=k.reduce((t,x)=>t+x[1],0)/Q;n=k.length}}
+  if(w)res[id]={w,src:pl(n,'pesée')};else if(+prods[id]?.poidsPc>0)res[id]={w:+prods[id].poidsPc,src:'fiche produit'};else if(REPLI[id])res[id]={w:REPLI[id],src:'moyenne des fêtes'}});return res}
+// comment on compte : 'dz' huîtres, 'pc' vendu à la pièce, 'kg' tout le reste
+function invMode(pid,r){const p=prods[pid],u=p?.unites||[];if(r?.dz||p?.cat==='Huîtres'||u.join()==='dz')return 'dz';if(p?.prixPar==='pc'||(u.length===1&&u[0]==='pc'))return 'pc';return 'kg'}
+function inventory(dv){const os=orders.filter(o=>dv==='all'||o.jour===dv),inv={},pm=poidsMoyens();
+ os.forEach(o=>(o.lignes||[]).forEach(l=>{const r=inv[l.pid]=inv[l.pid]||{dz:0,pc:0,g:0,kg:0,pese:0,sansPds:0,ids:new Set(),nom:l.nom},q=+l.qte||0,w=pm[l.pid]?.w||0;
+  r[l.unite]=(r[l.unite]||0)+q;r.ids.add(o.id);
+  if(l.unite==='dz')return;
+  if(+l.poids>0){r.kg+=+l.poids;r.pese+=+l.poids}else if(l.unite==='g')r.kg+=q;else if(w)r.kg+=q*w;else r.sansPds+=q}));
+ Object.entries(inv).forEach(([id,r])=>{r.mode=invMode(id,r);r.pm=pm[id];r.auKg=prods[id]?.prixPar==='kg'});return{os,inv}}
+const kg1=g=>nf(g/1000,g<1000?2:1)+' kg';
+const gpc=w=>nf(w,w<10?1:0)+' g/pc';
+function invMain(r){
+ if(r.mode==='dz'){const n=Math.round((r.dz||0)*12+(r.pc||0)),w=Math.floor(n/12),m=n%12;return (n?(w?w+' douz.'+(m?' + '+m+' pc':''):m+' pc'):'')+(r.g?(n?' + ':'')+kgs(r.g):'')||'—'}
+ if(r.mode==='pc'){const p=[];if(r.pc)p.push(nf(r.pc,1)+' pc');if(r.g)p.push(kgs(r.g));return p.join(' + ')||'—'}
+ return (r.kg?kg1(r.kg):'')+(r.sansPds?(r.kg?' + ':'')+nf(r.sansPds,1)+' pc':'')||'—'}
+// petite ligne à côté du total
+function invNote(r){if(r.mode==='kg')return r.pese&&r.kg?(r.pese>=r.kg?'tout est pesé':`dont ${kg1(r.pese)} déjà pesés`):'';
+ if(r.mode==='pc'&&r.auKg&&r.kg&&!r.sansPds)return `≈ ${kg1(r.kg)}`;return ''}
+// petite ligne sous le nom
+function invSub(r){const s=[];
+ if(r.mode==='dz'){const n=(r.dz||0)*12+(r.pc||0);if(n)s.push(nf(n,0)+' huîtres au total')}
+ else if(r.pm&&(r.mode==='kg'||r.auKg))s.push(`≈ ${gpc(r.pm.w)} (${r.pm.src})`);
+ if(r.mode==='kg'&&r.sansPds)s.push(`${nf(r.sansPds,1)} pc sans poids moyen connu`);
  return s.join(' · ')}
 function vPrep(){
  const {os,inv}=inventory(prepDay);
  const prepd=os.filter(o=>o.statut!=='attente').length,pct=os.length?Math.round(prepd/os.length*100):0;
  const ids=Object.keys(inv),rowsFor=list=>list.map(id=>{const r=inv[id];
-  return `<tr><td><b>${esc(prods[id]?.nom||r.nom||'?')}</b>${invSub(r,id)?`<small>${invSub(r,id)}</small>`:''}</td><td class="n big">${invMain(r,id)}</td></tr>`}).join('');
+  const sb=invSub(r),nt=invNote(r);
+  return `<tr><td><b>${esc(prods[id]?.nom||r.nom||'?')}</b>${sb?`<small>${esc(sb)}</small>`:''}</td><td class="n big">${esc(invMain(r))}${nt?`<small>${esc(nt)}</small>`:''}</td></tr>`}).join('');
  let rows='';CATS.forEach(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]).map(p=>p.id);if(l.length)rows+=`<tr class="cat"><td colspan="2">${c}</td></tr>`+rowsFor(l)});
  const orphan=ids.filter(id=>!prods[id]);if(orphan.length)rows+=`<tr class="cat"><td colspan="2">Produits retirés du catalogue</td></tr>`+rowsFor(orphan);
  return `${dayChips(prepDay,'prday',true)}
@@ -909,7 +937,7 @@ function vPrep(){
  :'<div class="empty"><b>Rien à prévoir pour l\'instant</b>Les quantités se calculent toutes seules à partir des commandes.</div>'}
  `}
 function invText(dv){const {os,inv}=inventory(dv);let t=`Le Pêcheur de l'Océan · à prévoir pour ${jl(dv)} (${os.length} commandes)\n`;
- CATS.forEach(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]);if(!l.length)return;t+=`\n${c.toUpperCase()}\n`;l.forEach(p=>{const r=inv[p.id],s=invSub(r,p.id);t+=`• ${p.nom} : ${invMain(r,p.id)}${s?` (${s})`:''}\n`})});return t}
+ CATS.forEach(c=>{const l=plist().filter(p=>p.cat===c&&inv[p.id]);if(!l.length)return;t+=`\n${c.toUpperCase()}\n`;l.forEach(p=>{const r=inv[p.id],n=invNote(r);t+=`• ${p.nom} : ${invMain(r)}${n?` (${n})`:''}\n`})});return t}
 
 /* vue data */
 const pl=(n,m)=>`${n} ${m}${n>1?'s':''}`;
@@ -1111,9 +1139,9 @@ function printHTML(kind){const os=printOrders();let body='';
  if(kind==='prep'){const os=orders,{inv}=inventory('all'), // toujours toutes les commandes
   ids=Object.keys(inv),som=f=>os.reduce((n,o)=>n+f(o),0),nP=som(o=>isSac(o)?0:+o.platP||0),nG=som(o=>isSac(o)?0:+o.platG||0);
   const nH=ids.filter(id=>prods[id]?.cat==='Huîtres').reduce((n,id)=>n+(inv[id].pc||0)+(inv[id].dz||0)*12,0);
-  const lig=id=>{const r=inv[id],q=invMain(r,id),d=invSub(r,id);return `<li><i></i><span><b>${esc(prods[id]?.nom||r.nom||'?')}</b>${d?`<small>${esc(d)}</small>`:''}</span><strong>${esc(q)}</strong></li>`};
+  const lig=id=>{const r=inv[id],n=invNote(r),q=invMain(r)+(n?' · '+n:''),d=invSub(r);return `<li><i></i><span><b>${esc(prods[id]?.nom||r.nom||'?')}</b>${d?`<small>${esc(d)}</small>`:''}</span><strong>${esc(q)}</strong></li>`};
   const bloc=(c,l)=>l.length?`<section><h2>${esc(c)}<em>${l.length} produit${l.length>1?'s':''}</em></h2><ul>${l.map(lig).join('')}</ul></section>`:'';
-  return `<div class="inv">${docTete('Marchandise à prévoir',ids.some(id=>invKg(inv[id],id))?' · ≈ poids estimé, prévoir un peu de marge':'','Toutes les commandes')}
+  return `<div class="inv">${docTete('Marchandise à prévoir',ids.some(id=>inv[id].kg>inv[id].pese)?' · ≈ poids estimé, prévoir un peu de marge':'','Toutes les commandes')}
   ${docTot([[os.length,'commandes'],[nf(nH,0),'huîtres'],[nP,'plateaux petits / moyens'],[nG,'grands plateaux']])}
   <div class="cols">${CATS.map(c=>bloc(c,plist().filter(p=>p.cat===c&&inv[p.id]).map(p=>p.id))).join('')}${bloc('Autres',ids.filter(id=>!CATS.includes(prods[id]?.cat)))}</div></div>`}
  if(kind==='retraits'){const g=[];os.slice().sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')||(+a.num||0)-(+b.num||0)).forEach(o=>{const h=(o.heure||'').slice(0,2),k=o.jour+h;if(g.at(-1)?.k!==k)g.push({k,h,j:o.jour,o:[]});g.at(-1).o.push(o)});
