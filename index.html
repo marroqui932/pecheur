@@ -735,9 +735,11 @@ const platEur=o=>isSac(o)?0:(+o.platP||0)*PLAT.P+(+o.platG||0)*PLAT.G;
 const platTxt=o=>isSac(o)?'':[[+o.platP||0,'petit/moyen','petits/moyens'],[+o.platG||0,'grand','grands']].filter(x=>x[0]).map(([n,t,ts])=>n>1?`${n} ${ts} plateaux`:`1 ${t} plateau`).join(' + ');
 // plus de prix estimé : un article au kilo n'a de prix qu'une fois pesé
 const estLine=l=>false;
+// une commande retirée est payée en entier : le client a payé et pris sa commande
+const payee=o=>!!o.paye||o.statut==='retire';
 function totals(o){let t=0,miss=0;const ls=o.lignes||[];ls.forEach(l=>{const v=linePrice(l);v==null?miss++:t+=v});
  const fin=+String(o.prixFinal??'').replace(',','.')||0;if(fin){t=fin;miss=0}const n=ls.length||(fin?1:0),pest=!fin&&ls.some(estLine),pok=!!n&&!miss&&!pest,ps=platSet(o),est=pest||!ps,ok=pok&&ps;
- const cons=consOn(o)?(+o.consigneMontant||0):0,ac=+o.acompte||0,plat=platEur(o);return{t,miss,plat,fin,est,pest,pok,ps,ok,n,cons,ac,paid:!!o.paye,reste:o.paye?0:t+plat+cons-ac}}
+ const cons=consOn(o)?(+o.consigneMontant||0):0,ac=+o.acompte||0,plat=platEur(o);return{t,miss,plat,fin,est,pest,pok,ps,ok,n,cons,ac,paid:payee(o),reste:payee(o)?0:t+plat+cons-ac}}
 // recherche : n°, nom, téléphone, ou article commandé (sans tenir compte des accents, tirets et pluriels)
 const plat1=t=>cle(t).replace(/œ/g,'oe').replace(/-/g,' ');
 const motsQ=t=>/[a-z]/.test(plat1(t))?plat1(t).split(/\s+/).filter(Boolean).map(m=>m.length>3?m.replace(/s$/,''):m):[];
@@ -980,7 +982,7 @@ function vData(){
  const ch=os.filter(o=>V(o)!=null),ca=sum(ch,V),sans=os.length-ch.length;
  const encOf=o=>{const t=T.get(o);return t.paid?Math.max(t.ac,t.t+t.plat+t.cons):t.ac};
  const enc=sum(os,encOf);
- const nonP=os.filter(o=>!o.paye),duOk=nonP.filter(o=>V(o)!=null),du=sum(duOk,o=>Math.max(0,T.get(o).reste));
+ const nonP=os.filter(o=>!payee(o)),duOk=nonP.filter(o=>V(o)!=null),du=sum(duOk,o=>Math.max(0,T.get(o).reste));
  const card=(t,sub,h,c='')=>`<section class="panel dcard ${c}"><h3>${t}</h3>${sub?`<p>${sub}</p>`:''}${h}</section>`;
  const kpi=(v,l,x,c='')=>`<div class="kpi ${c}"><b class="num">${v}</b><span>${l}</span><small>${x}</small></div>`;
  const ret=os.filter(o=>o.statut==='retire').length;
@@ -999,7 +1001,7 @@ function vData(){
   +(parJour.length>1?`<div class="sjours">${parJour.map(({j,a})=>`<div class="sj"><span>${j.d} ${j.n}</span><div class="sbar sm">${SK.map(s=>{const n=a.filter(o=>o.statut===s).length;return n?`<i class="s-${s}" style="flex:${n}" data-tip="${esc(j.d+' '+j.n+' · '+ST[s]+' : '+n)}"></i>`:''}).join('')}</div><b class="num">${a.filter(auCamion).length}/${a.length}</b></div>`).join('')}</div><p class="dnote">À droite : commandes prêtes ou retirées sur le total du jour.</p>`:''),'wide');
 
  // 3. à compléter
- const F=[['Retirées mais pas marquées payées',o=>o.statut==='retire'&&!o.paye],['Sorties de la balance, mais poids pas noté',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
+ const F=[['Sorties de la balance, mais poids pas noté',o=>o.statut!=='attente'&&!T.get(o).fin&&(o.lignes||[]).some(l=>auKg(l)&&!+l.poids)],
   ['Plateau pas choisi',o=>o.statut!=='retire'&&!platSet(o)],['Sans heure de retrait',o=>o.statut!=='retire'&&!o.heure],['Sans téléphone',o=>o.statut!=='retire'&&!String(o.tel||'').trim()],['Sans aucun produit',o=>!(o.lignes||[]).length]]
   .map(([l,f])=>[l,sortO(os.filter(f))]).filter(x=>x[1].length);
  const {inv}=inventory(dataDay),pids=Object.keys(inv),sp=pids.filter(id=>prods[id]&&!+prods[id].prix);
@@ -1008,7 +1010,7 @@ function vData(){
  const aFaireC=card('À compléter',todoH?'Ce qu\'il manque dans les commandes. Touche une commande pour l\'ouvrir.':'',todoH?`<div class="dtl">${todoH}</div>`:'<p class="dok">Rien à compléter, tout est rempli.</p>','wide');
 
  // 4. ventes par jour (toujours toutes les fêtes)
- const JT=JOURS.map(j=>{const a=orders.filter(o=>o.jour===j.v),k=a.filter(o=>V(o)!=null);const v=sum(k,V),en=sum(a,encOf),re=sum(k.filter(o=>!o.paye),o=>Math.max(0,T.get(o).reste));return{j,n:a.length,k:k.length,v,en,re,ek:Math.max(0,v-re)}}).filter(x=>x.n);
+ const JT=JOURS.map(j=>{const a=orders.filter(o=>o.jour===j.v),k=a.filter(o=>V(o)!=null);const v=sum(k,V),en=sum(a,encOf),re=sum(k.filter(o=>!payee(o)),o=>Math.max(0,T.get(o).reste));return{j,n:a.length,k:k.length,v,en,re,ek:Math.max(0,v-re)}}).filter(x=>x.n);
  const JS=JT.reduce((a,x)=>({n:a.n+x.n,k:a.k+x.k,v:a.v+x.v,en:a.en+x.en,re:a.re+x.re}),{n:0,k:0,v:0,en:0,re:0});
  const ventesC=card('Ventes par jour',"Toutes les fêtes. Hauteur = ventes du jour (prix des commandes sûres, acomptes compris). En foncé ce qui est déjà encaissé sur ces commandes, en clair ce qu'il reste à encaisser. Une commande compte dès qu'elle est entièrement pesée, ou déjà payée.",
   colChart(JT.map(x=>({k:`${x.j.d}<br>${x.j.n.replace(' déc.','').replace(' janv.',' jan')}`,t:x.v,top:x.k?e0(x.v):'—',on:x.j.v===dataDay,parts:[{v:x.ek,c:'c-enc'},{v:x.re,c:'c-re'}],tip:`${x.j.d} ${x.j.n} : ${e0(x.v)} de ventes (${pl(x.k,'commande')} sûre${x.k>1?'s':''} sur ${x.n}), ${e0(x.en)} encaissés, ${e0(x.re)} à encaisser`})))
@@ -1032,7 +1034,7 @@ function vData(){
   +`<p class="dnote">Plateaux facturés : ${e0(sum(os,platEur))} (${PLAT.P} € le petit/moyen, ${PLAT.G} € le grand).</p>`);
 
  // 7. paiements
- const nPaye=os.filter(o=>o.paye).length,avecAc=os.filter(o=>!o.paye&&+o.acompte>0),nRien=os.length-nPaye-avecAc.length,totAc=sum(os,o=>+o.acompte||0),nAcT=os.filter(o=>+o.acompte>0).length;
+ const nPaye=os.filter(payee).length,avecAc=os.filter(o=>!payee(o)&&+o.acompte>0),nRien=os.length-nPaye-avecAc.length,totAc=sum(os,o=>+o.acompte||0),nAcT=os.filter(o=>+o.acompte>0).length;
  const payC=card('Paiements','Qui a déjà payé quoi. Un acompte est une avance sur le prix : il est compris dans les ventes.',
   stackBar([{v:nPaye,l:'Payées',c:'c-paye'},{v:avecAc.length,l:'Acompte versé',c:'c-enc'},{v:nRien,l:'Rien versé',c:'c-rien'}],os.length)
   +`<div class="dst" style="margin-top:14px">${big(e0(totAc),'d\'acomptes reçus')}${big(nAcT?e0(totAc/nAcT):'—','acompte moyen')}${big(Math.round(nAcT/os.length*100)+' %','ont laissé un acompte')}</div>`);
@@ -1165,7 +1167,7 @@ function printHTML(kind){const os=printOrders();let body='';
   <table class="invt"><thead><tr><th></th><th>Produit</th><th>Commandé</th><th>Déjà pesé</th><th class="tt">À prévoir</th></tr></thead>
   ${CATS.map(c=>bloc(c,plist().filter(p=>p.cat===c&&inv[p.id]).map(p=>p.id))).join('')}${bloc('Autres',ids.filter(id=>!CATS.includes(prods[id]?.cat)))}</table></div>`}
  if(kind==='retraits'){const g=[];os.slice().sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')||(+a.num||0)-(+b.num||0)).forEach(o=>{const h=(o.heure||'').slice(0,2),k=o.jour+h;if(g.at(-1)?.k!==k)g.push({k,h,j:o.jour,o:[]});g.at(-1).o.push(o)});
-  const np=os.filter(o=>!o.paye).length;
+  const np=os.filter(o=>!payee(o)).length;
   return `<div class="inv">${docTete('Liste des retraits','')}${docTot([[os.length,'commandes'],[os.length-np,'déjà payées'],[np,'à encaisser'],[os.filter(consOn).length,'avec consigne']])}
   <table class="tb"><thead><tr><th></th><th>Heure</th><th>N°</th><th>Client</th><th>À remettre</th><th>Remarque</th><th class="r">Reste</th></tr></thead>${g.map(G=>`<tbody><tr class="bande"><td colspan="7"><div><b>${printDay==='all'?esc(J(G.j).d+' '+J(G.j).n)+' · ':''}${G.h?G.h+'h':'Heure non précisée'}</b><em>${G.o.length} commande${G.o.length>1?'s':''}</em></div></td></tr>${G.o.map(o=>{const t=totals(o);return `<tr><td class="ck"><i></i></td><td class="hh">${esc(o.heure||'—')}</td><td class="nn">${esc(o.num)}</td><td><b>${esc(o.nom)}</b><small>${esc(o.tel||'pas de téléphone')}</small></td><td>${isSac(o)?'<span class="tag">SAC</span>':platSet(o)?esc(platCourt(o)):'<span class="tag">PLATEAU ?</span>'}</td><td class="nt">${consOn(o)?`<b>Consigne${t.cons?' '+eur(t.cons):''}</b>${o.notes?'<br>':''}`:''}${esc(o.notes||'')}</td><td class="r">${t.paid?'<span class="tag ok">PAYÉ</span>':t.ok?`<b class="eu">${eur(t.reste)}</b>`:`<span class="gr">${resteTxt(t)}</span>`}</td></tr>`}).join('')}</tbody>`).join('')}</table></div>`}
  if(kind==='ecailler'){const l=aFaire(os).sort((a,b)=>String(a.jour).localeCompare(b.jour)||(a.heure||'99').localeCompare(b.heure||'99')),nb=k=>l.reduce((n,o)=>n+(+o[k]||0),0);
@@ -1268,7 +1270,7 @@ function drawForm(){const o=edit,ro=canWrite?'':'disabled',b=$('#dBody'),sc=b.sc
  ${canWrite?`<div class="adder"><div class="chips">${CATS.map(c=>`<button type="button" class="chip light ${formCat===c?'on':''}" data-fcat="${c}">${c}</button>`).join('')}</div>
  ${formCat==='Poissons'?choixPoisson(inForm):`<div class="pchips">${plist().filter(p=>p.cat===formCat).map(p=>`<button type="button" data-addl="${p.id}" class="${inForm.has(p.id)?'has':''}">+ ${esc(p.nom)}</button>`).join('')||'<span class="sub" style="margin:0">Aucun produit dans cette catégorie.</span>'}</div>`}</div>`:''}</div>
  <div class="sec"><span class="lbl">Paiement</span><div><label for="f_pf">Prix total des produits, si tu ne pèses pas par article (€)</label><input id="f_pf" data-k="prixFinal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Laisse vide pour garder le calcul" value="${esc(o.prixFinal||'')}" ${ro}><small style="color:var(--mute)">Sans le plateau ni la consigne : ils s'ajoutent tout seuls.</small></div><div class="g2"><div><label for="f_ac">Acompte versé (€)</label><input id="f_ac" data-k="acompte" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(o.acompte)}" ${ro}></div>
- <div><span class="lbl">&nbsp;</span><label class="tog">Déjà tout payé<input type="checkbox" data-k="paye" ${o.paye?'checked':''} ${ro}></label></div></div>
+ <div><span class="lbl">&nbsp;</span><label class="tog">Déjà tout payé<input type="checkbox" data-k="paye" ${payee(o)?'checked':''} ${ro}></label></div></div>
  ${isSac(o)?'':`<label class="tog">Consigne sur le plateau<input type="checkbox" data-k="consigne" ${o.consigne?'checked':''} ${ro}></label>`}
  ${consOn(o)?`<div><label for="f_cm">Montant de la consigne (€)</label><input id="f_cm" data-k="consigneMontant" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(o.consigneMontant)}" ${ro}></div>`:''}
  <div class="sumbox" id="sumbox"></div></div>
@@ -1331,7 +1333,7 @@ const payeSi=s=>s==='retire'&&canWrite?{paye:true}:{};
 function setStatus(id,s){updateDoc(doc(fs,'commandes',id),{statut:s,...payeSi(s),maj:new Date().toISOString()}).catch(fail)}
 /* changement de statut : s'il reste des articles au kilo pas pesés, demander d'abord les poids */
 const sansPoids=o=>(o.lignes||[]).map((l,i)=>({l,i})).filter(x=>auKg(x.l)&&!+x.l.poids);
-function stChange(o,s){if(!canSt)return;if(!canWrite||s==='attente'||!sansPoids(o).length){setStatus(o.id,s);toast(`N° ${o.num||'?'} : ${ST[s]}${payeSi(s).paye&&!o.paye?' · marquée payée':''}`);return}pesee(o,s)}
+function stChange(o,s){if(!canSt)return;if(!canWrite||s==='attente'||!sansPoids(o).length){setStatus(o.id,s);toast(`N° ${o.num||'?'} : ${ST[s]}${s==='retire'?' · payée en entier':''}`);return}pesee(o,s)}
 // "0,485" ou "0.485" = kilos ; un nombre entier au-dessus de 15 (la balance va jusqu'à 15 kg) = grammes
 const lirePoids=v=>{v=String(v).trim().replace(/\s/g,'').replace(',','.');if(!v||!/^\d*\.?\d*$/.test(v))return 0;const n=+v;return !n?0:(!v.includes('.')&&n>15)?Math.round(n):Math.round(n*1000)};
 function pesee(o,s){const ls=sansPoids(o);
