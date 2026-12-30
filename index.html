@@ -725,7 +725,8 @@ function grams(l){const q=+l.qte||0;return l.unite==='g'?q:null}
 function pieces(l){const q=+l.qte||0;if(l.unite==='pc')return q;if(l.unite==='dz')return q*12;return null}
 const auKg=l=>(prods[l.pid]?.prixPar||'')==='kg'; // article vendu au kilo : à peser
 const kg3=g=>nf(g/1000,3)+' kg';
-function linePrice(l){const p=prods[l.pid];const pr=p&&+p.prix;if(!pr)return null;
+function linePrice(l){if(l.px!=null)return +l.px; // prix figé au moment de la vente (ex. langoustes du 24 vendues au kilo)
+ const p=prods[l.pid];const pr=p&&+p.prix;if(!pr)return null;
  if(p.prixPar==='kg'){const g=+l.poids;return g?g/1000*pr:null} // prix au kilo : seulement avec le poids exact pesé
  const pc=pieces(l);return pc==null?null:p.prixPar==='dz'?pc/12*pr:pc*pr}
 // commande simplement emballée dans un sac : ni plateau facturé, ni consigne
